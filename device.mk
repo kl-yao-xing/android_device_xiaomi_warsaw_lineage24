@@ -105,3 +105,13 @@ PRODUCT_COPY_FILES += \
 
 PRODUCT_COPY_FILES += \
     $(DEVICE_PATH)/rootdir/etc/init.warsaw.storage.rc:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/init/init.warsaw.storage.rc
+
+# DIAG(2026-12-15): temporary first-build diagnostics — adb without auth and
+# a logcat dump readable from recovery. Product partition is loaded last by init.
+PRODUCT_PRODUCT_PROPERTIES += \
+    ro.debuggable=1 \
+    ro.adb.secure=0 \
+    persist.sys.evox_debug_enabled=1
+
+PRODUCT_COPY_FILES += \
+    $(DEVICE_PATH)/rootdir/etc/init.warsaw.diag.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.warsaw.diag.rc

@@ -1,11 +1,11 @@
 diff --git a/Android.bp b/Android.bp
-index 7f51f2e7c61c50de0e0e486d14aa00da40cb67a2..e4b47a7f7c7e123f7923bd771f66534ae3cd6f23 100644
+index 047ef0cfa10..b4bb393cd3f 100644
 --- a/Android.bp
 +++ b/Android.bp
-@@ -55,7 +55,10 @@ android_library {
-     srcs: [
-         "src/**/*.java",
-         "src/**/*.kt",
+@@ -58,7 +58,10 @@ android_library {
+         "src/**/*.aidl",
+         "Evolver/src/**/*.java",
+         "Evolver/src/**/*.kt",
 -    ],
 +    ] + select(soong_config_variable("warsaw_stock_abi", "enabled"), {
 +        "true": ["//device/xiaomi/warsaw:warsaw-fan-settings-sources"],
@@ -14,10 +14,10 @@ index 7f51f2e7c61c50de0e0e486d14aa00da40cb67a2..e4b47a7f7c7e123f7923bd771f66534a
      exclude_srcs: [
          "src/com/android/settings/biometrics/fingerprint2/lib/**/*.kt",
      ],
-@@ -132,7 +135,10 @@ android_library {
-         // Lineage dependencies
-         "org.lineageos.platform.internal",
-         "LineagePreferenceLib",
+@@ -153,7 +156,10 @@ android_library {
+         "tflite_support_java",
+         "tensorflow-lite-gpu",
+         "tensorflow-lite-gpu-api",
 -    ],
 +    ] + select(soong_config_variable("warsaw_stock_abi", "enabled"), {
 +        "true": ["//device/xiaomi/warsaw:warsaw-fan-settings-resources"],
@@ -27,10 +27,10 @@ index 7f51f2e7c61c50de0e0e486d14aa00da40cb67a2..e4b47a7f7c7e123f7923bd771f66534a
      plugins: [
          "SettingsLibMetadata-processor",
 diff --git a/res/values/lineage_config.xml b/res/values/lineage_config.xml
-index c6aaf2d2556755271a080e008d2ab98dd51bc168..20b65fe988f5fe1c461dab1ef94aa3f6b1ffe914 100644
+index 9bab14ddde8..ec1c6050628 100644
 --- a/res/values/lineage_config.xml
 +++ b/res/values/lineage_config.xml
-@@ -41,6 +41,9 @@
+@@ -47,6 +47,9 @@
      <!-- Whether Settings should open a separate camera preview during face enrollment -->
      <bool name="config_face_enroll_hal_owns_camera">false</bool>
  
@@ -41,7 +41,7 @@ index c6aaf2d2556755271a080e008d2ab98dd51bc168..20b65fe988f5fe1c461dab1ef94aa3f6
      <integer name="face_preview_width">1080</integer>
      <integer name="face_preview_height">1080</integer>
 diff --git a/src/com/android/settings/biometrics/face/FaceEnrollPreviewFragment.java b/src/com/android/settings/biometrics/face/FaceEnrollPreviewFragment.java
-index d2106055a68afa7838abf60b842760ddf57c981c..e660faaf24d03a3ed2c33517fc35ddd996a1b467 100644
+index d2106055a68..e660faaf24d 100644
 --- a/src/com/android/settings/biometrics/face/FaceEnrollPreviewFragment.java
 +++ b/src/com/android/settings/biometrics/face/FaceEnrollPreviewFragment.java
 @@ -93,12 +93,12 @@ public class FaceEnrollPreviewFragment extends InstrumentedPreferenceFragment
@@ -108,10 +108,10 @@ index d2106055a68afa7838abf60b842760ddf57c981c..e660faaf24d03a3ed2c33517fc35ddd9
              mSurfaceReadyListener = null;
              listener.run();
 diff --git a/src/com/android/settings/core/gateway/SettingsGateway.java b/src/com/android/settings/core/gateway/SettingsGateway.java
-index 2a05a30620ce5852437602d2bf2370f645463f55..51c4f3f193e733120a44a27eeb8e00ad91f49da3 100644
+index 3d4f1e9692c..59cc7198e60 100644
 --- a/src/com/android/settings/core/gateway/SettingsGateway.java
 +++ b/src/com/android/settings/core/gateway/SettingsGateway.java
-@@ -229,6 +229,7 @@ public class SettingsGateway {
+@@ -239,6 +239,7 @@ public class SettingsGateway {
       * security exception if the fragment it needs to display is not in this list.
       */
      public static final String[] ENTRY_FRAGMENTS = {

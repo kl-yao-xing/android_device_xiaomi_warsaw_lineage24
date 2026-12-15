@@ -9,7 +9,6 @@ mi_game.ko
 sched-walt.ko
 sched-penalty.ko
 qcom_ipc_logging.ko
-zsmalloc.ko
 lb.ko
 dynamic_readahead.ko
 cpq.ko
@@ -82,7 +81,6 @@ msm_dma_iommu_mapping.ko
 qcom_iommu_util.ko
 iommu-logger.ko
 qti-regmap-debugfs.ko
-zram.ko
 mi_power.ko
 perf_helper.ko
 hwid.ko

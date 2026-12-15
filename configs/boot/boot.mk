@@ -3,7 +3,13 @@ WARSAW_BOOT_CONFIG := device/xiaomi/warsaw/configs/boot
 
 # GKI is built separately with the pinned Kleaf workspace, then its verified
 # Image and signed modules are consumed as one input set by the Android build.
+# Use the injected kernel prebuilt when rom-build supplies one; keep the
+# paired vendor GKI as the fallback for standalone device-tree builds.
+ifeq ($(wildcard device/xiaomi/warsaw-kernel/Image),)
 WARSAW_SOURCE_GKI_DIR := $(WARSAW_BOOT_DIR)/gki-no-kunit
+else
+WARSAW_SOURCE_GKI_DIR := device/xiaomi/warsaw-kernel
+endif
 TARGET_PREBUILT_KERNEL := $(WARSAW_SOURCE_GKI_DIR)/Image
 BOARD_SYSTEM_DLKM_SRC := $(WARSAW_SOURCE_GKI_DIR)/system_dlkm
 
@@ -53,7 +59,11 @@ BOARD_PREBUILT_DTBIMAGE_DIR := $(WARSAW_BOOT_DIR)/dtb
 BOARD_PREBUILT_DTBOIMAGE := $(WARSAW_BOOT_DIR)/dtbo.img
 
 BOARD_DO_NOT_STRIP_VENDOR_RAMDISK_MODULES := true
-BOARD_VENDOR_RAMDISK_KERNEL_MODULES := $(wildcard $(WARSAW_BOOT_DIR)/vendor_ramdisk/lib/modules/*.ko)
+# zram/zsmalloc are built in with memcomp; do not ship stale GKI modules.
+BOARD_VENDOR_RAMDISK_KERNEL_MODULES := $(filter-out \
+    $(WARSAW_BOOT_DIR)/vendor_ramdisk/lib/modules/zram.ko \
+    $(WARSAW_BOOT_DIR)/vendor_ramdisk/lib/modules/zsmalloc.ko, \
+    $(wildcard $(WARSAW_BOOT_DIR)/vendor_ramdisk/lib/modules/*.ko))
 # Original OTA touch modules are needed only by the recovery load list.
 BOARD_VENDOR_RAMDISK_KERNEL_MODULES += \
     $(WARSAW_BOOT_DIR)/vendor_dlkm/lib/modules/xiaomi_touch.ko \

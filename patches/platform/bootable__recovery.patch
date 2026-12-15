@@ -1,5 +1,5 @@
 diff --git a/Android.bp b/Android.bp
-index 490fe0c8b890f2b04247049f7d3c7fd7229cb7d5..30e1c1dca6dc137bc229aef1e60484b775d64e2e 100644
+index 490fe0c8..30e1c1dc 100644
 --- a/Android.bp
 +++ b/Android.bp
 @@ -185,6 +185,7 @@ cc_binary {
@@ -11,7 +11,7 @@ index 490fe0c8b890f2b04247049f7d3c7fd7229cb7d5..30e1c1dca6dc137bc229aef1e60484b7
          "librecovery_ui_default",
      ],
 diff --git a/etc/init.rc b/etc/init.rc
-index 0475b38854f9c4dacb6be2e017af73da1c1c22e0..5a769e7f4b43bf2b637eac8fd73748b7466c0909 100644
+index 0475b388..5a769e7f 100644
 --- a/etc/init.rc
 +++ b/etc/init.rc
 @@ -168,53 +168,59 @@ on property:sys.usb.config=fastboot
@@ -86,7 +86,7 @@ index 0475b38854f9c4dacb6be2e017af73da1c1c22e0..5a769e7f4b43bf2b637eac8fd73748b7
 +    setprop sys.usb.state fastboot
 diff --git a/fan/Android.bp b/fan/Android.bp
 new file mode 100644
-index 0000000000000000000000000000000000000000..7b2055925289f3f0f121d43ba5dbf3022b7937ee
+index 00000000..7b205592
 --- /dev/null
 +++ b/fan/Android.bp
 @@ -0,0 +1,10 @@
@@ -102,7 +102,7 @@ index 0000000000000000000000000000000000000000..7b2055925289f3f0f121d43ba5dbf302
 +}
 diff --git a/fan/fan.cpp b/fan/fan.cpp
 new file mode 100644
-index 0000000000000000000000000000000000000000..d40f94206027e2eadd95ca23c08a33f7ee28aeeb
+index 00000000..d40f9420
 --- /dev/null
 +++ b/fan/fan.cpp
 @@ -0,0 +1,237 @@
@@ -345,7 +345,7 @@ index 0000000000000000000000000000000000000000..d40f94206027e2eadd95ca23c08a33f7
 +}  // namespace recovery_fan
 diff --git a/fan/include/recovery_fan/fan.h b/fan/include/recovery_fan/fan.h
 new file mode 100644
-index 0000000000000000000000000000000000000000..a5e0f200ce437e28f65a64a707de56c35fa5b7e8
+index 00000000..a5e0f200
 --- /dev/null
 +++ b/fan/include/recovery_fan/fan.h
 @@ -0,0 +1,12 @@
@@ -362,7 +362,7 @@ index 0000000000000000000000000000000000000000..a5e0f200ce437e28f65a64a707de56c3
 +bool Check(std::string* error);
 +}  // namespace recovery_fan
 diff --git a/fuse_sideload/fuse_sideload.cpp b/fuse_sideload/fuse_sideload.cpp
-index cb1db1851239356a8656cdd9fd323ba351d1136d..e753384c65f9886eebaf559b908af22bc922a80a 100644
+index 2e8576e0..dda76ae5 100644
 --- a/fuse_sideload/fuse_sideload.cpp
 +++ b/fuse_sideload/fuse_sideload.cpp
 @@ -446,6 +446,7 @@ int run_fuse_sideload(std::unique_ptr<FuseDataProvider>&& provider, const char*
@@ -414,7 +414,7 @@ index cb1db1851239356a8656cdd9fd323ba351d1136d..e753384c65f9886eebaf559b908af22b
  
    if (fd.block_cache) {
 diff --git a/install/adb_install.cpp b/install/adb_install.cpp
-index 24b937b3d6deeebd101147b2c3db43d5fa831707..e1c0bc79caa14d7b61ba019da7b2e61241978b4a 100644
+index 24b937b3..e1c0bc79 100644
 --- a/install/adb_install.cpp
 +++ b/install/adb_install.cpp
 @@ -29,6 +29,7 @@
@@ -772,7 +772,7 @@ index 24b937b3d6deeebd101147b2c3db43d5fa831707..e1c0bc79caa14d7b61ba019da7b2e612
    }
  
 diff --git a/install/fuse_install.cpp b/install/fuse_install.cpp
-index 1e5c6e46a19f2db2f0a74181f6a1f3fbd2e7fec2..857cd31e86f179590a35063a4dcf96a3f1f9bbe9 100644
+index 1e5c6e46..857cd31e 100644
 --- a/install/fuse_install.cpp
 +++ b/install/fuse_install.cpp
 @@ -51,12 +51,14 @@ static constexpr int SDCARD_INSTALL_TIMEOUT = 10;
@@ -980,7 +980,7 @@ index 1e5c6e46a19f2db2f0a74181f6a1f3fbd2e7fec2..857cd31e86f179590a35063a4dcf96a3
  }
 diff --git a/install/include/install/minadbd_io.h b/install/include/install/minadbd_io.h
 new file mode 100644
-index 0000000000000000000000000000000000000000..80dcc98704b53d7a017ec8ff033c1b82fefed6b3
+index 00000000..80dcc987
 --- /dev/null
 +++ b/install/include/install/minadbd_io.h
 @@ -0,0 +1,45 @@
@@ -1030,10 +1030,10 @@ index 0000000000000000000000000000000000000000..80dcc98704b53d7a017ec8ff033c1b82
 +
 +}  // namespace recovery
 diff --git a/install/install.cpp b/install/install.cpp
-index 2e8b7655aecc816b3348c5d8ca9f0dca76a1a05d..e50ace866b2d319b02a4d1871940e99d3130b543 100644
+index 3f4b8653..57c9b1d6 100644
 --- a/install/install.cpp
 +++ b/install/install.cpp
-@@ -473,8 +473,14 @@ static InstallResult TryUpdateBinary(Package* package, bool* wipe_cache,
+@@ -451,8 +451,14 @@ static InstallResult TryUpdateBinary(Package* package, bool* wipe_cache,
    }
  
    if (!package_is_ab && !logical_partitions_mapped()) {
@@ -1050,7 +1050,7 @@ index 2e8b7655aecc816b3348c5d8ca9f0dca76a1a05d..e50ace866b2d319b02a4d1871940e99d
    } else if (package_is_ab && device_supports_virtual_ab && logical_partitions_mapped()) {
      LOG(ERROR) << "Logical partitions are mapped. "
                 << "Please reboot recovery before installing an OTA update.";
-@@ -620,13 +626,18 @@ static InstallResult TryUpdateBinary(Package* package, bool* wipe_cache,
+@@ -598,13 +604,18 @@ static InstallResult TryUpdateBinary(Package* package, bool* wipe_cache,
    }
    fclose(from_child);
  
@@ -1071,7 +1071,7 @@ index 2e8b7655aecc816b3348c5d8ca9f0dca76a1a05d..e50ace866b2d319b02a4d1871940e99d
    if (retry_update) {
      return INSTALL_RETRY;
    }
-@@ -643,7 +654,10 @@ static InstallResult TryUpdateBinary(Package* package, bool* wipe_cache,
+@@ -621,7 +632,10 @@ static InstallResult TryUpdateBinary(Package* package, bool* wipe_cache,
    }
    if (package_is_ab) {
      ab_package_installed = true;
@@ -1084,7 +1084,7 @@ index 2e8b7655aecc816b3348c5d8ca9f0dca76a1a05d..e50ace866b2d319b02a4d1871940e99d
        return INSTALL_REBOOT_RECOVERY;
      }
 diff --git a/install/wipe_data.cpp b/install/wipe_data.cpp
-index 6cce36c62b8ab6e848342a4f56b1a76333f0904b..59cf3672d9a3d29c9ad59a190ebd78ce2b6dfd04 100644
+index 6bd60c34..aec2e79a 100644
 --- a/install/wipe_data.cpp
 +++ b/install/wipe_data.cpp
 @@ -57,7 +57,10 @@ static bool EraseVolume(const char* volume, RecoveryUI* ui, std::string_view new
@@ -1100,7 +1100,7 @@ index 6cce36c62b8ab6e848342a4f56b1a76333f0904b..59cf3672d9a3d29c9ad59a190ebd78ce
      // if it succeeded
      for (int i = 0; i < 500; i++) {
 diff --git a/recovery.cpp b/recovery.cpp
-index 44c7261f021c11bb3c02cd4e282879ae52662c97..cd5d432591a2a25d87e58e1c655e82848ac915eb 100644
+index 690f8bd6..76884b90 100644
 --- a/recovery.cpp
 +++ b/recovery.cpp
 @@ -17,6 +17,7 @@
@@ -1124,10 +1124,10 @@ index 44c7261f021c11bb3c02cd4e282879ae52662c97..cd5d432591a2a25d87e58e1c655e8284
  #include <android-base/stringprintf.h>
  #include <android-base/strings.h>
 +#include <android-base/unique_fd.h>
- #include <cutils/properties.h> /* for property_list */
- #include <fs_mgr/roots.h>
- #include <volume_manager/VolumeManager.h>
-@@ -130,7 +133,7 @@ static bool IsRoDebuggable() {
+ #include <android/binder_ibinder.h>
+ #include <android/binder_manager.h>
+ #include <android/hardware/boot/1.0/IBootControl.h>
+@@ -141,7 +144,7 @@ static bool IsRoDebuggable() {
  // Clear the recovery command and prepare to boot a (hopefully working) system,
  // copy our log file to cache as well (for the system to read). This function is
  // idempotent: call it as many times as you like.
@@ -1136,7 +1136,7 @@ index 44c7261f021c11bb3c02cd4e282879ae52662c97..cd5d432591a2a25d87e58e1c655e8284
    std::string locale = ui->GetLocale();
    // Save the locale to cache, so if recovery is next started up without a '--locale' argument
    // (e.g., directly from the bootloader) it will use the last-known locale.
-@@ -147,19 +150,88 @@ static void FinishRecovery(RecoveryUI* ui) {
+@@ -158,19 +161,88 @@ static void FinishRecovery(RecoveryUI* ui) {
  
    // Reset to normal system boot so recovery won't cycle indefinitely.
    std::string err;
@@ -1229,7 +1229,7 @@ index 44c7261f021c11bb3c02cd4e282879ae52662c97..cd5d432591a2a25d87e58e1c655e8284
  }
  
  static bool yes_no(Device* device, const char* question1, const char* question2) {
-@@ -648,13 +720,27 @@ change_menu:
+@@ -721,13 +793,27 @@ change_menu:
          choose_recovery_file(device);
          break;
  
@@ -1258,9 +1258,9 @@ index 44c7261f021c11bb3c02cd4e282879ae52662c97..cd5d432591a2a25d87e58e1c655e8284
          break;
 +      }
  
-       case Device::RUN_GRAPHICS_TEST:
-         run_graphics_test(ui);
-@@ -1071,7 +1157,7 @@ Device::BuiltinAction start_recovery(Device* device, const std::vector<std::stri
+       case Device::SWAP_SLOT:
+         set_slot(device);
+@@ -1144,7 +1230,7 @@ Device::BuiltinAction start_recovery(Device* device, const std::vector<std::stri
    }
  
    // Save logs and clean up before rebooting or shutting down.
@@ -1270,7 +1270,7 @@ index 44c7261f021c11bb3c02cd4e282879ae52662c97..cd5d432591a2a25d87e58e1c655e8284
    volmgr->unmountAll();
    volmgr->stop();
 diff --git a/recovery_main.cpp b/recovery_main.cpp
-index 3dc4c4002b2ad17b99e9a146693741d1a6428979..1630c3b22ea8f5858afda0391d3d724078c92a83 100644
+index 1b7c6161..a149b267 100644
 --- a/recovery_main.cpp
 +++ b/recovery_main.cpp
 @@ -32,6 +32,7 @@
@@ -1385,7 +1385,7 @@ index 3dc4c4002b2ad17b99e9a146693741d1a6428979..1630c3b22ea8f5858afda0391d3d7240
  
    if (!HasCache()) {
      device->RemoveMenuItemForAction(Device::WIPE_CACHE);
-@@ -534,6 +577,10 @@ int main(int argc, char** argv) {
+@@ -539,6 +582,10 @@ int main(int argc, char** argv) {
  
    Device::BuiltinAction next_recovery_action = Device::NO_ACTION;
    while (true) {
@@ -1397,7 +1397,7 @@ index 3dc4c4002b2ad17b99e9a146693741d1a6428979..1630c3b22ea8f5858afda0391d3d7240
      std::string usb_config =
          fastboot ? "fastboot" : IsRoDebuggable() || IsDeviceUnlocked() ? "adb" : "none";
 diff --git a/recovery_ui/include/recovery_ui/ui.h b/recovery_ui/include/recovery_ui/ui.h
-index 1ed0a4ef16b67573f1318b7885579932ed8c300f..b14a272cfcc7377a687fa068bea5d54a444a4f4b 100644
+index 1ed0a4ef..b14a272c 100644
 --- a/recovery_ui/include/recovery_ui/ui.h
 +++ b/recovery_ui/include/recovery_ui/ui.h
 @@ -344,7 +344,8 @@ class RecoveryUI {
@@ -1419,10 +1419,10 @@ index 1ed0a4ef16b67573f1318b7885579932ed8c300f..b14a272cfcc7377a687fa068bea5d54a
    bool touch_finger_down_;
    bool touch_saw_x_;
 diff --git a/recovery_ui/screen_ui.cpp b/recovery_ui/screen_ui.cpp
-index 0dcc4c6dde9f9fb3f217d8786bc7e20b0812ee75..f5581572b4d9700180ca6c02d02b0c72425e635e 100644
+index 07610ee0..eabb062d 100644
 --- a/recovery_ui/screen_ui.cpp
 +++ b/recovery_ui/screen_ui.cpp
-@@ -883,7 +883,7 @@ void ScreenRecoveryUI::draw_menu_and_text_buffer_locked(
+@@ -872,7 +872,7 @@ void ScreenRecoveryUI::draw_menu_and_text_buffer_locked(
    SetColor(UIElement::LOG);
    int row = text_row_;
    size_t count = 0;
@@ -1431,7 +1431,7 @@ index 0dcc4c6dde9f9fb3f217d8786bc7e20b0812ee75..f5581572b4d9700180ca6c02d02b0c72
         ty -= char_height_, ++count) {
      DrawTextLine(margin_width_, ty, text_[row], false);
      --row;
-@@ -1161,8 +1161,6 @@ static bool InitGraphics() {
+@@ -1154,8 +1154,6 @@ static bool InitGraphics() {
  }
  
  bool ScreenRecoveryUI::Init(const std::string& locale) {
@@ -1440,7 +1440,7 @@ index 0dcc4c6dde9f9fb3f217d8786bc7e20b0812ee75..f5581572b4d9700180ca6c02d02b0c72
    if (!InitGraphics()) {
      return false;
    }
-@@ -1221,6 +1219,11 @@ bool ScreenRecoveryUI::Init(const std::string& locale) {
+@@ -1214,6 +1212,11 @@ bool ScreenRecoveryUI::Init(const std::string& locale) {
    LoadAnimation();
  
    is_battery_less = android::base::GetBoolProperty("ro.recovery.batteryless", false);
@@ -1453,7 +1453,7 @@ index 0dcc4c6dde9f9fb3f217d8786bc7e20b0812ee75..f5581572b4d9700180ca6c02d02b0c72
      // Keep the battery capacity updated.
      batt_monitor_thread_ = std::thread(&ScreenRecoveryUI::BattMonitorThreadLoop, this);
 diff --git a/recovery_ui/ui.cpp b/recovery_ui/ui.cpp
-index ead4c51c46e80adce467294617eaf91916a8edb4..7d27832aa8e3c12dbba62445a5fb84eecc13db44 100644
+index 18c44982..7d27832a 100644
 --- a/recovery_ui/ui.cpp
 +++ b/recovery_ui/ui.cpp
 @@ -28,6 +28,7 @@
@@ -1585,7 +1585,7 @@ index ead4c51c46e80adce467294617eaf91916a8edb4..7d27832aa8e3c12dbba62445a5fb84ee
  
    ev_iterate_available_keys(std::bind(&RecoveryUI::OnKeyDetected, this, std::placeholders::_1));
  
-@@ -247,24 +300,43 @@ bool RecoveryUI::Init(const std::string& /* locale */) {
+@@ -247,26 +300,43 @@ bool RecoveryUI::Init(const std::string& /* locale */) {
    return true;
  }
  
@@ -1628,7 +1628,8 @@ index ead4c51c46e80adce467294617eaf91916a8edb4..7d27832aa8e3c12dbba62445a5fb84ee
 +  return true;
 +}
  
--  calibrated = true;
+-  if (touch_max_.x() > 0 && touch_max_.y() > 0) {
+-    calibrated = true;
 +static bool ScaleTouchAxis(int value, int minimum, int maximum, int dimension, int* coordinate) {
 +  if (dimension <= 0) return false;
 +  const int64_t scaled = (static_cast<int64_t>(value) - minimum) * dimension /
@@ -1636,13 +1637,13 @@ index ead4c51c46e80adce467294617eaf91916a8edb4..7d27832aa8e3c12dbba62445a5fb84ee
 +  // Retain coordinates beyond the display for virtual keys, without narrowing overflow.
 +  if (scaled < std::numeric_limits<int>::min() || scaled > std::numeric_limits<int>::max()) {
 +    return false;
-+  }
+   }
 +  *coordinate = static_cast<int>(scaled);
 +  return true;
  }
  
  void RecoveryUI::OnTouchPress() {
-@@ -374,7 +446,7 @@ int RecoveryUI::OnInputEvent(int fd, uint32_t epevents) {
+@@ -376,7 +446,7 @@ int RecoveryUI::OnInputEvent(int fd, uint32_t epevents) {
    // Touch input events will only be available if touch_screen_allowed_ is set.
  
    if (ev.type == EV_SYN) {
@@ -1651,7 +1652,7 @@ index ead4c51c46e80adce467294617eaf91916a8edb4..7d27832aa8e3c12dbba62445a5fb84ee
        // There might be multiple SYN_REPORT events. Only report press/release once.
        if (!touch_reported_ && touch_finger_down_) {
          if (touch_saw_x_ && touch_saw_y_) {
-@@ -413,18 +485,33 @@ int RecoveryUI::OnInputEvent(int fd, uint32_t epevents) {
+@@ -415,18 +485,33 @@ int RecoveryUI::OnInputEvent(int fd, uint32_t epevents) {
    }
  
    if (touch_screen_allowed_ && ev.type == EV_ABS) {
@@ -1689,7 +1690,7 @@ index ead4c51c46e80adce467294617eaf91916a8edb4..7d27832aa8e3c12dbba62445a5fb84ee
          if (touch_reported_ && touch_saw_y_) {
            OnTouchTrack();
            touch_saw_x_ = touch_saw_y_ = false;
-@@ -434,7 +521,7 @@ int RecoveryUI::OnInputEvent(int fd, uint32_t epevents) {
+@@ -436,7 +521,7 @@ int RecoveryUI::OnInputEvent(int fd, uint32_t epevents) {
        case ABS_MT_POSITION_Y:
          touch_finger_down_ = true;
          touch_saw_y_ = true;
@@ -1698,7 +1699,7 @@ index ead4c51c46e80adce467294617eaf91916a8edb4..7d27832aa8e3c12dbba62445a5fb84ee
          if (touch_reported_ && touch_saw_x_) {
            OnTouchTrack();
            touch_saw_x_ = touch_saw_y_ = false;
-@@ -452,6 +539,10 @@ int RecoveryUI::OnInputEvent(int fd, uint32_t epevents) {
+@@ -454,6 +539,10 @@ int RecoveryUI::OnInputEvent(int fd, uint32_t epevents) {
    if (ev.type == EV_KEY && ev.code <= KEY_MAX) {
      if (touch_screen_allowed_) {
        if (ev.code == BTN_TOUCH) {
@@ -1710,10 +1711,10 @@ index ead4c51c46e80adce467294617eaf91916a8edb4..7d27832aa8e3c12dbba62445a5fb84ee
          // lifting the contact.
          touch_finger_down_ = (ev.value == 1);
 diff --git a/recovery_utils/include/recovery_utils/roots.h b/recovery_utils/include/recovery_utils/roots.h
-index aa7b0eeb214307429081ec53ef6a7619797ceba4..10c31e7da92445fcac86804fe6ded1e67205dc0c 100644
+index 6ef7458b..4a24664c 100644
 --- a/recovery_utils/include/recovery_utils/roots.h
 +++ b/recovery_utils/include/recovery_utils/roots.h
-@@ -62,6 +62,7 @@ int setup_install_mounts();
+@@ -66,6 +66,7 @@ int setup_install_mounts();
  // Returns true if there is /cache in the volumes.
  bool HasCache();
  
@@ -1723,10 +1724,10 @@ index aa7b0eeb214307429081ec53ef6a7619797ceba4..10c31e7da92445fcac86804fe6ded1e6
  
  bool logical_partitions_mapped();
 diff --git a/recovery_utils/roots.cpp b/recovery_utils/roots.cpp
-index 50f6cc44aea2a2fb6d11acdfbf7c7aba8333494c..d0f01b43c1774f6ab637e6b0bc512ca279a8f934 100644
+index e3acf67a..3f0a268b 100644
 --- a/recovery_utils/roots.cpp
 +++ b/recovery_utils/roots.cpp
-@@ -176,12 +176,25 @@ static int exec_cmd(const std::vector<std::string>& args) {
+@@ -221,12 +221,25 @@ static int exec_cmd(const std::vector<std::string>& args) {
      _exit(EXIT_FAILURE);
    }
  
@@ -1757,7 +1758,7 @@ index 50f6cc44aea2a2fb6d11acdfbf7c7aba8333494c..d0f01b43c1774f6ab637e6b0bc512ca2
  }
  
  static int64_t get_file_size(int fd, uint64_t reserve_len) {
-@@ -481,16 +494,17 @@ bool HasCache() {
+@@ -540,16 +553,17 @@ bool HasCache() {
  
  static bool logical_partitions_auto_mapped = false;
  
@@ -1780,7 +1781,7 @@ index 50f6cc44aea2a2fb6d11acdfbf7c7aba8333494c..d0f01b43c1774f6ab637e6b0bc512ca2
  bool dm_find_system() {
 diff --git a/tests/unit/minadbd_io_test.cpp b/tests/unit/minadbd_io_test.cpp
 new file mode 100644
-index 0000000000000000000000000000000000000000..d51655928d39686ca17cd8985adbe7936d0152d2
+index 00000000..d5165592
 --- /dev/null
 +++ b/tests/unit/minadbd_io_test.cpp
 @@ -0,0 +1,86 @@

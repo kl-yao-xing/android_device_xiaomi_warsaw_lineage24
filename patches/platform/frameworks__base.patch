@@ -1,5 +1,5 @@
 diff --git a/core/java/android/os/vibrator/PrebakedSegment.java b/core/java/android/os/vibrator/PrebakedSegment.java
-index 59f5c7373b2fd18fde712a9259ac4a50496ec310..f1458b03b94d659460fbd5a2860469154f09d56c 100644
+index 59f5c7373b2f..f1458b03b94d 100644
 --- a/core/java/android/os/vibrator/PrebakedSegment.java
 +++ b/core/java/android/os/vibrator/PrebakedSegment.java
 @@ -226,7 +226,9 @@ public final class PrebakedSegment extends VibrationEffectSegment {
@@ -15,7 +15,7 @@ index 59f5c7373b2fd18fde712a9259ac4a50496ec310..f1458b03b94d659460fbd5a286046915
                  }
 diff --git a/core/java/android/os/vibrator/WarsawHapticPatterns.java b/core/java/android/os/vibrator/WarsawHapticPatterns.java
 new file mode 100644
-index 0000000000000000000000000000000000000000..c3ebd4abccc94fd266b5875b3c4bf0add0585376
+index 000000000000..c3ebd4abccc9
 --- /dev/null
 +++ b/core/java/android/os/vibrator/WarsawHapticPatterns.java
 @@ -0,0 +1,86 @@
@@ -107,7 +107,7 @@ index 0000000000000000000000000000000000000000..c3ebd4abccc94fd266b5875b3c4bf0ad
 +}
 diff --git a/core/res/res/values/config_mainland_telephony.xml b/core/res/res/values/config_mainland_telephony.xml
 new file mode 100644
-index 0000000000000000000000000000000000000000..99524409359057692e75ce1b461a95372d04cc47
+index 000000000000..995244093590
 --- /dev/null
 +++ b/core/res/res/values/config_mainland_telephony.xml
 @@ -0,0 +1,6 @@
@@ -118,19 +118,18 @@ index 0000000000000000000000000000000000000000..99524409359057692e75ce1b461a9537
 +    <bool name="config_useStockMainlandCarrierNames">false</bool>
 +</resources>
 diff --git a/core/res/res/values/symbols.xml b/core/res/res/values/symbols.xml
-index f20a2b6a0e74fe8155c33d73ff446a4c47273f80..d2744a60858daa0cc18b23cf40ae51c3804fa738 100644
+index b06b74b43870..8e3a3eed915e 100644
 --- a/core/res/res/values/symbols.xml
 +++ b/core/res/res/values/symbols.xml
-@@ -6626,4 +6626,6 @@
-   <java-symbol type="drawable" name="ic_cross_device_sync_airplane" />
+@@ -6633,4 +6633,6 @@
    <!-- Disable the Video Capability over IWLAN when Wi-Fi Calling is turned off  -->
    <java-symbol type="bool" name="config_disable_video_capability_when_wfc_off" />
--  </resources>
+     <java-symbol type="bool" name="config_allowHbmWithoutTimeLimit" />
 +    <java-symbol type="bool" name="config_useStockMainlandSignalStrength" />
 +  <java-symbol type="bool" name="config_useStockMainlandCarrierNames" />
-+</resources>
+ </resources>
 diff --git a/packages/SystemUI/multivalentTests/src/com/android/systemui/biometrics/UdfpsControllerTest.java b/packages/SystemUI/multivalentTests/src/com/android/systemui/biometrics/UdfpsControllerTest.java
-index fee2b4ffb4df7752e29b7006e0cd7363ec9bda54..ca39bff55585c97e9ac7ee6a618a2afa09c94080 100644
+index fee2b4ffb4df..ca39bff55585 100644
 --- a/packages/SystemUI/multivalentTests/src/com/android/systemui/biometrics/UdfpsControllerTest.java
 +++ b/packages/SystemUI/multivalentTests/src/com/android/systemui/biometrics/UdfpsControllerTest.java
 @@ -282,11 +282,13 @@ public class UdfpsControllerTest extends SysuiTestCase {
@@ -150,7 +149,7 @@ index fee2b4ffb4df7752e29b7006e0cd7363ec9bda54..ca39bff55585c97e9ac7ee6a618a2afa
          verify(mScreenLifecycle).addObserver(mScreenObserverCaptor.capture());
 diff --git a/packages/SystemUI/res/values/config_mainland_signal_icons.xml b/packages/SystemUI/res/values/config_mainland_signal_icons.xml
 new file mode 100644
-index 0000000000000000000000000000000000000000..93423bbddaec0e2870765b0d14989c4c9fd990a4
+index 000000000000..93423bbddaec
 --- /dev/null
 +++ b/packages/SystemUI/res/values/config_mainland_signal_icons.xml
 @@ -0,0 +1,5 @@
@@ -160,10 +159,10 @@ index 0000000000000000000000000000000000000000..93423bbddaec0e2870765b0d14989c4c
 +    <bool name="config_useStockMainlandNetworkTypeIcons">false</bool>
 +</resources>
 diff --git a/packages/SystemUI/src/com/android/systemui/biometrics/UdfpsController.java b/packages/SystemUI/src/com/android/systemui/biometrics/UdfpsController.java
-index f189327a0e3e56c9a13a95f543514676ce9def88..9841988cb4af340efa453931107560211163b801 100644
+index c7675942b50f..34ba4e00d4f1 100644
 --- a/packages/SystemUI/src/com/android/systemui/biometrics/UdfpsController.java
 +++ b/packages/SystemUI/src/com/android/systemui/biometrics/UdfpsController.java
-@@ -351,6 +351,8 @@ public class UdfpsController implements DozeReceiver, Dumpable {
+@@ -420,6 +420,8 @@ public class UdfpsController implements DozeReceiver, Dumpable {
                  int sensorId,
                  @BiometricFingerprintConstants.FingerprintAcquired int acquiredInfo
          ) {
@@ -172,7 +171,7 @@ index f189327a0e3e56c9a13a95f543514676ce9def88..9841988cb4af340efa45393110756021
              if (isUltrasonic()) {
                  if (acquiredInfo == FINGERPRINT_ACQUIRED_START) {
                      mFgExecutor.execute(() -> {
-@@ -459,6 +461,7 @@ public class UdfpsController implements DozeReceiver, Dumpable {
+@@ -528,6 +530,7 @@ public class UdfpsController implements DozeReceiver, Dumpable {
       */
      public void updateOverlayParams(@NonNull FingerprintSensorPropertiesInternal sensorProps,
              @NonNull UdfpsOverlayParams overlayParams) {
@@ -180,17 +179,17 @@ index f189327a0e3e56c9a13a95f543514676ce9def88..9841988cb4af340efa45393110756021
          if (mSensorProps.sensorId != sensorProps.sensorId) {
              mSensorProps = sensorProps;
              Log.w(TAG, "updateUdfpsParams | sensorId has changed");
-@@ -730,7 +733,8 @@ public class UdfpsController implements DozeReceiver, Dumpable {
-             UserActivityNotifier userActivityNotifier,
+@@ -800,7 +803,8 @@ public class UdfpsController implements DozeReceiver, Dumpable {
              Lazy<WakefulnessLifecycle> wakefulnessLifecycle,
              MSDLPlayer msdlPlayer,
--            Lazy<SceneInteractor> sceneInteractorLazy) {
-+            Lazy<SceneInteractor> sceneInteractorLazy,
+             Lazy<SceneInteractor> sceneInteractorLazy,
+-            @NonNull AuthController authController) {
++            @NonNull AuthController authController,
 +            com.android.systemui.settings.UserTracker warsawUserTracker) {
          mContext = context;
          mExecution = execution;
          mVibrator = vibrator;
-@@ -744,6 +748,7 @@ public class UdfpsController implements DozeReceiver, Dumpable {
+@@ -814,6 +818,7 @@ public class UdfpsController implements DozeReceiver, Dumpable {
          mWindowManager = windowManager;
          mFgExecutor = fgExecutor;
          mStatusBarStateController = statusBarStateController;
@@ -199,26 +198,26 @@ index f189327a0e3e56c9a13a95f543514676ce9def88..9841988cb4af340efa45393110756021
          mKeyguardViewManager = statusBarKeyguardViewManager;
          mDumpManager = dumpManager;
 diff --git a/packages/SystemUI/src/com/android/systemui/biometrics/UdfpsControllerOverlay.kt b/packages/SystemUI/src/com/android/systemui/biometrics/UdfpsControllerOverlay.kt
-index 5def052bb1ca744b96964ed009d12249f3b869ad..f1feba91d4c00ac6fbfa0dcba9e192c6d88a41f2 100644
+index 9f5b2b572704..fa44248a7b89 100644
 --- a/packages/SystemUI/src/com/android/systemui/biometrics/UdfpsControllerOverlay.kt
 +++ b/packages/SystemUI/src/com/android/systemui/biometrics/UdfpsControllerOverlay.kt
-@@ -292,6 +292,7 @@ constructor(
-                     Log.d(TAG, "adding view=$view")
+@@ -490,6 +490,7 @@ constructor(
+                 } else {
+                     windowManager.addView(view, coreLayoutParams.updateDimensions(animation))
                  }
-                 windowManager.addView(view, coreLayoutParams.updateDimensions(animation))
 +                WarsawUdfpsTouchLifecycle.onOverlayAdded(view)
              }
          if (powerInteractor.detailedWakefulness.value.isAwake()) {
              // Device is awake, so we add the view immediately.
-@@ -343,6 +344,7 @@ constructor(
-             udfpsHelper?.removeDimLayer()
-         }
+@@ -545,6 +546,7 @@ constructor(
+         udfpsDisplayModeProvider.disable(null)
+         removeDimLayer()
          getTouchOverlay()?.apply {
 +            WarsawUdfpsTouchLifecycle.onOverlayRemoved(this)
              if (this.parent != null) {
                  if (Build.IS_DEBUGGABLE) {
                      Log.d(TAG, "removing view=$this")
-@@ -427,6 +429,12 @@ constructor(
+@@ -646,6 +648,12 @@ constructor(
              }
          }
  
@@ -233,7 +232,7 @@ index 5def052bb1ca744b96964ed009d12249f3b869ad..f1feba91d4c00ac6fbfa0dcba9e192c6
          height = rotatedBounds.height() + 2 * paddingX
 diff --git a/packages/SystemUI/src/com/android/systemui/biometrics/WarsawUdfpsAodVisibility.kt b/packages/SystemUI/src/com/android/systemui/biometrics/WarsawUdfpsAodVisibility.kt
 new file mode 100644
-index 0000000000000000000000000000000000000000..45f39faea77fc13ce23e256824fdd88cfd711939
+index 000000000000..45f39faea77f
 --- /dev/null
 +++ b/packages/SystemUI/src/com/android/systemui/biometrics/WarsawUdfpsAodVisibility.kt
 @@ -0,0 +1,41 @@
@@ -280,7 +279,7 @@ index 0000000000000000000000000000000000000000..45f39faea77fc13ce23e256824fdd88c
 +}
 diff --git a/packages/SystemUI/src/com/android/systemui/biometrics/WarsawUdfpsTouchLifecycle.java b/packages/SystemUI/src/com/android/systemui/biometrics/WarsawUdfpsTouchLifecycle.java
 new file mode 100644
-index 0000000000000000000000000000000000000000..44761b7eea2260d4a255154e8922ff0300697a44
+index 000000000000..44761b7eea22
 --- /dev/null
 +++ b/packages/SystemUI/src/com/android/systemui/biometrics/WarsawUdfpsTouchLifecycle.java
 @@ -0,0 +1,632 @@
@@ -918,7 +917,7 @@ index 0000000000000000000000000000000000000000..44761b7eea2260d4a255154e8922ff03
 +}
 diff --git a/packages/SystemUI/src/com/android/systemui/doze/WarsawUdfpsDoze.java b/packages/SystemUI/src/com/android/systemui/doze/WarsawUdfpsDoze.java
 new file mode 100644
-index 0000000000000000000000000000000000000000..21fc472ac91e366cbbeb4f5e701ec6d7cbbfa2f7
+index 000000000000..21fc472ac91e
 --- /dev/null
 +++ b/packages/SystemUI/src/com/android/systemui/doze/WarsawUdfpsDoze.java
 @@ -0,0 +1,231 @@
@@ -1154,7 +1153,7 @@ index 0000000000000000000000000000000000000000..21fc472ac91e366cbbeb4f5e701ec6d7
 +    }
 +}
 diff --git a/packages/SystemUI/src/com/android/systemui/doze/dagger/DozeModule.java b/packages/SystemUI/src/com/android/systemui/doze/dagger/DozeModule.java
-index 3c518eec00648a88aa8e11d6aff1696f3a7a7eee..879ebbffe3c09aaa54a05190cfc5279deb7c67a3 100644
+index 3c518eec0064..879ebbffe3c0 100644
 --- a/packages/SystemUI/src/com/android/systemui/doze/dagger/DozeModule.java
 +++ b/packages/SystemUI/src/com/android/systemui/doze/dagger/DozeModule.java
 @@ -33,6 +33,7 @@ import com.android.systemui.doze.DozeSuspendScreenStatePreventingAdapter;
@@ -1184,10 +1183,10 @@ index 3c518eec00648a88aa8e11d6aff1696f3a7a7eee..879ebbffe3c09aaa54a05190cfc5279d
          if (Flags.enableMinmode()) {
              parts.add(dozeMinMode);
 diff --git a/packages/SystemUI/src/com/android/systemui/keyguard/KeyguardViewMediator.java b/packages/SystemUI/src/com/android/systemui/keyguard/KeyguardViewMediator.java
-index cf7475590e9f6c4110033ad28b5cd40716254f82..fd6eba146f37a1185a7dc62a626066a59018a56b 100644
+index b2ac8534af50..f4352e61b881 100644
 --- a/packages/SystemUI/src/com/android/systemui/keyguard/KeyguardViewMediator.java
 +++ b/packages/SystemUI/src/com/android/systemui/keyguard/KeyguardViewMediator.java
-@@ -449,6 +449,7 @@ public class KeyguardViewMediator implements CoreStartable,
+@@ -452,6 +452,7 @@ public class KeyguardViewMediator implements CoreStartable,
  
      // true if the keyguard is hidden by another window
      private boolean mOccluded = false;
@@ -1195,7 +1194,7 @@ index cf7475590e9f6c4110033ad28b5cd40716254f82..fd6eba146f37a1185a7dc62a626066a5
  
      /**
       * Whether the {@link #mOccludeAnimationController} is currently playing the occlusion
-@@ -1876,9 +1877,30 @@ public class KeyguardViewMediator implements CoreStartable,
+@@ -1890,9 +1891,30 @@ public class KeyguardViewMediator implements CoreStartable,
      public void start() {
          synchronized (this) {
              setupLocked();
@@ -1226,7 +1225,7 @@ index cf7475590e9f6c4110033ad28b5cd40716254f82..fd6eba146f37a1185a7dc62a626066a5
      /**
       * Let us know that the system is ready after startup.
       */
-@@ -1936,6 +1958,9 @@ public class KeyguardViewMediator implements CoreStartable,
+@@ -1950,6 +1972,9 @@ public class KeyguardViewMediator implements CoreStartable,
              mDeviceInteractive = false;
              mPowerGestureIntercepted = false;
              mGoingToSleep = true;
@@ -1236,7 +1235,7 @@ index cf7475590e9f6c4110033ad28b5cd40716254f82..fd6eba146f37a1185a7dc62a626066a5
  
              // Lock immediately based on setting if secure (user has a pin/pattern/password).
              // This also "locks" the device when not secure to provide easy access to the
-@@ -2201,6 +2226,9 @@ public class KeyguardViewMediator implements CoreStartable,
+@@ -2225,6 +2250,9 @@ public class KeyguardViewMediator implements CoreStartable,
          // TODO: Rename all screen off/on references to interactive/sleeping
          synchronized (this) {
              mDeviceInteractive = true;
@@ -1246,7 +1245,7 @@ index cf7475590e9f6c4110033ad28b5cd40716254f82..fd6eba146f37a1185a7dc62a626066a5
              if (mPendingLock && !cameraGestureTriggered && !mWakeAndUnlocking) {
                  doKeyguardLocked(null);
              }
-@@ -2476,6 +2504,7 @@ public class KeyguardViewMediator implements CoreStartable,
+@@ -2500,6 +2528,7 @@ public class KeyguardViewMediator implements CoreStartable,
  
              if (mOccluded != isOccluded) {
                  mOccluded = isOccluded;
@@ -1254,7 +1253,7 @@ index cf7475590e9f6c4110033ad28b5cd40716254f82..fd6eba146f37a1185a7dc62a626066a5
                  if (!KeyguardWmStateRefactor.isEnabled()) {
                      mKeyguardViewControllerLazy.get().setOccluded(isOccluded);
                  }
-@@ -4350,6 +4379,7 @@ public class KeyguardViewMediator implements CoreStartable,
+@@ -4384,6 +4413,7 @@ public class KeyguardViewMediator implements CoreStartable,
          final boolean updateActivityLockScreenState = showing != mShowing
                  || aodShowing != mAodShowing || forceCallbacks;
          mShowing = showing;
@@ -1264,7 +1263,7 @@ index cf7475590e9f6c4110033ad28b5cd40716254f82..fd6eba146f37a1185a7dc62a626066a5
          if (SceneContainerFlag.isEnabled()) {
 diff --git a/packages/SystemUI/src/com/android/systemui/keyguard/WarsawKeyguardSensorPolicy.java b/packages/SystemUI/src/com/android/systemui/keyguard/WarsawKeyguardSensorPolicy.java
 new file mode 100644
-index 0000000000000000000000000000000000000000..de7b81702ab17665bb14fdaeb90639fe7df56bf9
+index 000000000000..de7b81702ab1
 --- /dev/null
 +++ b/packages/SystemUI/src/com/android/systemui/keyguard/WarsawKeyguardSensorPolicy.java
 @@ -0,0 +1,47 @@
@@ -1317,7 +1316,7 @@ index 0000000000000000000000000000000000000000..de7b81702ab17665bb14fdaeb90639fe
 +}
 diff --git a/packages/SystemUI/src/com/android/systemui/keyguard/WarsawKeyguardSensors.java b/packages/SystemUI/src/com/android/systemui/keyguard/WarsawKeyguardSensors.java
 new file mode 100644
-index 0000000000000000000000000000000000000000..3d95580990a6efc51232c28ea8487944c17de350
+index 000000000000..3d95580990a6
 --- /dev/null
 +++ b/packages/SystemUI/src/com/android/systemui/keyguard/WarsawKeyguardSensors.java
 @@ -0,0 +1,336 @@
@@ -1658,7 +1657,7 @@ index 0000000000000000000000000000000000000000..3d95580990a6efc51232c28ea8487944
 +    }
 +}
 diff --git a/packages/SystemUI/src/com/android/systemui/keyguard/ui/viewmodel/DeviceEntryIconViewModel.kt b/packages/SystemUI/src/com/android/systemui/keyguard/ui/viewmodel/DeviceEntryIconViewModel.kt
-index 4d87c24537530c868a0f7fbaa86239bee215498b..5f2527537107974e3bebd475baffb0e073e8b839 100644
+index 4d87c2453753..5f2527537107 100644
 --- a/packages/SystemUI/src/com/android/systemui/keyguard/ui/viewmodel/DeviceEntryIconViewModel.kt
 +++ b/packages/SystemUI/src/com/android/systemui/keyguard/ui/viewmodel/DeviceEntryIconViewModel.kt
 @@ -164,7 +164,7 @@ constructor(
@@ -1690,7 +1689,7 @@ index 4d87c24537530c868a0f7fbaa86239bee215498b..5f2527537107974e3bebd475baffb0e0
              combine(
 diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/connectivity/MainlandMobileIconPolicy.java b/packages/SystemUI/src/com/android/systemui/statusbar/connectivity/MainlandMobileIconPolicy.java
 new file mode 100644
-index 0000000000000000000000000000000000000000..5be48378f77aaf54e60f01444effc3be21d6572b
+index 000000000000..5be48378f77a
 --- /dev/null
 +++ b/packages/SystemUI/src/com/android/systemui/statusbar/connectivity/MainlandMobileIconPolicy.java
 @@ -0,0 +1,44 @@
@@ -1739,10 +1738,10 @@ index 0000000000000000000000000000000000000000..5be48378f77aaf54e60f01444effc3be
 +    }
 +}
 diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/connectivity/MobileSignalController.java b/packages/SystemUI/src/com/android/systemui/statusbar/connectivity/MobileSignalController.java
-index a6ac372023e45b281187e2b31b621b6f764855ed..703178f4373021b73386ebc1e36f17c8d53919bc 100644
+index 1a9daaaa0f14..eef2ab402cd2 100644
 --- a/packages/SystemUI/src/com/android/systemui/statusbar/connectivity/MobileSignalController.java
 +++ b/packages/SystemUI/src/com/android/systemui/statusbar/connectivity/MobileSignalController.java
-@@ -242,7 +242,10 @@ public class MobileSignalController extends SignalController<MobileState, Mobile
+@@ -244,7 +244,10 @@ public class MobileSignalController extends SignalController<MobileState, Mobile
                      || (mCurrentState.iconGroup == TelephonyIcons.NOT_DEFAULT_DATA
                              && mCurrentState.defaultDataOff));
              boolean noInternet = mCurrentState.inetCondition == 0;
@@ -1754,7 +1753,7 @@ index a6ac372023e45b281187e2b31b621b6f764855ed..703178f4373021b73386ebc1e36f17c8
              return SignalDrawable.getState(level, getNumLevels(), cutOut);
          } else if (mCurrentState.enabled) {
              return SignalDrawable.getEmptyState(getNumLevels());
-@@ -495,6 +498,9 @@ public class MobileSignalController extends SignalController<MobileState, Mobile
+@@ -500,6 +503,9 @@ public class MobileSignalController extends SignalController<MobileState, Mobile
          } else {
              mCurrentState.iconGroup = mDefaultIcons;
          }
@@ -1765,10 +1764,10 @@ index a6ac372023e45b281187e2b31b621b6f764855ed..703178f4373021b73386ebc1e36f17c8
  
          mCurrentState.roaming = isRoaming();
 diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/data/repository/MobileConnectionRepository.kt b/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/data/repository/MobileConnectionRepository.kt
-index 79c30ac147639c71d5d3731f7a7b116480635156..c98f953f271e6e736b9f5a054654e956fadc691d 100644
+index 3dd464ece170..f2d7effa33d0 100644
 --- a/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/data/repository/MobileConnectionRepository.kt
 +++ b/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/data/repository/MobileConnectionRepository.kt
-@@ -88,6 +88,10 @@ interface MobileConnectionRepository {
+@@ -89,6 +89,10 @@ interface MobileConnectionRepository {
       */
      val isInService: StateFlow<Boolean>
  
@@ -1780,10 +1779,10 @@ index 79c30ac147639c71d5d3731f7a7b116480635156..c98f953f271e6e736b9f5a054654e956
       * True if this subscription is actively connected to a non-terrestrial network and false
       * otherwise. Reflects [android.telephony.ServiceState.isUsingNonTerrestrialNetwork].
 diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/data/repository/MobileConnectionRepositoryKairos.kt b/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/data/repository/MobileConnectionRepositoryKairos.kt
-index 5843c2323f91cbc2fb023917fda0aef653eef71d..be58b821399e961f328b50c8e6dd6906de2ab2e8 100644
+index ec59ca359e98..acce52fd6621 100644
 --- a/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/data/repository/MobileConnectionRepositoryKairos.kt
 +++ b/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/data/repository/MobileConnectionRepositoryKairos.kt
-@@ -78,6 +78,10 @@ interface MobileConnectionRepositoryKairos {
+@@ -79,6 +79,10 @@ interface MobileConnectionRepositoryKairos {
       */
      val isInService: State<Boolean>
  
@@ -1795,10 +1794,10 @@ index 5843c2323f91cbc2fb023917fda0aef653eef71d..be58b821399e961f328b50c8e6dd6906
       * True if this subscription is actively connected to a non-terrestrial network and false
       * otherwise. Reflects [android.telephony.ServiceState.isUsingNonTerrestrialNetwork].
 diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/data/repository/prod/FullMobileConnectionRepository.kt b/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/data/repository/prod/FullMobileConnectionRepository.kt
-index 8f8bfd2d90fe84fd5468eecfac00706b6a8746e8..aa07adb75a39b45911434069835191f0f6dedf88 100644
+index d39af7ad6469..d3229c38183e 100644
 --- a/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/data/repository/prod/FullMobileConnectionRepository.kt
 +++ b/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/data/repository/prod/FullMobileConnectionRepository.kt
-@@ -160,6 +160,10 @@ class FullMobileConnectionRepository(
+@@ -163,6 +163,10 @@ class FullMobileConnectionRepository(
                  activeRepo.value.operatorAlphaShort.value,
              )
  
@@ -1810,10 +1809,10 @@ index 8f8bfd2d90fe84fd5468eecfac00706b6a8746e8..aa07adb75a39b45911434069835191f0
          activeRepo
              .flatMapLatest { it.isInService }
 diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/data/repository/prod/FullMobileConnectionRepositoryKairos.kt b/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/data/repository/prod/FullMobileConnectionRepositoryKairos.kt
-index 7db378beacb7a8994cc5dc11e72b0d393a7604f3..4f803e5d68106c792d8ab6531d6369a8fde1dad4 100644
+index 46eabdebbad2..927c15161f8f 100644
 --- a/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/data/repository/prod/FullMobileConnectionRepositoryKairos.kt
 +++ b/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/data/repository/prod/FullMobileConnectionRepositoryKairos.kt
-@@ -144,6 +144,9 @@ constructor(
+@@ -145,6 +145,9 @@ constructor(
                  }
              }
  
@@ -1824,10 +1823,10 @@ index 7db378beacb7a8994cc5dc11e72b0d393a7604f3..4f803e5d68106c792d8ab6531d6369a8
          activeRepo
              .flatMap { it.isInService }
 diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/data/repository/prod/MobileConnectionRepositoryImpl.kt b/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/data/repository/prod/MobileConnectionRepositoryImpl.kt
-index 8598f68624148e3e9b83fbf26bd88d1fe4e95daf..446585d5f8bc1604bcc3f114009bae33c3333832 100644
+index 9a54bffd58fd..098a3ad0cece 100644
 --- a/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/data/repository/prod/MobileConnectionRepositoryImpl.kt
 +++ b/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/data/repository/prod/MobileConnectionRepositoryImpl.kt
-@@ -237,6 +237,15 @@ class MobileConnectionRepositoryImpl(
+@@ -240,6 +240,15 @@ class MobileConnectionRepositoryImpl(
              .map { it.serviceState.operatorAlphaShort }
              .stateIn(scope, SharingStarted.WhileSubscribed(), null)
  
@@ -1844,10 +1843,10 @@ index 8598f68624148e3e9b83fbf26bd88d1fe4e95daf..446585d5f8bc1604bcc3f114009bae33
          callbackEvents
              .mapNotNull { it.onServiceStateChanged }
 diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/data/repository/prod/MobileConnectionRepositoryKairosAdapter.kt b/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/data/repository/prod/MobileConnectionRepositoryKairosAdapter.kt
-index 783912fb55b092805c8cda7cd867104bb99fd51a..b076c84b62a73dc877d441b1964a1464f57f1405 100644
+index dbf18f79f54f..d80bae452654 100644
 --- a/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/data/repository/prod/MobileConnectionRepositoryKairosAdapter.kt
 +++ b/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/data/repository/prod/MobileConnectionRepositoryKairosAdapter.kt
-@@ -71,6 +71,10 @@ fun BuildScope.MobileConnectionRepositoryKairosAdapter(
+@@ -72,6 +72,10 @@ fun BuildScope.MobileConnectionRepositoryKairosAdapter(
                      "MobileConnectionRepositoryKairosAdapter(subId=${kairosRepo.subId}).operatorAlphaShort"
                  }
              ),
@@ -1858,7 +1857,7 @@ index 783912fb55b092805c8cda7cd867104bb99fd51a..b076c84b62a73dc877d441b1964a1464
          isInService =
              kairosRepo.isInService.toStateFlow(
                  nameTag {
-@@ -187,6 +191,7 @@ class MobileConnectionRepositoryKairosAdapter(
+@@ -194,6 +198,7 @@ class MobileConnectionRepositoryKairosAdapter(
      override val isRoaming: StateFlow<Boolean>,
      override val operatorAlphaShort: StateFlow<String?>,
      override val isInService: StateFlow<Boolean>,
@@ -1867,10 +1866,10 @@ index 783912fb55b092805c8cda7cd867104bb99fd51a..b076c84b62a73dc877d441b1964a1464
      override val isGsm: StateFlow<Boolean>,
      override val cdmaLevel: StateFlow<Int>,
 diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/data/repository/prod/MobileConnectionRepositoryKairosImpl.kt b/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/data/repository/prod/MobileConnectionRepositoryKairosImpl.kt
-index ef803a422a6a247eb89dd1798bf632f9b64a0860..8d6ebc11b68085af7320c21855a63a9d55b48a5b 100644
+index 6f6aea67798c..2651674fa000 100644
 --- a/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/data/repository/prod/MobileConnectionRepositoryKairosImpl.kt
 +++ b/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/data/repository/prod/MobileConnectionRepositoryKairosImpl.kt
-@@ -256,6 +256,11 @@ constructor(
+@@ -259,6 +259,11 @@ constructor(
  
      override val operatorAlphaShort: State<String?> = serviceState.map { it?.operatorAlphaShort }
  
@@ -1883,18 +1882,18 @@ index ef803a422a6a247eb89dd1798bf632f9b64a0860..8d6ebc11b68085af7320c21855a63a9d
          serviceState.map { it?.let(Utils::isInService) == true }
  
 diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/domain/interactor/MobileIconInteractor.kt b/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/domain/interactor/MobileIconInteractor.kt
-index d855c6cf62c074b1970721a3554519c603c6d9c6..5611f56e94c3b7e83ff0074c712e7e371e32433e 100644
+index d304acc9de91..87c721bc65d6 100644
 --- a/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/domain/interactor/MobileIconInteractor.kt
 +++ b/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/domain/interactor/MobileIconInteractor.kt
-@@ -17,6 +17,7 @@
- package com.android.systemui.statusbar.pipeline.mobile.domain.interactor
- 
- import android.content.Context
+@@ -20,6 +20,7 @@ import android.content.Context
+ import android.telephony.SubscriptionManager
+ import android.telephony.TelephonyManager
+ import android.provider.Settings
 +import com.android.systemui.statusbar.connectivity.MainlandMobileIconPolicy
  import com.android.settingslib.SignalIcon.MobileIconGroup
  import com.android.settingslib.graph.SignalDrawable
  import com.android.settingslib.mobile.MobileIconCarrierIdOverrides
-@@ -210,12 +211,14 @@ class MobileIconInteractorImpl(
+@@ -331,12 +332,14 @@ class MobileIconInteractorImpl(
                  connectionRepository.resolvedNetworkType,
                  defaultMobileIconMapping,
                  defaultMobileIconGroup,
@@ -1911,37 +1910,39 @@ index d855c6cf62c074b1970721a3554519c603c6d9c6..5611f56e94c3b7e83ff0074c712e7e37
                      }
                  }
              }
-@@ -310,11 +313,14 @@ class MobileIconInteractorImpl(
+@@ -431,12 +434,16 @@ class MobileIconInteractorImpl(
  
      /** Whether or not to show the error state of [SignalDrawable] for cellular connections */
      private val showExclamationMarkForCellular: StateFlow<Boolean> =
--        combine(defaultSubscriptionHasDataEnabled, isDefaultConnectionFailed, isInService) {
+-        combine(defaultSubscriptionHasDataEnabled, isDefaultConnectionFailed, isInService, shouldShowExclamationMark) {
 +        combine(defaultSubscriptionHasDataEnabled, isDefaultConnectionFailed, isInService,
-+                connectionRepository.isMainlandNetwork) {
++                connectionRepository.isMainlandNetwork, shouldShowExclamationMark) {
                  isDefaultDataEnabled,
                  isDefaultConnectionFailed,
--                isInService ->
--                !isDefaultDataEnabled || isDefaultConnectionFailed || !isInService
-+                isInService,
-+                isMainland ->
+                 isInService,
+-		shouldShowExclamationMark ->
+-                (!isDefaultDataEnabled || isDefaultConnectionFailed || !isInService) && shouldShowExclamationMark 
++                isMainland,
++                shouldShowExclamationMark ->
 +                !MainlandMobileIconPolicy.hideExclamation(context, isMainland, isInService) &&
-+                    (!isDefaultDataEnabled || isDefaultConnectionFailed || !isInService)
++                    (!isDefaultDataEnabled || isDefaultConnectionFailed || !isInService) &&
++                    shouldShowExclamationMark
              }
              .stateIn(scope, SharingStarted.WhileSubscribed(), true)
  
 diff --git a/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/domain/interactor/MobileIconInteractorKairos.kt b/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/domain/interactor/MobileIconInteractorKairos.kt
-index dd10864f61b54b57734ded78f8a146f994dbcbd3..4a01fd81a5ad78b68f8efefae8b55b337bedcecb 100644
+index 37baa0c8da63..c87418d58045 100644
 --- a/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/domain/interactor/MobileIconInteractorKairos.kt
 +++ b/packages/SystemUI/src/com/android/systemui/statusbar/pipeline/mobile/domain/interactor/MobileIconInteractorKairos.kt
-@@ -17,6 +17,7 @@
- package com.android.systemui.statusbar.pipeline.mobile.domain.interactor
- 
- import android.content.Context
+@@ -20,6 +20,7 @@ import android.content.Context
+ import android.telephony.SubscriptionManager
+ import android.provider.Settings
+ import com.android.systemui.Dependency
 +import com.android.systemui.statusbar.connectivity.MainlandMobileIconPolicy
  import com.android.settingslib.SignalIcon.MobileIconGroup
  import com.android.settingslib.graph.SignalDrawable
  import com.android.settingslib.mobile.MobileIconCarrierIdOverrides
-@@ -188,11 +189,13 @@ class MobileIconInteractorKairosImpl(
+@@ -215,11 +216,13 @@ class MobileIconInteractorKairosImpl(
              connectionRepository.resolvedNetworkType,
              defaultMobileIconMapping,
              defaultMobileIconGroup,
@@ -1957,7 +1958,7 @@ index dd10864f61b54b57734ded78f8a146f994dbcbd3..4a01fd81a5ad78b68f8efefae8b55b33
              }
          }
  
-@@ -300,11 +303,14 @@ class MobileIconInteractorKairosImpl(
+@@ -354,11 +357,14 @@ class MobileIconInteractorKairosImpl(
  
      /** Whether or not to show the error state of [SignalDrawable] for cellular connections */
      private val showExclamationMarkForCellular: State<Boolean> =
@@ -1975,11 +1976,113 @@ index dd10864f61b54b57734ded78f8a146f994dbcbd3..4a01fd81a5ad78b68f8efefae8b55b33
          }
  
      /** Whether or not to show the error state of [SignalDrawable] for satellite connections */
+diff --git a/services/core/java/com/android/server/ConsumerIrService.java b/services/core/java/com/android/server/ConsumerIrService.java
+index 63dbaa5b3270..68a525c50110 100644
+--- a/services/core/java/com/android/server/ConsumerIrService.java
++++ b/services/core/java/com/android/server/ConsumerIrService.java
+@@ -25,6 +25,7 @@ import android.content.pm.PackageManager;
+ import android.hardware.IConsumerIrService;
+ import android.hardware.ir.ConsumerIrFreqRange;
+ import android.hardware.ir.IConsumerIr;
++import android.os.DeadObjectException;
+ import android.os.PowerManager;
+ import android.os.RemoteException;
+ import android.os.ServiceManager;
+@@ -32,6 +33,7 @@ import android.util.Slog;
+ 
+ public class ConsumerIrService extends IConsumerIrService.Stub {
+     private static final String TAG = "ConsumerIrService";
++    private static final String HAL_SERVICE_NAME = IConsumerIr.DESCRIPTOR + "/default";
+ 
+     private static final int MAX_XMIT_TIME = 2000000; /* in microseconds */
+ 
+@@ -67,12 +69,24 @@ public class ConsumerIrService extends IConsumerIrService.Stub {
+ 
+     private boolean getHalService() {
+         // Attempt to get the AIDL HAL service first
+-        final String fqName = IConsumerIr.DESCRIPTOR + "/default";
+         mAidlService = IConsumerIr.Stub.asInterface(
+-                        ServiceManager.waitForDeclaredService(fqName));
++                        ServiceManager.waitForDeclaredService(HAL_SERVICE_NAME));
+         return mAidlService != null;
+     }
+ 
++    // Caller holds mHalLock. init restarts the HAL after a crash; resolve its
++    // replacement without waiting indefinitely on a framework Binder thread.
++    private IConsumerIr getHalServiceLocked() {
++        if (mAidlService != null && !mAidlService.asBinder().isBinderAlive()) {
++            mAidlService = null;
++        }
++        if (mAidlService == null) {
++            mAidlService = IConsumerIr.Stub.asInterface(
++                    ServiceManager.checkService(HAL_SERVICE_NAME));
++        }
++        return mAidlService;
++    }
++
+     private void throwIfNoIrEmitter() {
+         if (!mHasNativeHal) {
+             throw new UnsupportedOperationException("IR emitter not available");
+@@ -102,12 +116,25 @@ public class ConsumerIrService extends IConsumerIrService.Stub {
+ 
+         // Right now there is no mechanism to ensure fair queing of IR requests
+         synchronized (mHalLock) {
+-            if (mAidlService != null) {
+-                try {
+-                    mAidlService.transmit(carrierFrequency, pattern);
+-                } catch (RemoteException ignore) {
+-                    Slog.e(TAG, "Error transmitting frequency: " + carrierFrequency);
+-                }
++            final IConsumerIr service = getHalServiceLocked();
++            if (service == null) {
++                Slog.e(TAG, "IR HAL is temporarily unavailable");
++                return;
++            }
++            // The HAL call is synchronous: keep the CPU awake until the pattern
++            // has completed or failed, including exception paths.
++            mWakeLock.acquire();
++            try {
++                service.transmit(carrierFrequency, pattern);
++            } catch (DeadObjectException e) {
++                mAidlService = null;
++                // Transmission may have reached the emitter. Never replay it;
++                // only a subsequent caller request may use the replacement HAL.
++                Slog.e(TAG, "IR HAL died while transmitting frequency: " + carrierFrequency, e);
++            } catch (RemoteException e) {
++                Slog.e(TAG, "Error transmitting frequency: " + carrierFrequency, e);
++            } finally {
++                mWakeLock.release();
+             }
+         }
+     }
+@@ -120,9 +147,10 @@ public class ConsumerIrService extends IConsumerIrService.Stub {
+         throwIfNoIrEmitter();
+ 
+         synchronized(mHalLock) {
+-            if (mAidlService != null) {
++            final IConsumerIr service = getHalServiceLocked();
++            if (service != null) {
+                 try {
+-                    ConsumerIrFreqRange[] output = mAidlService.getCarrierFreqs();
++                    ConsumerIrFreqRange[] output = service.getCarrierFreqs();
+                     if (output.length <= 0) {
+                         Slog.e(TAG, "Error getting carrier frequencies.");
+                     }
+@@ -132,6 +160,9 @@ public class ConsumerIrService extends IConsumerIrService.Stub {
+                         result[i * 2 + 1] = output[i].maxHz;
+                     }
+                     return result;
++                } catch (DeadObjectException e) {
++                    mAidlService = null;
++                    return null;
+                 } catch (RemoteException ignore) {
+                     return null;
+                 }
 diff --git a/services/core/java/com/android/server/am/BroadcastController.java b/services/core/java/com/android/server/am/BroadcastController.java
-index ef95ad5e560f33d479ff58d2bd45f33f38f7c9ba..fa22c0ff038a1f3f96fc9d72854d90a3d1d4d159 100644
+index eb3f3e88979f..7b900c860c9c 100644
 --- a/services/core/java/com/android/server/am/BroadcastController.java
 +++ b/services/core/java/com/android/server/am/BroadcastController.java
-@@ -1734,6 +1734,9 @@ class BroadcastController {
+@@ -1735,6 +1735,9 @@ class BroadcastController {
                  || resultTo != null) {
              BroadcastQueue queue = mBroadcastQueue;
              SaferIntentUtils.filterNonExportedComponents(args, receivers);
@@ -1991,7 +2094,7 @@ index ef95ad5e560f33d479ff58d2bd45f33f38f7c9ba..fa22c0ff038a1f3f96fc9d72854d90a3
                      requiredPermissions, excludedPermissions, excludedPackages, appOp, brOptions,
 diff --git a/services/core/java/com/android/server/am/WarsawCameraBroadcastIdentity.java b/services/core/java/com/android/server/am/WarsawCameraBroadcastIdentity.java
 new file mode 100644
-index 0000000000000000000000000000000000000000..142b5b6de214e230ec962f0e88acd2b2db4ed314
+index 000000000000..142b5b6de214
 --- /dev/null
 +++ b/services/core/java/com/android/server/am/WarsawCameraBroadcastIdentity.java
 @@ -0,0 +1,32 @@
@@ -2028,10 +2131,10 @@ index 0000000000000000000000000000000000000000..142b5b6de214e230ec962f0e88acd2b2
 +    }
 +}
 diff --git a/services/core/java/com/android/server/biometrics/sensors/BiometricScheduler.java b/services/core/java/com/android/server/biometrics/sensors/BiometricScheduler.java
-index 1d4e8b8c185edbe26c97569c4f7f48fbd960533f..9d4d73b8b6844ee2a5d5563020668b6982a2368f 100644
+index b21369c0c80b..d52388def340 100644
 --- a/services/core/java/com/android/server/biometrics/sensors/BiometricScheduler.java
 +++ b/services/core/java/com/android/server/biometrics/sensors/BiometricScheduler.java
-@@ -654,6 +654,7 @@ public class BiometricScheduler<T, U> {
+@@ -669,6 +669,7 @@ public class BiometricScheduler<T, U> {
       */
      public void reset() {
          Slog.d(TAG, "Resetting scheduler");
@@ -2097,7 +2200,7 @@ index a4b0a0eece5b..314f49eeae85 100644
              Slog.w(TAG, "Removed dead listener for " + who);
 diff --git a/services/core/java/com/android/server/biometrics/sensors/WarsawFingerprintHooks.java b/services/core/java/com/android/server/biometrics/sensors/WarsawFingerprintHooks.java
 new file mode 100644
-index 0000000000000000000000000000000000000000..9a03ec41b356b6d9e5370cbafe1dc5d2dc75cfdf
+index 000000000000..9a03ec41b356
 --- /dev/null
 +++ b/services/core/java/com/android/server/biometrics/sensors/WarsawFingerprintHooks.java
 @@ -0,0 +1,336 @@
@@ -2439,7 +2542,7 @@ index 0000000000000000000000000000000000000000..9a03ec41b356b6d9e5370cbafe1dc5d2
 +}
 diff --git a/services/core/java/com/android/server/biometrics/sensors/WarsawUdfpsService.java b/services/core/java/com/android/server/biometrics/sensors/WarsawUdfpsService.java
 new file mode 100644
-index 0000000000000000000000000000000000000000..07be7a447beae63896c1c814417eb8525825ec4e
+index 000000000000..07be7a447bea
 --- /dev/null
 +++ b/services/core/java/com/android/server/biometrics/sensors/WarsawUdfpsService.java
 @@ -0,0 +1,314 @@
@@ -2758,7 +2861,7 @@ index 0000000000000000000000000000000000000000..07be7a447beae63896c1c814417eb852
 +    }
 +}
 diff --git a/services/core/java/com/android/server/biometrics/sensors/fingerprint/FingerprintService.java b/services/core/java/com/android/server/biometrics/sensors/fingerprint/FingerprintService.java
-index 29c12675361add4e690d14762094831ea9614205..9a4b8ce137e2782685e9c4c8c7f986af1e093cbc 100644
+index 29c12675361a..9a4b8ce137e2 100644
 --- a/services/core/java/com/android/server/biometrics/sensors/fingerprint/FingerprintService.java
 +++ b/services/core/java/com/android/server/biometrics/sensors/fingerprint/FingerprintService.java
 @@ -1129,6 +1129,7 @@ public class FingerprintService extends SystemService {
@@ -2770,7 +2873,7 @@ index 29c12675361add4e690d14762094831ea9614205..9a4b8ce137e2782685e9c4c8c7f986af
  
      /**
 diff --git a/services/core/java/com/android/server/biometrics/sensors/fingerprint/aidl/FingerprintAuthenticationClient.java b/services/core/java/com/android/server/biometrics/sensors/fingerprint/aidl/FingerprintAuthenticationClient.java
-index cd864eb43e84d9b352c3446c4c21b37e245f4142..686b65b892ed83d9c0cef67837d13d17c52a4b9f 100644
+index 51fc0b3e0da4..1a9fbc8298d0 100644
 --- a/services/core/java/com/android/server/biometrics/sensors/fingerprint/aidl/FingerprintAuthenticationClient.java
 +++ b/services/core/java/com/android/server/biometrics/sensors/fingerprint/aidl/FingerprintAuthenticationClient.java
 @@ -275,6 +275,7 @@ public class FingerprintAuthenticationClient
@@ -2790,7 +2893,7 @@ index cd864eb43e84d9b352c3446c4c21b37e245f4142..686b65b892ed83d9c0cef67837d13d17
          mAuthenticationStateListeners.onAuthenticationStopped(new AuthenticationStoppedInfo
                  .Builder(BiometricSourceType.FINGERPRINT, getRequestReason()).build()
 diff --git a/services/core/java/com/android/server/biometrics/sensors/fingerprint/aidl/FingerprintEnrollClient.java b/services/core/java/com/android/server/biometrics/sensors/fingerprint/aidl/FingerprintEnrollClient.java
-index 776435d5abc892f0981c536177a777650c71f862..3e45a4951d34b641ea02b0104b2e06f36b1d9794 100644
+index 776435d5abc8..3e45a4951d34 100644
 --- a/services/core/java/com/android/server/biometrics/sensors/fingerprint/aidl/FingerprintEnrollClient.java
 +++ b/services/core/java/com/android/server/biometrics/sensors/fingerprint/aidl/FingerprintEnrollClient.java
 @@ -226,6 +226,7 @@ public class FingerprintEnrollClient extends EnrollClient<AidlSession> implement
@@ -2810,10 +2913,10 @@ index 776435d5abc892f0981c536177a777650c71f862..3e45a4951d34b641ea02b0104b2e06f3
          mAuthenticationStateListeners.onAuthenticationStopped(new AuthenticationStoppedInfo
                  .Builder(BiometricSourceType.FINGERPRINT,
 diff --git a/services/core/java/com/android/server/display/DisplayPowerController.java b/services/core/java/com/android/server/display/DisplayPowerController.java
-index f839a319dbc7f9c4ef1ee3bd9907f46a7936b7ab..4d84d58babe0f51721a831c9e89db29d8aa6dea0 100644
+index b7fcbb178d0a..7638568bc83b 100644
 --- a/services/core/java/com/android/server/display/DisplayPowerController.java
 +++ b/services/core/java/com/android/server/display/DisplayPowerController.java
-@@ -483,6 +483,7 @@ final class DisplayPowerController implements AutomaticBrightnessController.Call
+@@ -503,6 +503,7 @@ final class DisplayPowerController implements AutomaticBrightnessController.Call
  
      // Whether charging experience is enabled.
      private boolean mIsWearChargingExperienceEnabled;
@@ -2821,7 +2924,7 @@ index f839a319dbc7f9c4ef1ee3bd9907f46a7936b7ab..4d84d58babe0f51721a831c9e89db29d
  
      /**
       * Creates the display power controller.
-@@ -570,6 +571,10 @@ final class DisplayPowerController implements AutomaticBrightnessController.Call
+@@ -590,6 +591,10 @@ final class DisplayPowerController implements AutomaticBrightnessController.Call
              }
          };
  
@@ -2832,7 +2935,7 @@ index f839a319dbc7f9c4ef1ee3bd9907f46a7936b7ab..4d84d58babe0f51721a831c9e89db29d
          HighBrightnessModeController hbmController = createHbmControllerLocked(hbmMetadata,
                  modeChangeCallback);
  
-@@ -911,6 +916,10 @@ final class DisplayPowerController implements AutomaticBrightnessController.Call
+@@ -933,6 +938,10 @@ final class DisplayPowerController implements AutomaticBrightnessController.Call
                  mPowerState.resetScreenState();
              }
  
@@ -2843,7 +2946,7 @@ index f839a319dbc7f9c4ef1ee3bd9907f46a7936b7ab..4d84d58babe0f51721a831c9e89db29d
              mBrightnessClamperController.onDisplayChanged(
                      new BrightnessClamperController.DisplayDeviceData(uniqueId,
                              thermalBrightnessThrottlingDataId, powerThrottlingDataId,
-@@ -1285,6 +1294,7 @@ final class DisplayPowerController implements AutomaticBrightnessController.Call
+@@ -1436,6 +1445,7 @@ final class DisplayPowerController implements AutomaticBrightnessController.Call
          mDisplayPowerProximityStateController.cleanup();
          mBrightnessRangeController.stop();
          mBrightnessClamperController.stop();
@@ -2851,7 +2954,7 @@ index f839a319dbc7f9c4ef1ee3bd9907f46a7936b7ab..4d84d58babe0f51721a831c9e89db29d
          mDisplayBrightnessReporter.stop();
          mHandler.removeCallbacksAndMessages(null);
  
-@@ -1453,6 +1463,10 @@ final class DisplayPowerController implements AutomaticBrightnessController.Call
+@@ -1604,6 +1614,10 @@ final class DisplayPowerController implements AutomaticBrightnessController.Call
          DisplayBrightnessState clampedState = mBrightnessClamperController.clamp(
                  displayBrightnessState, mPowerRequest,
                  brightnessState, slowChange, /* displayState= */ state);
@@ -2862,7 +2965,7 @@ index f839a319dbc7f9c4ef1ee3bd9907f46a7936b7ab..4d84d58babe0f51721a831c9e89db29d
          brightnessState = clampedState.getBrightness();
          slowChange = clampedState.isSlowChange();
          // faster rate wins, at this point customAnimationRate == -1, strategy does not control
-@@ -1557,6 +1571,19 @@ final class DisplayPowerController implements AutomaticBrightnessController.Call
+@@ -1708,6 +1722,19 @@ final class DisplayPowerController implements AutomaticBrightnessController.Call
                  mBrightnessReasonTemp.addModifier(BrightnessReason.MODIFIER_HDR);
              }
  
@@ -2882,7 +2985,7 @@ index f839a319dbc7f9c4ef1ee3bd9907f46a7936b7ab..4d84d58babe0f51721a831c9e89db29d
              // if doze or suspend state is requested, we want to finish brightnes animation fast
              // to allow state animation to start
              if (mPowerRequest.policy == POLICY_DOZE
-@@ -2569,6 +2596,7 @@ final class DisplayPowerController implements AutomaticBrightnessController.Call
+@@ -2715,6 +2742,7 @@ final class DisplayPowerController implements AutomaticBrightnessController.Call
      }
  
      public void dump(final PrintWriter pw) {
@@ -2891,10 +2994,10 @@ index f839a319dbc7f9c4ef1ee3bd9907f46a7936b7ab..4d84d58babe0f51721a831c9e89db29d
              pw.println();
              pw.println("Display Power Controller:");
 diff --git a/services/core/java/com/android/server/display/HighBrightnessModeController.java b/services/core/java/com/android/server/display/HighBrightnessModeController.java
-index c742640be09e652e64ad39f3f72e2208d5b4e471..1836e833c4e6b800067515250d0fdf8762cee3c5 100644
+index acccaf361056..6c5f5232b873 100644
 --- a/services/core/java/com/android/server/display/HighBrightnessModeController.java
 +++ b/services/core/java/com/android/server/display/HighBrightnessModeController.java
-@@ -500,7 +500,8 @@ class HighBrightnessModeController {
+@@ -528,7 +528,8 @@ class HighBrightnessModeController {
          // brightness change doesn't happen before then.
          long nextTimeout = -1;
          final ArrayDeque<HbmEvent> hbmEvents = mHighBrightnessModeMetadata.getHbmEventQueue();
@@ -2906,7 +3009,7 @@ index c742640be09e652e64ad39f3f72e2208d5b4e471..1836e833c4e6b800067515250d0fdf87
          } else if (!mIsTimeAvailable && hbmEvents.size() > 0) {
 diff --git a/services/core/java/com/android/server/display/WarsawThermalBrightness.java b/services/core/java/com/android/server/display/WarsawThermalBrightness.java
 new file mode 100644
-index 0000000000000000000000000000000000000000..e0ef6d135609aea1eccd7fd99fbe428cf8025928
+index 000000000000..e0ef6d135609
 --- /dev/null
 +++ b/services/core/java/com/android/server/display/WarsawThermalBrightness.java
 @@ -0,0 +1,415 @@
@@ -3614,7 +3717,7 @@ index 000000000000..a0af00cf984a
 +}
 diff --git a/services/core/java/com/android/server/display/WarsawThermalPolicy.java b/services/core/java/com/android/server/display/WarsawThermalPolicy.java
 new file mode 100644
-index 0000000000000000000000000000000000000000..820ab608ca50341fcb98754559d7064d5f654422
+index 000000000000..820ab608ca50
 --- /dev/null
 +++ b/services/core/java/com/android/server/display/WarsawThermalPolicy.java
 @@ -0,0 +1,99 @@
@@ -3719,7 +3822,7 @@ index 0000000000000000000000000000000000000000..820ab608ca50341fcb98754559d7064d
 +}
 diff --git a/services/core/java/com/android/server/display/WarsawThermalTables.java b/services/core/java/com/android/server/display/WarsawThermalTables.java
 new file mode 100644
-index 0000000000000000000000000000000000000000..5e021e8138b36d9babde84457f9268cb80183cde
+index 000000000000..5e021e8138b3
 --- /dev/null
 +++ b/services/core/java/com/android/server/display/WarsawThermalTables.java
 @@ -0,0 +1,59 @@
@@ -3783,7 +3886,7 @@ index 0000000000000000000000000000000000000000..5e021e8138b36d9babde84457f9268cb
 +    private WarsawThermalTables() {}
 +}
 diff --git a/services/core/java/com/android/server/vibrator/HapticFeedbackVibrationProvider.java b/services/core/java/com/android/server/vibrator/HapticFeedbackVibrationProvider.java
-index d44735b5bd8456348651116eca762b7e7827916e..13a309773d433fbfa6824e29155e0d99ae935883 100644
+index d44735b5bd84..13a309773d43 100644
 --- a/services/core/java/com/android/server/vibrator/HapticFeedbackVibrationProvider.java
 +++ b/services/core/java/com/android/server/vibrator/HapticFeedbackVibrationProvider.java
 @@ -225,6 +225,8 @@ public final class HapticFeedbackVibrationProvider {
@@ -3796,7 +3899,7 @@ index d44735b5bd8456348651116eca762b7e7827916e..13a309773d433fbfa6824e29155e0d99
              case HapticFeedbackConstants.CONTEXT_CLICK:
              case HapticFeedbackConstants.GESTURE_END:
 diff --git a/services/core/java/com/android/server/vibrator/PerformPrebakedVibratorStep.java b/services/core/java/com/android/server/vibrator/PerformPrebakedVibratorStep.java
-index 04c27b071c05ddbba53eceae8ddea8f346d3340e..42b63ff1528efe35b29ece231b998f84c095c9f5 100644
+index 04c27b071c05..42b63ff1528e 100644
 --- a/services/core/java/com/android/server/vibrator/PerformPrebakedVibratorStep.java
 +++ b/services/core/java/com/android/server/vibrator/PerformPrebakedVibratorStep.java
 @@ -64,7 +64,7 @@ final class PerformPrebakedVibratorStep extends AbstractComposedVibratorStep {
@@ -4039,7 +4142,7 @@ index 000000000000..dd90a507d119
 +}
 diff --git a/services/core/java/com/android/server/warsaw/WarsawCameraService.java b/services/core/java/com/android/server/warsaw/WarsawCameraService.java
 new file mode 100644
-index 0000000000000000000000000000000000000000..cfe1b3b6f328113bd55fcceec433c1da4e0af9ff
+index 000000000000..cfe1b3b6f328
 --- /dev/null
 +++ b/services/core/java/com/android/server/warsaw/WarsawCameraService.java
 @@ -0,0 +1,314 @@
@@ -4357,198 +4460,8 @@ index 0000000000000000000000000000000000000000..cfe1b3b6f328113bd55fcceec433c1da
 +        } finally { reply.recycle(); request.recycle(); }
 +    }
 +}
-diff --git a/services/java/com/android/server/SystemServer.java b/services/java/com/android/server/SystemServer.java
-index 4bb406fc598d41dee71cc551812a0897af2c3044..a13de7098da87d07dcfeb7cc963de39d0d32f123 100644
---- a/services/java/com/android/server/SystemServer.java
-+++ b/services/java/com/android/server/SystemServer.java
-@@ -1712,6 +1712,7 @@ public final class SystemServer implements Dumpable {
-             if (!isTv) {
-                 t.traceBegin("StartVibratorManagerService");
-                 mSystemServiceManager.startService(VibratorManagerService.Lifecycle.class);
-+                mSystemServiceManager.startService(com.android.server.warsaw.WarsawCameraService.class);
-                 t.traceEnd();
-             }
- 
-diff --git a/telephony/java/android/telephony/CellSignalStrengthCdma.java b/telephony/java/android/telephony/CellSignalStrengthCdma.java
-index bdbf193f4e1e40610a0c55e9b1f1fb5b419ad047..95e2f83d1eea7b465640e8343252b39a28f335c2 100644
---- a/telephony/java/android/telephony/CellSignalStrengthCdma.java
-+++ b/telephony/java/android/telephony/CellSignalStrengthCdma.java
-@@ -108,6 +108,10 @@ public final class CellSignalStrengthCdma extends CellSignalStrength implements
-     /** @hide */
-     @Override
-     public void updateLevel(PersistableBundle cc, ServiceState ss) {
-+        if (MainlandSignalStrength.isEnabled(ss)) {
-+            mLevel = MainlandSignalStrength.cdma(mCdmaDbm, mEvdoDbm);
-+            return;
-+        }
-         int cdmaLevel = getCdmaLevel();
-         int evdoLevel = getEvdoLevel();
-         if (evdoLevel == SIGNAL_STRENGTH_NONE_OR_UNKNOWN) {
-diff --git a/telephony/java/android/telephony/CellSignalStrengthGsm.java b/telephony/java/android/telephony/CellSignalStrengthGsm.java
-index 7b780843061b2ef62959ecc1935b22e2b230ee24..d9e289d1b45f7b933a6898c3265f7c6add72ddbe 100644
---- a/telephony/java/android/telephony/CellSignalStrengthGsm.java
-+++ b/telephony/java/android/telephony/CellSignalStrengthGsm.java
-@@ -104,6 +104,10 @@ public final class CellSignalStrengthGsm extends CellSignalStrength implements P
-     /** @hide */
-     @Override
-     public void updateLevel(PersistableBundle cc, ServiceState ss) {
-+        if (MainlandSignalStrength.isEnabled(ss)) {
-+            mLevel = MainlandSignalStrength.gsm(mRssi);
-+            return;
-+        }
-         int[] rssiThresholds;
-         if (cc == null) {
-             rssiThresholds = sRssiThresholds;
-diff --git a/telephony/java/android/telephony/CellSignalStrengthLte.java b/telephony/java/android/telephony/CellSignalStrengthLte.java
-index 6e23edf936c7e071a57b2c8db522ed91ba81233d..4d524c287a09cfb8a2f359108f7649ee72267432 100644
---- a/telephony/java/android/telephony/CellSignalStrengthLte.java
-+++ b/telephony/java/android/telephony/CellSignalStrengthLte.java
-@@ -254,6 +254,10 @@ public final class CellSignalStrengthLte extends CellSignalStrength implements P
-     /** @hide */
-     @Override
-     public void updateLevel(PersistableBundle cc, ServiceState ss) {
-+        if (MainlandSignalStrength.isEnabled(ss)) {
-+            mLevel = MainlandSignalStrength.lte(mRsrp, mRssi, ss.getArfcnRsrpBoost());
-+            return;
-+        }
-         int[] rsrpThresholds, rsrqThresholds, rssnrThresholds;
-         boolean rsrpOnly;
-         if (cc == null) {
-diff --git a/telephony/java/android/telephony/CellSignalStrengthNr.java b/telephony/java/android/telephony/CellSignalStrengthNr.java
-index d759121d51de25e0082d5eaa6b5a96c8952451d7..0f6f54c2611b05d635119daa91fb323fac22d2cc 100644
---- a/telephony/java/android/telephony/CellSignalStrengthNr.java
-+++ b/telephony/java/android/telephony/CellSignalStrengthNr.java
-@@ -405,6 +405,10 @@ public final class CellSignalStrengthNr extends CellSignalStrength implements Pa
-     /** @hide */
-     @Override
-     public void updateLevel(PersistableBundle cc, ServiceState ss) {
-+        if (MainlandSignalStrength.isEnabled(ss)) {
-+            mLevel = MainlandSignalStrength.nr(mSsRsrp);
-+            return;
-+        }
-         if (cc == null) {
-             mParametersUseForLevel = USE_SSRSRP;
-         } else {
-diff --git a/telephony/java/android/telephony/CellSignalStrengthTdscdma.java b/telephony/java/android/telephony/CellSignalStrengthTdscdma.java
-index 8a7c70ec5ea909234f19b35d17386f3160e34f0d..24413cd9ad466d14cda3a77614059e35e1cdd2cb 100644
---- a/telephony/java/android/telephony/CellSignalStrengthTdscdma.java
-+++ b/telephony/java/android/telephony/CellSignalStrengthTdscdma.java
-@@ -113,6 +113,10 @@ public final class CellSignalStrengthTdscdma extends CellSignalStrength implemen
-     /** @hide */
-     @Override
-     public void updateLevel(PersistableBundle cc, ServiceState ss) {
-+        if (MainlandSignalStrength.isEnabled(ss)) {
-+            mLevel = MainlandSignalStrength.tdscdma(mRscp);
-+            return;
-+        }
-         if (mRscp > TDSCDMA_RSCP_MAX) mLevel = SIGNAL_STRENGTH_NONE_OR_UNKNOWN;
-         else if (mRscp >= TDSCDMA_RSCP_GREAT) mLevel = SIGNAL_STRENGTH_GREAT;
-         else if (mRscp >= TDSCDMA_RSCP_GOOD)  mLevel = SIGNAL_STRENGTH_GOOD;
-diff --git a/telephony/java/android/telephony/CellSignalStrengthWcdma.java b/telephony/java/android/telephony/CellSignalStrengthWcdma.java
-index b725a7fed4adbc2465b641b673434fceeae474de..1639fb823d8aa0568aecad0fd276be959ec8fa2b 100644
---- a/telephony/java/android/telephony/CellSignalStrengthWcdma.java
-+++ b/telephony/java/android/telephony/CellSignalStrengthWcdma.java
-@@ -134,6 +134,10 @@ public final class CellSignalStrengthWcdma extends CellSignalStrength implements
-     /** @hide */
-     @Override
-     public void updateLevel(PersistableBundle cc, ServiceState ss) {
-+        if (MainlandSignalStrength.isEnabled(ss)) {
-+            mLevel = MainlandSignalStrength.wcdma(mRscp);
-+            return;
-+        }
-         String calcMethod;
-         int[] rscpThresholds;
- 
-diff --git a/telephony/java/android/telephony/MainlandSignalStrength.java b/telephony/java/android/telephony/MainlandSignalStrength.java
-new file mode 100644
-index 0000000000000000000000000000000000000000..a7ca022f31a769477e3495a1bef64c434780d975
---- /dev/null
-+++ b/telephony/java/android/telephony/MainlandSignalStrength.java
-@@ -0,0 +1,59 @@
-+/*
-+ * Copyright (C) 2026 The LineageOS Project
-+ * SPDX-License-Identifier: Apache-2.0
-+ */
-+package android.telephony;
-+
-+import android.content.res.Resources;
-+
-+/** Warsaw OS4 China SKU display thresholds; measurements remain unchanged. */
-+final class MainlandSignalStrength {
-+    // OS4.0.0.15.XHPCNXM /mi_ext/product/etc/cust_features/cust_features.xml.
-+    private static final int[] RSRP = {-140, -120, -115, -105};
-+    private static final int[] GSM = {-113, -103, -97, -91};
-+    private static final int[] WCDMA = {-113, -105, -99, -91};
-+    private static final int[] TDSCDMA = {-120, -110, -100, -90};
-+    private static final int[] CDMA = {-109, -101, -97, -93};
-+
-+    private MainlandSignalStrength() {}
-+
-+    static boolean isEnabled(ServiceState state) {
-+        if (state == null || state.isUsingNonTerrestrialNetwork()
-+                || !Resources.getSystem().getBoolean(
-+                        com.android.internal.R.bool.config_useStockMainlandSignalStrength)) {
-+            return false;
-+        }
-+        String numeric = state.getOperatorNumeric();
-+        return numeric != null && (numeric.length() == 5 || numeric.length() == 6)
-+                && numeric.startsWith("460");
-+    }
-+
-+    // The OTA excludes the lower bound even when it equals the first threshold.
-+    private static int level(int value, int[] thresholds, int minimum, int maximum) {
-+        if (value <= minimum || value > maximum) return 0;
-+        int result = thresholds.length;
-+        while (result > 0 && value < thresholds[result - 1]) result--;
-+        return result;
-+    }
-+
-+    static int lte(int rsrp, int rssi, int arfcnBoost) {
-+        long boosted = (long) rsrp + arfcnBoost;
-+        return boosted >= -140 && boosted <= -44
-+                ? level((int) boosted, RSRP, -140, -44) : gsm(rssi);
-+    }
-+
-+    static int nr(int ssRsrp) {
-+        // The OTA NR branch does not apply the LTE ARFCN boost.
-+        return level(ssRsrp, RSRP, -140, -44);
-+    }
-+
-+    static int gsm(int rssi) { return level(rssi, GSM, -113, -51); }
-+    static int wcdma(int rscp) { return level(rscp, WCDMA, -120, -25); }
-+    static int tdscdma(int rscp) { return level(rscp, TDSCDMA, -120, -25); }
-+
-+    static int cdma(int cdmaDbm, int evdoDbm) {
-+        int cdma = cdmaDbm == -1 ? 0 : level(cdmaDbm, CDMA, -120, 0);
-+        int evdo = evdoDbm == -1 ? 0 : level(evdoDbm, CDMA, -120, 0);
-+        return cdma == 0 ? evdo : evdo == 0 ? cdma : Math.min(cdma, evdo);
-+    }
-+}
-diff --git a/telephony/java/android/telephony/TelephonyBaseUtilsStub.java b/telephony/java/android/telephony/TelephonyBaseUtilsStub.java
-new file mode 100644
-index 0000000000000000000000000000000000000000..da8de9c83b15e4b0e5c4ffe3f29d000303f6436e
---- /dev/null
-+++ b/telephony/java/android/telephony/TelephonyBaseUtilsStub.java
-@@ -0,0 +1,17 @@
-+package android.telephony;
-+
-+import android.os.SystemProperties;
-+
-+/**
-+ * ROM identity API required by the unmodified vendor IMS application.
-+ *
-+ * @hide
-+ */
-+public final class TelephonyBaseUtilsStub {
-+    private TelephonyBaseUtilsStub() {}
-+
-+    public static boolean isMiuiRom() {
-+        return !SystemProperties.get("ro.miui.ui.version.name", "").isEmpty()
-+                || !SystemProperties.get("ro.miui.ui.version.code", "").isEmpty();
-+    }
-+}
 diff --git a/services/core/java/com/android/server/wm/ActivityCallerState.java b/services/core/java/com/android/server/wm/ActivityCallerState.java
-index a333a4d46162..9652e7c9ed61 100644
+index c06c5b7fd99b..f2ba0bd4e24c 100644
 --- a/services/core/java/com/android/server/wm/ActivityCallerState.java
 +++ b/services/core/java/com/android/server/wm/ActivityCallerState.java
 @@ -101,27 +101,71 @@ final class ActivityCallerState {
@@ -4651,10 +4564,10 @@ index a333a4d46162..9652e7c9ed61 100644
              grantUris.add(grantUri);
              return true;
 diff --git a/services/core/java/com/android/server/wm/ActivityClientController.java b/services/core/java/com/android/server/wm/ActivityClientController.java
-index c3a27109b9df..09547a26d1d4 100644
+index f99c033c723d..d98c0445c06c 100644
 --- a/services/core/java/com/android/server/wm/ActivityClientController.java
 +++ b/services/core/java/com/android/server/wm/ActivityClientController.java
-@@ -466,10 +466,23 @@ class ActivityClientController extends IActivityClientController.Stub {
+@@ -467,13 +467,26 @@ class ActivityClientController extends IActivityClientController.Stub {
          // Carefully collect grants without holding lock.
          final NeededUriGrants destGrants = mService.collectGrants(destIntent, r);
          final NeededUriGrants resultGrants = mService.collectGrants(resultData, r.resultTo);
@@ -4668,6 +4581,9 @@ index c3a27109b9df..09547a26d1d4 100644
 +                        ? ActivityCallerState.computeUriPermissions(mService, resultData, r.getUid())
 +                        : null;
  
+         mService.mAmInternal.addCreatorToken(destIntent, r.packageName);
+         mService.mAmInternal.addCreatorToken(resultData, r.packageName);
+ 
          synchronized (mGlobalLock) {
 -            return r.getRootTask().navigateUpTo(
 -                    r, destIntent, resolvedType, destGrants, resultCode, resultData, resultGrants);
@@ -4680,7 +4596,7 @@ index c3a27109b9df..09547a26d1d4 100644
          }
      }
  
-@@ -517,6 +530,10 @@ class ActivityClientController extends IActivityClientController.Stub {
+@@ -521,6 +534,10 @@ class ActivityClientController extends IActivityClientController.Stub {
  
          // Carefully collect grants without holding lock.
          final NeededUriGrants resultGrants = mService.collectGrants(resultData, r.resultTo);
@@ -4691,7 +4607,7 @@ index c3a27109b9df..09547a26d1d4 100644
  
          synchronized (mGlobalLock) {
              // Check again in case activity was removed when collecting grants.
-@@ -589,7 +606,7 @@ class ActivityClientController extends IActivityClientController.Stub {
+@@ -593,7 +610,7 @@ class ActivityClientController extends IActivityClientController.Stub {
                      r.mRelaunchReason = RELAUNCH_REASON_NONE;
                  } else {
                      r.finishIfPossible(resultCode, resultData, resultGrants, "app-request",
@@ -4701,10 +4617,10 @@ index c3a27109b9df..09547a26d1d4 100644
                      if (!res) {
                          Slog.i(TAG, "Failed to finish by app-request");
 diff --git a/services/core/java/com/android/server/wm/ActivityRecord.java b/services/core/java/com/android/server/wm/ActivityRecord.java
-index 15303f7266df..8dc1367d2ed4 100644
+index 61b8c041ed3b..dbfea13beeb0 100644
 --- a/services/core/java/com/android/server/wm/ActivityRecord.java
 +++ b/services/core/java/com/android/server/wm/ActivityRecord.java
-@@ -1851,8 +1851,12 @@ final class ActivityRecord extends WindowToken {
+@@ -1853,8 +1853,12 @@ final class ActivityRecord extends WindowToken {
      }
  
      void computeInitialCallerInfo() {
@@ -4719,10 +4635,10 @@ index 15303f7266df..8dc1367d2ed4 100644
      }
  
      void computeCallerInfo(IBinder callerToken, Intent intent, int callerUid,
-@@ -3523,6 +3527,11 @@ final class ActivityRecord extends WindowToken {
-      */
-     private void finishActivityResults(int resultCode, Intent resultData,
-             NeededUriGrants resultGrants) {
+@@ -3532,6 +3536,11 @@ final class ActivityRecord extends WindowToken {
+         if (AxSandboxService.get().checkUnlockApp(this, resultCode, resultData)) {
+             resultTo = null;
+         }
 +        finishActivityResults(resultCode, resultData, resultGrants, null);
 +    }
 +
@@ -4731,7 +4647,7 @@ index 15303f7266df..8dc1367d2ed4 100644
          // Send the result if needed
          if (resultTo != null) {
              if (DEBUG_RESULTS) {
-@@ -3542,9 +3551,9 @@ final class ActivityRecord extends WindowToken {
+@@ -3551,9 +3560,9 @@ final class ActivityRecord extends WindowToken {
              IBinder callerToken = new Binder();
              if (android.security.Flags.contentUriPermissionApis()) {
                  try {
@@ -4743,7 +4659,7 @@ index 15303f7266df..8dc1367d2ed4 100644
                      // Result callers cannot share their identity via
                      // {@link ActivityOptions#setShareIdentityEnabled(boolean)} since
                      // {@link android.app.Activity#setResult} doesn't have a
-@@ -3619,6 +3628,12 @@ final class ActivityRecord extends WindowToken {
+@@ -3628,6 +3637,12 @@ final class ActivityRecord extends WindowToken {
       */
      @FinishRequest int finishIfPossible(int resultCode, Intent resultData,
              NeededUriGrants resultGrants, String reason, boolean oomAdj) {
@@ -4756,7 +4672,7 @@ index 15303f7266df..8dc1367d2ed4 100644
          ProtoLog.v(WM_DEBUG_STATES, "Finishing activity r=%s, result=%d, data=%s, "
                  + "reason=%s", this, resultCode, resultData, reason);
  
-@@ -3684,7 +3699,7 @@ final class ActivityRecord extends WindowToken {
+@@ -3693,7 +3708,7 @@ final class ActivityRecord extends WindowToken {
                  }
              }
  
@@ -4765,7 +4681,7 @@ index 15303f7266df..8dc1367d2ed4 100644
              final boolean wasVisibleRequested = mVisibleRequested;
              if (mVisibleRequested) {
                  setVisibility(false);
-@@ -4969,12 +4984,20 @@ final class ActivityRecord extends WindowToken {
+@@ -4982,12 +4997,20 @@ final class ActivityRecord extends WindowToken {
      void sendResult(int callingUid, String resultWho, int requestCode, int resultCode,
              Intent data, IBinder callerToken, NeededUriGrants dataGrants,
              boolean forceSendForMediaProjection) {
@@ -4788,7 +4704,7 @@ index 15303f7266df..8dc1367d2ed4 100644
                  // Result callers cannot share their identity via
                  // {@link ActivityOptions#setShareIdentityEnabled(boolean)} since
                  // {@link android.app.Activity#setResult} doesn't have a {@link android.os.Bundle}.
-@@ -5081,9 +5104,17 @@ final class ActivityRecord extends WindowToken {
+@@ -5094,9 +5117,17 @@ final class ActivityRecord extends WindowToken {
       */
      final void deliverNewIntentLocked(int callingUid, Intent intent, NeededUriGrants intentGrants,
              String referrer, boolean isShareIdentityEnabled, int userId, int recipientAppId) {
@@ -4808,10 +4724,10 @@ index 15303f7266df..8dc1367d2ed4 100644
          // The activity now gets access to the data associated with this Intent.
          mAtmService.mUgmInternal.grantUriPermissionUncheckedFromIntent(intentGrants,
 diff --git a/services/core/java/com/android/server/wm/ActivityStarter.java b/services/core/java/com/android/server/wm/ActivityStarter.java
-index b0b270ebb1ba..de894c0b062d 100644
+index 07baefd05daa..8c759cf91a28 100644
 --- a/services/core/java/com/android/server/wm/ActivityStarter.java
 +++ b/services/core/java/com/android/server/wm/ActivityStarter.java
-@@ -405,6 +405,8 @@ class ActivityStarter {
+@@ -413,6 +413,8 @@ class ActivityStarter {
          IApplicationThread caller;
          Intent intent;
          NeededUriGrants intentGrants;
@@ -4820,7 +4736,7 @@ index b0b270ebb1ba..de894c0b062d 100644
          // A copy of the original requested intent, in case for ephemeral app launch.
          Intent ephemeralIntent;
          String resolvedType;
-@@ -503,6 +505,8 @@ class ActivityStarter {
+@@ -522,6 +524,8 @@ class ActivityStarter {
              caller = null;
              intent = null;
              intentGrants = null;
@@ -4829,7 +4745,7 @@ index b0b270ebb1ba..de894c0b062d 100644
              ephemeralIntent = null;
              resolvedType = null;
              activityInfo = null;
-@@ -549,6 +553,8 @@ class ActivityStarter {
+@@ -568,6 +572,8 @@ class ActivityStarter {
              caller = request.caller;
              intent = request.intent;
              intentGrants = request.intentGrants;
@@ -4838,7 +4754,7 @@ index b0b270ebb1ba..de894c0b062d 100644
              ephemeralIntent = request.ephemeralIntent;
              resolvedType = request.resolvedType;
              activityInfo = request.activityInfo;
-@@ -587,6 +593,39 @@ class ActivityStarter {
+@@ -606,6 +612,39 @@ class ActivityStarter {
              mOriginalCallerUid = request.mOriginalCallerUid;
          }
  
@@ -4878,7 +4794,7 @@ index b0b270ebb1ba..de894c0b062d 100644
          /**
           * Resolve activity from the given intent for this launch.
           */
-@@ -877,6 +916,9 @@ class ActivityStarter {
+@@ -896,6 +935,9 @@ class ActivityStarter {
              if (mRequest.activityInfo == null) {
                  mRequest.resolveActivity(mSupervisor);
              }
@@ -4888,7 +4804,7 @@ index b0b270ebb1ba..de894c0b062d 100644
  
              if (trackLaunchOriginator()) {
                  synchronized (mService.mGlobalLock) {
-@@ -1865,7 +1907,7 @@ class ActivityStarter {
+@@ -1919,7 +1961,7 @@ class ActivityStarter {
          }
  
          if (android.security.Flags.contentUriPermissionApis() && started.isAttached()) {
@@ -4897,7 +4813,7 @@ index b0b270ebb1ba..de894c0b062d 100644
          }
  
          // Apply setAlwaysOnTop when starting an activity is successful regardless of creating
-@@ -3357,7 +3399,7 @@ class ActivityStarter {
+@@ -3429,7 +3471,7 @@ class ActivityStarter {
          activity.deliverNewIntentLocked(mCallingUid, mStartActivity.intent, intentGrants,
                  mStartActivity.launchedFromPackage, mStartActivity.mShareIdentity,
                  mStartActivity.mUserId,
@@ -4906,7 +4822,7 @@ index b0b270ebb1ba..de894c0b062d 100644
          mIntentDelivered = true;
      }
  
-@@ -3556,6 +3598,12 @@ class ActivityStarter {
+@@ -3629,6 +3671,12 @@ class ActivityStarter {
          return mRequest.intent;
      }
  
@@ -4920,10 +4836,10 @@ index b0b270ebb1ba..de894c0b062d 100644
          mRequest.intentGrants = intentGrants;
          return this;
 diff --git a/services/core/java/com/android/server/wm/ActivityTaskManagerService.java b/services/core/java/com/android/server/wm/ActivityTaskManagerService.java
-index 6cc67150ff2e..071fa239b857 100644
+index 966ff025d6e8..c5aac04d5f46 100644
 --- a/services/core/java/com/android/server/wm/ActivityTaskManagerService.java
 +++ b/services/core/java/com/android/server/wm/ActivityTaskManagerService.java
-@@ -7303,10 +7303,17 @@ public class ActivityTaskManagerService extends IActivityTaskManager.Stub {
+@@ -7341,10 +7341,17 @@ public class ActivityTaskManagerService extends IActivityTaskManager.Stub {
  
              // Carefully collect grants without holding lock
              final NeededUriGrants dataGrants = collectGrants(data, r);
@@ -4943,10 +4859,10 @@ index 6cc67150ff2e..071fa239b857 100644
          }
  
 diff --git a/services/core/java/com/android/server/wm/Task.java b/services/core/java/com/android/server/wm/Task.java
-index 7fea3a9fd5b7..b1e680d42f6a 100644
+index e8021c28c5b6..6820a21eab51 100644
 --- a/services/core/java/com/android/server/wm/Task.java
 +++ b/services/core/java/com/android/server/wm/Task.java
-@@ -5874,6 +5874,15 @@ class Task extends TaskFragment {
+@@ -5876,6 +5876,15 @@ class Task extends TaskFragment {
      boolean navigateUpTo(ActivityRecord srec, Intent destIntent, String resolvedType,
              NeededUriGrants destGrants, int resultCode, Intent resultData,
              NeededUriGrants resultGrants) {
@@ -4962,7 +4878,7 @@ index 7fea3a9fd5b7..b1e680d42f6a 100644
          if (!srec.attachedToProcess()) {
              // Nothing to do if the caller is not attached, because this method should be called
              // from an alive activity.
-@@ -5931,7 +5940,7 @@ class Task extends TaskFragment {
+@@ -5933,7 +5942,7 @@ class Task extends TaskFragment {
              if (ar == finalParent) return true;
  
              ar.finishIfPossible(resultCodeHolder[0], resultDataHolder[0], resultGrantsHolder[0],
@@ -4971,7 +4887,7 @@ index 7fea3a9fd5b7..b1e680d42f6a 100644
              // Only return the supplied result for the first activity finished
              resultCodeHolder[0] = Activity.RESULT_CANCELED;
              resultDataHolder[0] = null;
-@@ -5945,6 +5954,7 @@ class Task extends TaskFragment {
+@@ -5947,6 +5956,7 @@ class Task extends TaskFragment {
              // TODO(b/64750076): Check if calling pid should really be -1.
              final int res = mAtmService.getActivityStartController()
                      .obtainStarter(destIntent, "navigateUpTo")
@@ -4979,7 +4895,7 @@ index 7fea3a9fd5b7..b1e680d42f6a 100644
                      .setResolvedType(resolvedType)
                      .setUserId(srec.mUserId)
                      .setCaller(srec.app.getThread())
-@@ -5961,7 +5971,7 @@ class Task extends TaskFragment {
+@@ -5963,7 +5973,7 @@ class Task extends TaskFragment {
              foundParentInTask = isStartResultSuccessful(res);
              if (res == ActivityManager.START_SUCCESS) {
                  parent.finishIfPossible(resultCode, resultData, resultGrants,
@@ -4988,105 +4904,193 @@ index 7fea3a9fd5b7..b1e680d42f6a 100644
              }
          }
          Binder.restoreCallingIdentity(origId);
-diff --git a/services/core/java/com/android/server/ConsumerIrService.java b/services/core/java/com/android/server/ConsumerIrService.java
-index 63dbaa5b3270..68a525c50110 100644
---- a/services/core/java/com/android/server/ConsumerIrService.java
-+++ b/services/core/java/com/android/server/ConsumerIrService.java
-@@ -25,6 +25,7 @@ import android.content.pm.PackageManager;
- import android.hardware.IConsumerIrService;
- import android.hardware.ir.ConsumerIrFreqRange;
- import android.hardware.ir.IConsumerIr;
-+import android.os.DeadObjectException;
- import android.os.PowerManager;
- import android.os.RemoteException;
- import android.os.ServiceManager;
-@@ -32,6 +33,7 @@ import android.util.Slog;
+diff --git a/services/java/com/android/server/SystemServer.java b/services/java/com/android/server/SystemServer.java
+index 895083e2863a..b504a7c8969f 100644
+--- a/services/java/com/android/server/SystemServer.java
++++ b/services/java/com/android/server/SystemServer.java
+@@ -1783,6 +1783,7 @@ public final class SystemServer implements Dumpable {
+             if (!isTv) {
+                 t.traceBegin("StartVibratorManagerService");
+                 mSystemServiceManager.startService(VibratorManagerService.Lifecycle.class);
++                mSystemServiceManager.startService(com.android.server.warsaw.WarsawCameraService.class);
+                 t.traceEnd();
+             }
  
- public class ConsumerIrService extends IConsumerIrService.Stub {
-     private static final String TAG = "ConsumerIrService";
-+    private static final String HAL_SERVICE_NAME = IConsumerIr.DESCRIPTOR + "/default";
- 
-     private static final int MAX_XMIT_TIME = 2000000; /* in microseconds */
- 
-@@ -67,12 +69,24 @@ public class ConsumerIrService extends IConsumerIrService.Stub {
- 
-     private boolean getHalService() {
-         // Attempt to get the AIDL HAL service first
--        final String fqName = IConsumerIr.DESCRIPTOR + "/default";
-         mAidlService = IConsumerIr.Stub.asInterface(
--                        ServiceManager.waitForDeclaredService(fqName));
-+                        ServiceManager.waitForDeclaredService(HAL_SERVICE_NAME));
-         return mAidlService != null;
-     }
- 
-+    // Caller holds mHalLock. init restarts the HAL after a crash; resolve its
-+    // replacement without waiting indefinitely on a framework Binder thread.
-+    private IConsumerIr getHalServiceLocked() {
-+        if (mAidlService != null && !mAidlService.asBinder().isBinderAlive()) {
-+            mAidlService = null;
+diff --git a/telephony/java/android/telephony/CellSignalStrengthCdma.java b/telephony/java/android/telephony/CellSignalStrengthCdma.java
+index bdbf193f4e1e..95e2f83d1eea 100644
+--- a/telephony/java/android/telephony/CellSignalStrengthCdma.java
++++ b/telephony/java/android/telephony/CellSignalStrengthCdma.java
+@@ -108,6 +108,10 @@ public final class CellSignalStrengthCdma extends CellSignalStrength implements
+     /** @hide */
+     @Override
+     public void updateLevel(PersistableBundle cc, ServiceState ss) {
++        if (MainlandSignalStrength.isEnabled(ss)) {
++            mLevel = MainlandSignalStrength.cdma(mCdmaDbm, mEvdoDbm);
++            return;
 +        }
-+        if (mAidlService == null) {
-+            mAidlService = IConsumerIr.Stub.asInterface(
-+                    ServiceManager.checkService(HAL_SERVICE_NAME));
+         int cdmaLevel = getCdmaLevel();
+         int evdoLevel = getEvdoLevel();
+         if (evdoLevel == SIGNAL_STRENGTH_NONE_OR_UNKNOWN) {
+diff --git a/telephony/java/android/telephony/CellSignalStrengthGsm.java b/telephony/java/android/telephony/CellSignalStrengthGsm.java
+index 7b780843061b..d9e289d1b45f 100644
+--- a/telephony/java/android/telephony/CellSignalStrengthGsm.java
++++ b/telephony/java/android/telephony/CellSignalStrengthGsm.java
+@@ -104,6 +104,10 @@ public final class CellSignalStrengthGsm extends CellSignalStrength implements P
+     /** @hide */
+     @Override
+     public void updateLevel(PersistableBundle cc, ServiceState ss) {
++        if (MainlandSignalStrength.isEnabled(ss)) {
++            mLevel = MainlandSignalStrength.gsm(mRssi);
++            return;
 +        }
-+        return mAidlService;
+         int[] rssiThresholds;
+         if (cc == null) {
+             rssiThresholds = sRssiThresholds;
+diff --git a/telephony/java/android/telephony/CellSignalStrengthLte.java b/telephony/java/android/telephony/CellSignalStrengthLte.java
+index 6e23edf936c7..4d524c287a09 100644
+--- a/telephony/java/android/telephony/CellSignalStrengthLte.java
++++ b/telephony/java/android/telephony/CellSignalStrengthLte.java
+@@ -254,6 +254,10 @@ public final class CellSignalStrengthLte extends CellSignalStrength implements P
+     /** @hide */
+     @Override
+     public void updateLevel(PersistableBundle cc, ServiceState ss) {
++        if (MainlandSignalStrength.isEnabled(ss)) {
++            mLevel = MainlandSignalStrength.lte(mRsrp, mRssi, ss.getArfcnRsrpBoost());
++            return;
++        }
+         int[] rsrpThresholds, rsrqThresholds, rssnrThresholds;
+         boolean rsrpOnly;
+         if (cc == null) {
+diff --git a/telephony/java/android/telephony/CellSignalStrengthNr.java b/telephony/java/android/telephony/CellSignalStrengthNr.java
+index d759121d51de..0f6f54c2611b 100644
+--- a/telephony/java/android/telephony/CellSignalStrengthNr.java
++++ b/telephony/java/android/telephony/CellSignalStrengthNr.java
+@@ -405,6 +405,10 @@ public final class CellSignalStrengthNr extends CellSignalStrength implements Pa
+     /** @hide */
+     @Override
+     public void updateLevel(PersistableBundle cc, ServiceState ss) {
++        if (MainlandSignalStrength.isEnabled(ss)) {
++            mLevel = MainlandSignalStrength.nr(mSsRsrp);
++            return;
++        }
+         if (cc == null) {
+             mParametersUseForLevel = USE_SSRSRP;
+         } else {
+diff --git a/telephony/java/android/telephony/CellSignalStrengthTdscdma.java b/telephony/java/android/telephony/CellSignalStrengthTdscdma.java
+index 8a7c70ec5ea9..24413cd9ad46 100644
+--- a/telephony/java/android/telephony/CellSignalStrengthTdscdma.java
++++ b/telephony/java/android/telephony/CellSignalStrengthTdscdma.java
+@@ -113,6 +113,10 @@ public final class CellSignalStrengthTdscdma extends CellSignalStrength implemen
+     /** @hide */
+     @Override
+     public void updateLevel(PersistableBundle cc, ServiceState ss) {
++        if (MainlandSignalStrength.isEnabled(ss)) {
++            mLevel = MainlandSignalStrength.tdscdma(mRscp);
++            return;
++        }
+         if (mRscp > TDSCDMA_RSCP_MAX) mLevel = SIGNAL_STRENGTH_NONE_OR_UNKNOWN;
+         else if (mRscp >= TDSCDMA_RSCP_GREAT) mLevel = SIGNAL_STRENGTH_GREAT;
+         else if (mRscp >= TDSCDMA_RSCP_GOOD)  mLevel = SIGNAL_STRENGTH_GOOD;
+diff --git a/telephony/java/android/telephony/CellSignalStrengthWcdma.java b/telephony/java/android/telephony/CellSignalStrengthWcdma.java
+index b725a7fed4ad..1639fb823d8a 100644
+--- a/telephony/java/android/telephony/CellSignalStrengthWcdma.java
++++ b/telephony/java/android/telephony/CellSignalStrengthWcdma.java
+@@ -134,6 +134,10 @@ public final class CellSignalStrengthWcdma extends CellSignalStrength implements
+     /** @hide */
+     @Override
+     public void updateLevel(PersistableBundle cc, ServiceState ss) {
++        if (MainlandSignalStrength.isEnabled(ss)) {
++            mLevel = MainlandSignalStrength.wcdma(mRscp);
++            return;
++        }
+         String calcMethod;
+         int[] rscpThresholds;
+ 
+diff --git a/telephony/java/android/telephony/MainlandSignalStrength.java b/telephony/java/android/telephony/MainlandSignalStrength.java
+new file mode 100644
+index 000000000000..a7ca022f31a7
+--- /dev/null
++++ b/telephony/java/android/telephony/MainlandSignalStrength.java
+@@ -0,0 +1,59 @@
++/*
++ * Copyright (C) 2026 The LineageOS Project
++ * SPDX-License-Identifier: Apache-2.0
++ */
++package android.telephony;
++
++import android.content.res.Resources;
++
++/** Warsaw OS4 China SKU display thresholds; measurements remain unchanged. */
++final class MainlandSignalStrength {
++    // OS4.0.0.15.XHPCNXM /mi_ext/product/etc/cust_features/cust_features.xml.
++    private static final int[] RSRP = {-140, -120, -115, -105};
++    private static final int[] GSM = {-113, -103, -97, -91};
++    private static final int[] WCDMA = {-113, -105, -99, -91};
++    private static final int[] TDSCDMA = {-120, -110, -100, -90};
++    private static final int[] CDMA = {-109, -101, -97, -93};
++
++    private MainlandSignalStrength() {}
++
++    static boolean isEnabled(ServiceState state) {
++        if (state == null || state.isUsingNonTerrestrialNetwork()
++                || !Resources.getSystem().getBoolean(
++                        com.android.internal.R.bool.config_useStockMainlandSignalStrength)) {
++            return false;
++        }
++        String numeric = state.getOperatorNumeric();
++        return numeric != null && (numeric.length() == 5 || numeric.length() == 6)
++                && numeric.startsWith("460");
 +    }
 +
-     private void throwIfNoIrEmitter() {
-         if (!mHasNativeHal) {
-             throw new UnsupportedOperationException("IR emitter not available");
-@@ -102,12 +116,25 @@ public class ConsumerIrService extends IConsumerIrService.Stub {
- 
-         // Right now there is no mechanism to ensure fair queing of IR requests
-         synchronized (mHalLock) {
--            if (mAidlService != null) {
--                try {
--                    mAidlService.transmit(carrierFrequency, pattern);
--                } catch (RemoteException ignore) {
--                    Slog.e(TAG, "Error transmitting frequency: " + carrierFrequency);
--                }
-+            final IConsumerIr service = getHalServiceLocked();
-+            if (service == null) {
-+                Slog.e(TAG, "IR HAL is temporarily unavailable");
-+                return;
-+            }
-+            // The HAL call is synchronous: keep the CPU awake until the pattern
-+            // has completed or failed, including exception paths.
-+            mWakeLock.acquire();
-+            try {
-+                service.transmit(carrierFrequency, pattern);
-+            } catch (DeadObjectException e) {
-+                mAidlService = null;
-+                // Transmission may have reached the emitter. Never replay it;
-+                // only a subsequent caller request may use the replacement HAL.
-+                Slog.e(TAG, "IR HAL died while transmitting frequency: " + carrierFrequency, e);
-+            } catch (RemoteException e) {
-+                Slog.e(TAG, "Error transmitting frequency: " + carrierFrequency, e);
-+            } finally {
-+                mWakeLock.release();
-             }
-         }
-     }
-@@ -120,9 +147,10 @@ public class ConsumerIrService extends IConsumerIrService.Stub {
-         throwIfNoIrEmitter();
- 
-         synchronized(mHalLock) {
--            if (mAidlService != null) {
-+            final IConsumerIr service = getHalServiceLocked();
-+            if (service != null) {
-                 try {
--                    ConsumerIrFreqRange[] output = mAidlService.getCarrierFreqs();
-+                    ConsumerIrFreqRange[] output = service.getCarrierFreqs();
-                     if (output.length <= 0) {
-                         Slog.e(TAG, "Error getting carrier frequencies.");
-                     }
-@@ -132,6 +160,9 @@ public class ConsumerIrService extends IConsumerIrService.Stub {
-                         result[i * 2 + 1] = output[i].maxHz;
-                     }
-                     return result;
-+                } catch (DeadObjectException e) {
-+                    mAidlService = null;
-+                    return null;
-                 } catch (RemoteException ignore) {
-                     return null;
-                 }
++    // The OTA excludes the lower bound even when it equals the first threshold.
++    private static int level(int value, int[] thresholds, int minimum, int maximum) {
++        if (value <= minimum || value > maximum) return 0;
++        int result = thresholds.length;
++        while (result > 0 && value < thresholds[result - 1]) result--;
++        return result;
++    }
++
++    static int lte(int rsrp, int rssi, int arfcnBoost) {
++        long boosted = (long) rsrp + arfcnBoost;
++        return boosted >= -140 && boosted <= -44
++                ? level((int) boosted, RSRP, -140, -44) : gsm(rssi);
++    }
++
++    static int nr(int ssRsrp) {
++        // The OTA NR branch does not apply the LTE ARFCN boost.
++        return level(ssRsrp, RSRP, -140, -44);
++    }
++
++    static int gsm(int rssi) { return level(rssi, GSM, -113, -51); }
++    static int wcdma(int rscp) { return level(rscp, WCDMA, -120, -25); }
++    static int tdscdma(int rscp) { return level(rscp, TDSCDMA, -120, -25); }
++
++    static int cdma(int cdmaDbm, int evdoDbm) {
++        int cdma = cdmaDbm == -1 ? 0 : level(cdmaDbm, CDMA, -120, 0);
++        int evdo = evdoDbm == -1 ? 0 : level(evdoDbm, CDMA, -120, 0);
++        return cdma == 0 ? evdo : evdo == 0 ? cdma : Math.min(cdma, evdo);
++    }
++}
+diff --git a/telephony/java/android/telephony/TelephonyBaseUtilsStub.java b/telephony/java/android/telephony/TelephonyBaseUtilsStub.java
+new file mode 100644
+index 000000000000..da8de9c83b15
+--- /dev/null
++++ b/telephony/java/android/telephony/TelephonyBaseUtilsStub.java
+@@ -0,0 +1,17 @@
++package android.telephony;
++
++import android.os.SystemProperties;
++
++/**
++ * ROM identity API required by the unmodified vendor IMS application.
++ *
++ * @hide
++ */
++public final class TelephonyBaseUtilsStub {
++    private TelephonyBaseUtilsStub() {}
++
++    public static boolean isMiuiRom() {
++        return !SystemProperties.get("ro.miui.ui.version.name", "").isEmpty()
++                || !SystemProperties.get("ro.miui.ui.version.code", "").isEmpty();
++    }
++}

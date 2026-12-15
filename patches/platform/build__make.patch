@@ -1,8 +1,8 @@
 diff --git a/core/Makefile b/core/Makefile
-index 65c45cb835d01281314fd418cc4f52947e337d92..1734ae6aa8837131cfcd836c21c31b838ec371d2 100644
+index 2827850539..81158a9160 100644
 --- a/core/Makefile
 +++ b/core/Makefile
-@@ -1217,8 +1217,12 @@ $(INSTALLED_RAMDISK_TARGET): PRIVATE_DIRS := debug_ramdisk dev metadata mnt proc
+@@ -1216,8 +1216,12 @@ $(INSTALLED_RAMDISK_TARGET): PRIVATE_DIRS := debug_ramdisk dev metadata mnt proc
  $(INSTALLED_RAMDISK_TARGET): $(MKBOOTFS) $(RAMDISK_NODE_LIST) $(INTERNAL_RAMDISK_FILES) $(INSTALLED_FILES_FILE_RAMDISK) | $(COMPRESSION_COMMAND_DEPS)
  	$(call pretty,"Target ramdisk: $@")
  	$(hide) mkdir -p $(addprefix $(TARGET_RAMDISK_OUT)/,$(PRIVATE_DIRS))
@@ -15,7 +15,7 @@ index 65c45cb835d01281314fd418cc4f52947e337d92..1734ae6aa8837131cfcd836c21c31b83
  endif
  	$(hide) $(MKBOOTFS) -n $(RAMDISK_NODE_LIST) -d $(TARGET_OUT) $(TARGET_RAMDISK_OUT) | $(COMPRESSION_COMMAND) > $@
  
-@@ -3623,6 +3627,9 @@ else ifeq ($(and \
+@@ -3625,6 +3629,9 @@ else ifeq ($(and \
    $(strip $(vendor-file-contexts)), \
    $(strip $(sepolicy-binary-without-vendor)), \
    $(strip $(sepolicy-binary))),)
@@ -25,7 +25,7 @@ index 65c45cb835d01281314fd418cc4f52947e337d92..1734ae6aa8837131cfcd836c21c31b83
  $(check-selinux-treble-labeling.timestamp): PRIVATE_SEPOLICY := $(sepolicy-binary)
  $(check-selinux-treble-labeling.timestamp): PRIVATE_PLATFORM_SEAPP_CONTEXTS := $(platform-seapp-contexts)
  $(check-selinux-treble-labeling.timestamp): PRIVATE_VENDOR_SEAPP_CONTEXTS := $(vendor-seapp-contexts)
-@@ -3883,7 +3890,9 @@ INSTALLED_SYSTEMIMAGE := $(INSTALLED_SYSTEMIMAGE_TARGET)
+@@ -3885,7 +3892,9 @@ INSTALLED_SYSTEMIMAGE := $(INSTALLED_SYSTEMIMAGE_TARGET)
  # now store the recovery image as a binary patch using the boot image
  # as the source (since they are very similar).  Generate the patch so
  # we can see how big it's going to be, and include that in the system
@@ -36,7 +36,7 @@ index 65c45cb835d01281314fd418cc4f52947e337d92..1734ae6aa8837131cfcd836c21c31b83
  ifneq ($(INSTALLED_BOOTIMAGE_TARGET),)
  ifneq ($(INSTALLED_RECOVERYIMAGE_TARGET),)
  ifneq ($(BOARD_USES_FULL_RECOVERY_IMAGE),true)
-@@ -3908,6 +3917,7 @@ RECOVERY_FROM_BOOT_PATCH := $(INSTALLED_RECOVERYIMAGE_TARGET)
+@@ -3910,6 +3919,7 @@ RECOVERY_FROM_BOOT_PATCH := $(INSTALLED_RECOVERYIMAGE_TARGET)
  endif # BOARD_USES_FULL_RECOVERY_IMAGE
  endif # INSTALLED_RECOVERYIMAGE_TARGET
  endif # INSTALLED_BOOTIMAGE_TARGET
@@ -44,7 +44,7 @@ index 65c45cb835d01281314fd418cc4f52947e337d92..1734ae6aa8837131cfcd836c21c31b83
  
  $(INSTALLED_SYSTEMIMAGE_TARGET): $(BUILT_SYSTEMIMAGE)
  	@echo "Install system fs image: $@"
-@@ -5264,6 +5274,14 @@ define extract-avb-chain-public-keys
+@@ -5266,6 +5276,14 @@ define extract-avb-chain-public-keys
              --output $(1)/vbmeta_$(partition).avbpubkey;))
  endef
  
@@ -59,7 +59,7 @@ index 65c45cb835d01281314fd418cc4f52947e337d92..1734ae6aa8837131cfcd836c21c31b83
  # Builds a chained VBMeta image. This VBMeta image will contain the descriptors for the partitions
  # specified in BOARD_AVB_VBMETA_<NAME>. The built VBMeta image will be included into the top-level
  # vbmeta image as a chained partition. For example, if a target defines `BOARD_AVB_VBMETA_SYSTEM
-@@ -5280,10 +5298,7 @@ define build-chained-vbmeta-image
+@@ -5282,10 +5300,7 @@ define build-chained-vbmeta-image
  	    $(foreach image,$(BOARD_AVB_$(call to-upper,$(1))), \
  	        --include_descriptors_from_image $(call images-for-partitions,$(image))) \
  	    --output $@
@@ -71,7 +71,7 @@ index 65c45cb835d01281314fd418cc4f52947e337d92..1734ae6aa8837131cfcd836c21c31b83
  endef
  
  ifdef BUILDING_SYSTEM_IMAGE
-@@ -5338,20 +5353,20 @@ define build-vbmetaimage-target
+@@ -5340,20 +5355,20 @@ define build-vbmetaimage-target
    $(call pretty,"Target vbmeta image: $(INSTALLED_VBMETAIMAGE_TARGET)")
    $(hide) mkdir -p $(AVB_CHAIN_KEY_DIR)
    $(call extract-avb-chain-public-keys, $(AVB_CHAIN_KEY_DIR))
@@ -96,7 +96,7 @@ index 65c45cb835d01281314fd418cc4f52947e337d92..1734ae6aa8837131cfcd836c21c31b83
  $(INSTALLED_VBMETAIMAGE_TARGET): PRIVATE_AVB_VBMETA_SIGNING_ARGS := \
      --algorithm $(BOARD_AVB_ALGORITHM) --key $(BOARD_AVB_KEY_PATH)
  
-@@ -6193,6 +6208,8 @@ endif # BUILDING_VBMETA_IMAGE
+@@ -6198,6 +6213,8 @@ endif # BUILDING_VBMETA_IMAGE
  	$(hide) echo "avb_vbmeta_key_path=$(BOARD_AVB_KEY_PATH)" >> $@
  	$(hide) echo "avb_vbmeta_algorithm=$(BOARD_AVB_ALGORITHM)" >> $@
  	$(hide) echo "avb_vbmeta_args=$(BOARD_AVB_MAKE_VBMETA_IMAGE_ARGS)" >> $@
@@ -105,7 +105,7 @@ index 65c45cb835d01281314fd418cc4f52947e337d92..1734ae6aa8837131cfcd836c21c31b83
  	$(hide) echo "avb_boot_add_hash_footer_args=$(BOARD_AVB_BOOT_ADD_HASH_FOOTER_ARGS)" >> $@
  ifdef BOARD_AVB_BOOT_KEY_PATH
  	$(hide) echo "avb_boot_key_path=$(BOARD_AVB_BOOT_KEY_PATH)" >> $@
-@@ -6241,6 +6258,7 @@ endif # BOARD_AVB_CUSTOMIMAGES_PARTITION_LIST
+@@ -6246,6 +6263,7 @@ endif # BOARD_AVB_CUSTOMIMAGES_PARTITION_LIST
  ifneq (,$(strip $(BOARD_AVB_VBMETA_SYSTEM)))
  	$(hide) echo "avb_vbmeta_system=$(BOARD_AVB_VBMETA_SYSTEM)" >> $@
  	$(hide) echo "avb_vbmeta_system_args=$(BOARD_AVB_MAKE_VBMETA_SYSTEM_IMAGE_ARGS)" >> $@
@@ -113,7 +113,7 @@ index 65c45cb835d01281314fd418cc4f52947e337d92..1734ae6aa8837131cfcd836c21c31b83
  	$(hide) echo "avb_vbmeta_system_key_path=$(BOARD_AVB_VBMETA_SYSTEM_KEY_PATH)" >> $@
  	$(hide) echo "avb_vbmeta_system_algorithm=$(BOARD_AVB_VBMETA_SYSTEM_ALGORITHM)" >> $@
  	$(hide) echo "avb_vbmeta_system_rollback_index_location=$(BOARD_AVB_VBMETA_SYSTEM_ROLLBACK_INDEX_LOCATION)" >> $@
-@@ -6248,6 +6266,7 @@ endif # BOARD_AVB_VBMETA_SYSTEM
+@@ -6253,6 +6271,7 @@ endif # BOARD_AVB_VBMETA_SYSTEM
  ifneq (,$(strip $(BOARD_AVB_VBMETA_VENDOR)))
  	$(hide) echo "avb_vbmeta_vendor=$(BOARD_AVB_VBMETA_VENDOR)" >> $@
  	$(hide) echo "avb_vbmeta_vendor_args=$(BOARD_AVB_MAKE_VBMETA_VENDOR_IMAGE_ARGS)" >> $@
@@ -121,7 +121,7 @@ index 65c45cb835d01281314fd418cc4f52947e337d92..1734ae6aa8837131cfcd836c21c31b83
  	$(hide) echo "avb_vbmeta_vendor_key_path=$(BOARD_AVB_VBMETA_VENDOR_KEY_PATH)" >> $@
  	$(hide) echo "avb_vbmeta_vendor_algorithm=$(BOARD_AVB_VBMETA_VENDOR_ALGORITHM)" >> $@
  	$(hide) echo "avb_vbmeta_vendor_rollback_index_location=$(BOARD_AVB_VBMETA_VENDOR_ROLLBACK_INDEX_LOCATION)" >> $@
-@@ -6259,6 +6278,7 @@ ifneq (,$(strip $(BOARD_AVB_VBMETA_CUSTOM_PARTITIONS)))
+@@ -6264,6 +6283,7 @@ ifneq (,$(strip $(BOARD_AVB_VBMETA_CUSTOM_PARTITIONS)))
  	echo "avb_vbmeta_$(partition)_args=$(BOARD_AVB_MAKE_VBMETA_$(call to-upper,$(partition))_IMAGE_ARGS)" >> $@ ;\
  	echo "avb_vbmeta_$(partition)_key_path=$(BOARD_AVB_VBMETA_$(call to-upper,$(partition))_KEY_PATH)" >> $@ ;\
  	echo "avb_vbmeta_$(partition)_algorithm=$(BOARD_AVB_VBMETA_$(call to-upper,$(partition))_ALGORITHM)" >> $@ ;\
@@ -129,7 +129,7 @@ index 65c45cb835d01281314fd418cc4f52947e337d92..1734ae6aa8837131cfcd836c21c31b83
  	echo "avb_vbmeta_$(partition)_rollback_index_location=$(BOARD_AVB_VBMETA_$(call to-upper,$(partition))_ROLLBACK_INDEX_LOCATION)" >> $@ ;)
  endif # BOARD_AVB_VBMETA_CUSTOM_PARTITIONS
  endif # BOARD_AVB_ENABLE
-@@ -6355,6 +6375,9 @@ name := $(name)-target_files
+@@ -6360,6 +6380,9 @@ name := $(name)-target_files
  intermediates := $(call intermediates-dir-for,PACKAGING,target_files)
  BUILT_TARGET_FILES_DIR := $(intermediates)/$(name).zip.list
  BUILT_TARGET_FILES_PACKAGE := $(intermediates)/$(name).zip
@@ -139,7 +139,7 @@ index 65c45cb835d01281314fd418cc4f52947e337d92..1734ae6aa8837131cfcd836c21c31b83
  $(BUILT_TARGET_FILES_PACKAGE): zip_root := $(intermediates)/$(name)
  $(BUILT_TARGET_FILES_DIR): zip_root := $(intermediates)/$(name)
  $(BUILT_TARGET_FILES_DIR): intermediates := $(intermediates)
-@@ -7074,16 +7097,16 @@ ifdef BOARD_PREBUILT_ODMIMAGE
+@@ -7079,16 +7102,16 @@ ifdef BOARD_PREBUILT_ODMIMAGE
  	$(hide) cp $(INSTALLED_ODMIMAGE_TARGET) $(zip_root)/IMAGES/
  endif
  ifdef BOARD_PREBUILT_VENDOR_DLKMIMAGE
@@ -163,7 +163,7 @@ index 65c45cb835d01281314fd418cc4f52947e337d92..1734ae6aa8837131cfcd836c21c31b83
  ifdef BOARD_PREBUILT_DTBOIMAGE
  	$(hide) mkdir -p $(zip_root)/PREBUILT_IMAGES
 diff --git a/core/soong_config.mk b/core/soong_config.mk
-index df578322c4a2d9d5cedb68c29110d5877f26f82f..86ad9ae12d608fc51f122a9dafcb90900cc9c4ad 100644
+index df578322c4..86ad9ae12d 100644
 --- a/core/soong_config.mk
 +++ b/core/soong_config.mk
 @@ -293,6 +293,7 @@ $(call add_json_list, BoardKernelBinaries, $(BOARD_KERNEL_BINARIES))
@@ -202,7 +202,7 @@ index df578322c4a2d9d5cedb68c29110d5877f26f82f..86ad9ae12d608fc51f122a9dafcb9090
        $(call add_json_str,RollbackIndexLocation,$(BOARD_AVB_VBMETA_$(call to-upper,$(partition))_ROLLBACK_INDEX_LOCATION)) \
      $(call end_json_map))
 diff --git a/tools/releasetools/add_img_to_target_files.py b/tools/releasetools/add_img_to_target_files.py
-index a52a163bf63fcbe177ecbc24da58c78b692e5511..9f6196b6ce1ea4ada6531ab32563dd729d180321 100644
+index a52a163bf6..9f6196b6ce 100644
 --- a/tools/releasetools/add_img_to_target_files.py
 +++ b/tools/releasetools/add_img_to_target_files.py
 @@ -420,6 +420,22 @@ def AddOdm(output_zip):
@@ -275,7 +275,7 @@ index a52a163bf63fcbe177ecbc24da58c78b692e5511..9f6196b6ce1ea4ada6531ab32563dd72
        os.path.join(OPTIONS.input_tmp, partition_name.upper())) and
        OPTIONS.info_dict.get(
 diff --git a/tools/releasetools/common.py b/tools/releasetools/common.py
-index fef646f3aec7e8fc2b75a8a8341a3762d6b94668..842a1f87ad99ea1d43f5550df967eec354d2fd2d 100644
+index 89a7abb2d4..142619c4d5 100644
 --- a/tools/releasetools/common.py
 +++ b/tools/releasetools/common.py
 @@ -691,6 +691,9 @@ class BuildInfo(object):
@@ -356,54 +356,7 @@ index fef646f3aec7e8fc2b75a8a8341a3762d6b94668..842a1f87ad99ea1d43f5550df967eec3
    @staticmethod
    def _ReadBootPropFile(input_file, partition_name, ramdisk_format):
      """
-@@ -1114,8 +1162,12 @@ class PartitionBuildProps(object):
-     Return empty string if not found.
-     """
-     data = ''
--    for prop_file in ['{}/etc/build.prop'.format(name.upper()),
--                      '{}/build.prop'.format(name.upper())]:
-+    partition_map = PartitionMapFromTargetFiles(input_file)
-+    # Absent partitions and prebuilt-only images have no unpacked directory.
-+    # Retain the optional build.prop lookup without requiring a map entry.
-+    partition_path = partition_map.get(name, name.upper())
-+    for prop_file in ['{}/etc/build.prop'.format(partition_path),
-+                      '{}/build.prop'.format(partition_path)]:
-       try:
-         data = ReadFromInputFile(input_file, prop_file)
-         break
-@@ -1373,7 +1425,7 @@ def MergeDynamicPartitionInfoDicts(framework_dict, vendor_dict):
- 
- 
- def PartitionMapFromTargetFiles(target_files_dir):
--  """Builds a map from partition -> path within an extracted target files directory."""
-+  """Maps partitions inside an extracted target-files directory or ZIP archive."""
-   # Keep possible_subdirs in sync with build/make/core/board_config.mk.
-   possible_subdirs = {
-       "system": ["SYSTEM"],
-@@ -1387,10 +1439,21 @@ def PartitionMapFromTargetFiles(target_files_dir):
-       "odm_dlkm": ["ODM_DLKM", "VENDOR/odm_dlkm", "SYSTEM/vendor/odm_dlkm"],
-       "system_dlkm": ["SYSTEM_DLKM", "SYSTEM/system_dlkm"],
-   }
-+  if isinstance(target_files_dir, zipfile.ZipFile):
-+    archive_entries = target_files_dir.namelist()
-+  elif os.path.isdir(target_files_dir):
-+    archive_entries = None
-+  else:
-+    with zipfile.ZipFile(target_files_dir, 'r', allowZip64=True) as archive:
-+      archive_entries = archive.namelist()
-+
-   partition_map = {}
-   for partition, subdirs in possible_subdirs.items():
-     for subdir in subdirs:
--      if os.path.exists(os.path.join(target_files_dir, subdir)):
-+      exists = (os.path.exists(os.path.join(target_files_dir, subdir))
-+                if archive_entries is None else
-+                any(entry.startswith(subdir + '/') for entry in archive_entries))
-+      if exists:
-         partition_map[partition] = subdir
-         break
-   return partition_map
-@@ -1655,6 +1718,17 @@ def BuildVBMeta(image_path, partitions, name, needed_partitions,
+@@ -1684,6 +1732,17 @@ def BuildVBMeta(image_path, partitions, name, needed_partitions,
    Raises:
      AssertionError: On invalid input args.
    """
@@ -421,7 +374,7 @@ index fef646f3aec7e8fc2b75a8a8341a3762d6b94668..842a1f87ad99ea1d43f5550df967eec3
    avbtool = OPTIONS.info_dict["avb_avbtool"]
    cmd = [avbtool, "make_vbmeta_image", "--output", image_path]
    AppendAVBSigningArgs(cmd, name)
-@@ -1707,7 +1781,28 @@ def BuildVBMeta(image_path, partitions, name, needed_partitions,
+@@ -1736,7 +1795,28 @@ def BuildVBMeta(image_path, partitions, name, needed_partitions,
      split_args = ResolveAVBSigningPathArgs(split_args)
      cmd.extend(split_args)
  
@@ -450,7 +403,7 @@ index fef646f3aec7e8fc2b75a8a8341a3762d6b94668..842a1f87ad99ea1d43f5550df967eec3
  
  
  def _MakeRamdisk(sourcedir, fs_config_file=None,
-@@ -1823,6 +1918,12 @@ def _BuildBootableImage(image_name, sourcedir, fs_config_file,
+@@ -1852,6 +1932,12 @@ def _BuildBootableImage(image_name, sourcedir, fs_config_file,
      cmd.append("--pagesize")
      cmd.append(open(fn).read().rstrip("\n"))
  
@@ -463,7 +416,7 @@ index fef646f3aec7e8fc2b75a8a8341a3762d6b94668..842a1f87ad99ea1d43f5550df967eec3
    if partition_name == "recovery":
      args = info_dict.get("recovery_mkbootimg_args")
      if not args:
-@@ -1836,10 +1937,6 @@ def _BuildBootableImage(image_name, sourcedir, fs_config_file,
+@@ -1865,10 +1951,6 @@ def _BuildBootableImage(image_name, sourcedir, fs_config_file,
    if args and args.strip():
      cmd.extend(shlex.split(args))
  
@@ -475,7 +428,7 @@ index fef646f3aec7e8fc2b75a8a8341a3762d6b94668..842a1f87ad99ea1d43f5550df967eec3
      cmd.extend(["--ramdisk", ramdisk_img.name])
  
 diff --git a/tools/releasetools/test_add_img_to_target_files.py b/tools/releasetools/test_add_img_to_target_files.py
-index 7b5476db3e295115327201f4f89a3205b448e2aa..0eb6bba56c230e7344c5b91bb4f27f4c544f977d 100644
+index 7b5476db3e..0eb6bba56c 100644
 --- a/tools/releasetools/test_add_img_to_target_files.py
 +++ b/tools/releasetools/test_add_img_to_target_files.py
 @@ -22,7 +22,8 @@ import zipfile
@@ -559,7 +512,7 @@ index 7b5476db3e295115327201f4f89a3205b448e2aa..0eb6bba56c230e7344c5b91bb4f27f4c
 +        os.mkdir(os.path.join(OPTIONS.input_tmp, partition.upper()))
 +        self.assertTrue(HasPartition(partition))
 diff --git a/tools/releasetools/test_common.py b/tools/releasetools/test_common.py
-index f9c6aaed13dd16a68de3c6572eecc7b4d0457df6..44f8ce659b2b148b11eefa7a4dfd5f72a955246c 100644
+index f9c6aaed13..44f8ce659b 100644
 --- a/tools/releasetools/test_common.py
 +++ b/tools/releasetools/test_common.py
 @@ -17,6 +17,7 @@

@@ -1,5 +1,5 @@
 diff --git a/cmds/servicemanager/Android.bp b/cmds/servicemanager/Android.bp
-index e5d7b7456b4a63682e00c717348e27c866fe35a7..6ae8749200e98e8476798e6f0cb895c7872a464d 100644
+index e5d7b7456b..6ae8749200 100644
 --- a/cmds/servicemanager/Android.bp
 +++ b/cmds/servicemanager/Android.bp
 @@ -80,7 +80,10 @@ cc_binary {
@@ -15,7 +15,7 @@ index e5d7b7456b4a63682e00c717348e27c866fe35a7..6ae8749200e98e8476798e6f0cb895c7
      cflags: [
          "-DVENDORSERVICEMANAGER=1",
 diff --git a/cmds/servicemanager/main.cpp b/cmds/servicemanager/main.cpp
-index df5a8ed0d170a17b944c828e8f1dc3c3cf17d080..e0b7d1380f64ebfd85d368006f77dbc523eaae2c 100644
+index df5a8ed0d1..e0b7d1380f 100644
 --- a/cmds/servicemanager/main.cpp
 +++ b/cmds/servicemanager/main.cpp
 @@ -183,6 +183,7 @@ int main(int argc, char** argv) {
@@ -27,10 +27,10 @@ index df5a8ed0d170a17b944c828e8f1dc3c3cf17d080..e0b7d1380f64ebfd85d368006f77dbc5
  #endif
  
 diff --git a/libs/gui/SurfaceComposerClient.cpp b/libs/gui/SurfaceComposerClient.cpp
-index d10624df61..de99c444e5 100644
+index 429c44233b..abb1b1f2e0 100644
 --- a/libs/gui/SurfaceComposerClient.cpp
 +++ b/libs/gui/SurfaceComposerClient.cpp
-@@ -3562,4 +3562,6 @@ void ReleaseCallbackThread::threadMain() {
+@@ -3571,4 +3571,6 @@ void ReleaseCallbackThread::threadMain() {
      }
  }
  
@@ -39,7 +39,7 @@ index d10624df61..de99c444e5 100644
  } // namespace android
 diff --git a/libs/gui/WarsawCameraFpsClient.inc b/libs/gui/WarsawCameraFpsClient.inc
 new file mode 100644
-index 0000000000000000000000000000000000000000..1741c4ae7bb1a5fb26a01876f10210bdb7fbb51b
+index 0000000000..1741c4ae7b
 --- /dev/null
 +++ b/libs/gui/WarsawCameraFpsClient.inc
 @@ -0,0 +1,18 @@
@@ -63,7 +63,7 @@ index 0000000000000000000000000000000000000000..1741c4ae7bb1a5fb26a01876f10210bd
 +}
 diff --git a/libs/gui/aidl/android/gui/FpsMonitorCmd.aidl b/libs/gui/aidl/android/gui/FpsMonitorCmd.aidl
 new file mode 100644
-index 0000000000000000000000000000000000000000..1d40fa67670a694905932fa7097f6172aa05a7f3
+index 0000000000..1d40fa6767
 --- /dev/null
 +++ b/libs/gui/aidl/android/gui/FpsMonitorCmd.aidl
 @@ -0,0 +1,10 @@
@@ -98,7 +98,7 @@ index ce8091a915..fec6f57ae3 100644
  }
 diff --git a/libs/gui/include/gui/FpsMonitorCmd.h b/libs/gui/include/gui/FpsMonitorCmd.h
 new file mode 100644
-index 0000000000000000000000000000000000000000..a2dc92a8a1c4b5eb1e04e6126f4b7bd199808b89
+index 0000000000..a2dc92a8a1
 --- /dev/null
 +++ b/libs/gui/include/gui/FpsMonitorCmd.h
 @@ -0,0 +1,25 @@
@@ -128,7 +128,7 @@ index 0000000000000000000000000000000000000000..a2dc92a8a1c4b5eb1e04e6126f4b7bd1
 +#endif
 +}
 diff --git a/libs/gui/include/gui/SurfaceComposerClient.h b/libs/gui/include/gui/SurfaceComposerClient.h
-index 068c0804e2..0f5f73ab08 100644
+index 6ae8c1b84c..799dfd51f7 100644
 --- a/libs/gui/include/gui/SurfaceComposerClient.h
 +++ b/libs/gui/include/gui/SurfaceComposerClient.h
 @@ -47,6 +47,7 @@
@@ -167,7 +167,7 @@ index 1b0e4faba7..cb1433bcc3 100644
          return binder::Status::ok();
      }
 diff --git a/services/hidservice/hidservice.rc b/services/hidservice/hidservice.rc
-index 3e21db64407b1031516fa45dbcb17f985f3bdd35..ebe813e918c9d03e80dcc7a3426cf6806aad9d2e 100644
+index 3e21db6440..ebe813e918 100644
 --- a/services/hidservice/hidservice.rc
 +++ b/services/hidservice/hidservice.rc
 @@ -1,5 +1,5 @@
@@ -178,7 +178,7 @@ index 3e21db64407b1031516fa45dbcb17f985f3bdd35..ebe813e918c9d03e80dcc7a3426cf680
      oneshot
      user system
 diff --git a/services/surfaceflinger/Layer.cpp b/services/surfaceflinger/Layer.cpp
-index 38b7c439be47e11d0c793e08cfb94883830c561b..9dc482dc84cf31a8fb32e4a406a0b8a088ccff28 100644
+index 38b7c439be..9dc482dc84 100644
 --- a/services/surfaceflinger/Layer.cpp
 +++ b/services/surfaceflinger/Layer.cpp
 @@ -1436,6 +1436,7 @@ void Layer::onCompositionPresented(const DisplayDevice* display,
@@ -190,21 +190,18 @@ index 38b7c439be47e11d0c793e08cfb94883830c561b..9dc482dc84cf31a8fb32e4a406a0b8a0
      for (auto& handle : mDrawingState.callbackHandles) {
          handle.gpuCompositionDoneFence = glDoneFence;
 diff --git a/services/surfaceflinger/SurfaceFlinger.cpp b/services/surfaceflinger/SurfaceFlinger.cpp
-index 9128394aa1..0ead06422c 100644
+index 3b85c469ab..49e151eb30 100644
 --- a/services/surfaceflinger/SurfaceFlinger.cpp
 +++ b/services/surfaceflinger/SurfaceFlinger.cpp
-@@ -611,7 +611,9 @@ LatchUnsignaledConfig SurfaceFlinger::getLatchUnsignaledConfig() {
-     return LatchUnsignaledConfig::Disabled;
+@@ -617,6 +617,7 @@ LatchUnsignaledConfig SurfaceFlinger::getLatchUnsignaledConfig() {
  }
  
--SurfaceFlinger::~SurfaceFlinger() = default;
-+SurfaceFlinger::~SurfaceFlinger() {
+ SurfaceFlinger::~SurfaceFlinger() {
 +    mWarsawFodDisplay.stop();
-+}
+     mRefreshRateOverlayNode.reset();
+ }
  
- void SurfaceFlinger::binderDied(const wp<IBinder>&) {
-     // the window manager died on us. prepare its eulogy.
-@@ -1032,6 +1034,14 @@ void SurfaceFlinger::init() FTL_FAKE_GUARD(kMainThreadContext) {
+@@ -1049,6 +1050,14 @@ void SurfaceFlinger::init() FTL_FAKE_GUARD(kMainThreadContext) {
      // of the DisplayDevice, hence the above commit of the primary display. Remove that special case
      // by initializing the Scheduler after configureLocked, once decoupled from DisplayDevice.
      initScheduler(display);
@@ -219,7 +216,7 @@ index 9128394aa1..0ead06422c 100644
  
      // Start listening after creating the Scheduler, since the listener calls into it.
      mDisplayModeController.setActiveModeListener(
-@@ -2892,6 +2902,27 @@ bool SurfaceFlinger::updateLayerSnapshots(VsyncId vsyncId, nsecs_t frameTimeNs,
+@@ -2920,6 +2929,27 @@ bool SurfaceFlinger::updateLayerSnapshots(VsyncId vsyncId, nsecs_t frameTimeNs,
          SFTRACE_NAME("LayerSnapshotBuilder:update");
          mLayerSnapshotBuilder.update(args);
      }
@@ -247,7 +244,7 @@ index 9128394aa1..0ead06422c 100644
  
      if (mLayerLifecycleManager.getGlobalChanges().any(Changes::Geometry | Changes::Input |
                                                        Changes::Hierarchy | Changes::Visibility)) {
-@@ -6400,7 +6431,10 @@ void SurfaceFlinger::setPhysicalDisplayPowerMode(const sp<DisplayDevice>& displa
+@@ -6520,7 +6550,10 @@ void SurfaceFlinger::setPhysicalDisplayPowerMode(const sp<DisplayDevice>& displa
  
  ftl::FinalizerStd SurfaceFlinger::makePowerModeAsyncFinalizer(PhysicalDisplayId displayId,
                                                                hal::PowerMode mode) {
@@ -259,7 +256,7 @@ index 9128394aa1..0ead06422c 100644
          mPowerModeChangeInProgress = true;
          if (displayId == mFrontInternalDisplayId) {
              mTimeStats->setPowerMode(mode);
-@@ -6442,6 +6476,7 @@ SurfaceFlinger::setPhysicalDisplayPowerModeAsync(const sp<DisplayDevice>& displa
+@@ -6562,6 +6595,7 @@ SurfaceFlinger::setPhysicalDisplayPowerModeAsync(const sp<DisplayDevice>& displa
  
      const bool isInternalDisplay =
              physicalDisplayOpt.transform(&PhysicalDisplay::isInternal).value_or(false);
@@ -267,7 +264,7 @@ index 9128394aa1..0ead06422c 100644
  
      mPowerModeChangeInProgress = true;
  
-@@ -11135,6 +11170,8 @@ void SurfaceFlinger::updateHdrInfos(
+@@ -11332,6 +11366,8 @@ void SurfaceFlinger::updateHdrInfos(
      }
  }
  
@@ -277,10 +274,10 @@ index 9128394aa1..0ead06422c 100644
  
  #if defined(__gl_h_)
 diff --git a/services/surfaceflinger/SurfaceFlinger.h b/services/surfaceflinger/SurfaceFlinger.h
-index 9d8ef03454..55d5426d32 100644
+index 0d5f741fae..64fedbb1ba 100644
 --- a/services/surfaceflinger/SurfaceFlinger.h
 +++ b/services/surfaceflinger/SurfaceFlinger.h
-@@ -100,6 +100,8 @@
+@@ -101,6 +101,8 @@
  #include "Scheduler/Scheduler.h"
  #include "ShaderRegistry.h"
  #include "SurfaceFlingerFactory.h"
@@ -289,7 +286,7 @@ index 9d8ef03454..55d5426d32 100644
  #include "ThreadContext.h"
  #include "Tracing/LayerTracing.h"
  #include "Tracing/TransactionTracing.h"
-@@ -277,6 +279,10 @@ public:
+@@ -278,6 +280,10 @@ public:
  
      // must be called before clients can connect
      void init() ANDROID_API;
@@ -300,7 +297,7 @@ index 9d8ef03454..55d5426d32 100644
  
      // starts SurfaceFlinger main loop in the current thread
      void run() ANDROID_API;
-@@ -627,6 +633,8 @@ private:
+@@ -628,6 +634,8 @@ private:
      status_t setFrameTimelineInfo(const sp<Surface>& surface,
                                    const gui::FrameTimelineInfo& frameTimelineInfo);
  
@@ -309,7 +306,7 @@ index 9d8ef03454..55d5426d32 100644
      status_t setGameModeFrameRateOverride(uid_t uid, float frameRate);
  
      status_t setGameDefaultFrameRateOverride(uid_t uid, float frameRate);
-@@ -1896,6 +1904,9 @@ public:
+@@ -1901,6 +1909,9 @@ public:
      binder::Status getDisplayDecorationSupport(
              const sp<IBinder>& displayToken,
              std::optional<gui::DisplayDecorationSupport>* outSupport) override;
@@ -321,7 +318,7 @@ index 9d8ef03454..55d5426d32 100644
      binder::Status enableRefreshRateOverlay(bool active) override;
 diff --git a/services/surfaceflinger/WarsawCameraFps.h b/services/surfaceflinger/WarsawCameraFps.h
 new file mode 100644
-index 0000000000000000000000000000000000000000..4c80e0f316a457aa84d47758bb3ef101971c7f2e
+index 0000000000..4c80e0f316
 --- /dev/null
 +++ b/services/surfaceflinger/WarsawCameraFps.h
 @@ -0,0 +1,134 @@
@@ -461,7 +458,7 @@ index 0000000000000000000000000000000000000000..4c80e0f316a457aa84d47758bb3ef101
 +}
 diff --git a/services/surfaceflinger/WarsawCameraFps.inc b/services/surfaceflinger/WarsawCameraFps.inc
 new file mode 100644
-index 0000000000000000000000000000000000000000..ddc56d047976c70eefa481855014302f4b39dfb6
+index 0000000000..ddc56d0479
 --- /dev/null
 +++ b/services/surfaceflinger/WarsawCameraFps.inc
 @@ -0,0 +1,64 @@
@@ -531,7 +528,7 @@ index 0000000000000000000000000000000000000000..ddc56d047976c70eefa481855014302f
 +}
 diff --git a/services/surfaceflinger/WarsawFodDisplayState.h b/services/surfaceflinger/WarsawFodDisplayState.h
 new file mode 100644
-index 0000000000000000000000000000000000000000..bcc7ac1cadc3a1ee895e931e93f876fa1ee14a1b
+index 0000000000..bcc7ac1cad
 --- /dev/null
 +++ b/services/surfaceflinger/WarsawFodDisplayState.h
 @@ -0,0 +1,226 @@
@@ -763,7 +760,7 @@ index 0000000000000000000000000000000000000000..bcc7ac1cadc3a1ee895e931e93f876fa
 +}
 diff --git a/services/surfaceflinger/WarsawFpsStatistics.h b/services/surfaceflinger/WarsawFpsStatistics.h
 new file mode 100644
-index 0000000000000000000000000000000000000000..1d38a224f0f2f58ae9a64245d265d269c5ca367c
+index 0000000000..1d38a224f0
 --- /dev/null
 +++ b/services/surfaceflinger/WarsawFpsStatistics.h
 @@ -0,0 +1,76 @@

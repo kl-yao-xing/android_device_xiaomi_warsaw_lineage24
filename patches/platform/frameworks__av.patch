@@ -1,8 +1,8 @@
 diff --git a/camera/Android.bp b/camera/Android.bp
-index 12c722b28e9be73c26509c6a61f42315cfb30909..609c16ab5f8c1e6e06e8b4608ea81231c5104f49 100644
+index 9fe5d1aefb..9f270be680 100644
 --- a/camera/Android.bp
 +++ b/camera/Android.bp
-@@ -211,3 +211,13 @@ filegroup {
+@@ -229,3 +229,13 @@ filegroup {
      ],
      path: "aidl",
  }
@@ -187,7 +187,7 @@ index 0000000000..f52e4825ed
 +
 +}
 diff --git a/drm/mediadrm/plugins/clearkey/aidl/Android.bp b/drm/mediadrm/plugins/clearkey/aidl/Android.bp
-index d049b6e1ca36445f3488f3748198413a863d6cf0..5e579ac1a2c006b88ff59cb317e6f9b951d7dbb6 100644
+index d049b6e1ca..5e579ac1a2 100644
 --- a/drm/mediadrm/plugins/clearkey/aidl/Android.bp
 +++ b/drm/mediadrm/plugins/clearkey/aidl/Android.bp
 @@ -85,7 +85,10 @@ cc_binary {
@@ -203,7 +203,7 @@ index d049b6e1ca36445f3488f3748198413a863d6cf0..5e579ac1a2c006b88ff59cb317e6f9b9
  }
  
 diff --git a/media/audioaidlconversion/AidlConversionCppNdk.cpp b/media/audioaidlconversion/AidlConversionCppNdk.cpp
-index 09f29dcb8c7bec3b414f4606bb73f57393fd9900..b4fbe6f563ba8dfbc9e3cb3f09db9f18597b4704 100644
+index 09f29dcb8c..b4fbe6f563 100644
 --- a/media/audioaidlconversion/AidlConversionCppNdk.cpp
 +++ b/media/audioaidlconversion/AidlConversionCppNdk.cpp
 @@ -98,6 +98,12 @@ using media::audio::common::PcmType;
@@ -277,7 +277,7 @@ index 09f29dcb8c7bec3b414f4606bb73f57393fd9900..b4fbe6f563ba8dfbc9e3cb3f09db9f18
              return AudioUsage::UNKNOWN;
          case AUDIO_USAGE_MEDIA:
 diff --git a/media/audioaidlconversion/tests/Android.bp b/media/audioaidlconversion/tests/Android.bp
-index bca4dd029be8f720e2e6fd21126974687784320c..6957eb1634b4d39e67c29a5650571c314257896d 100644
+index bca4dd029b..6957eb1634 100644
 --- a/media/audioaidlconversion/tests/Android.bp
 +++ b/media/audioaidlconversion/tests/Android.bp
 @@ -35,6 +35,7 @@ cc_test {
@@ -289,7 +289,7 @@ index bca4dd029be8f720e2e6fd21126974687784320c..6957eb1634b4d39e67c29a5650571c31
      ],
      static_libs: [
 diff --git a/media/audioaidlconversion/tests/audio_aidl_ndk_conversion_tests.cpp b/media/audioaidlconversion/tests/audio_aidl_ndk_conversion_tests.cpp
-index f78243e9db6e11c17e86d351e8b8a580b7fad3b6..0da52321bb174dc3f0b26f1e079948fb8115baee 100644
+index f78243e9db..0da52321bb 100644
 --- a/media/audioaidlconversion/tests/audio_aidl_ndk_conversion_tests.cpp
 +++ b/media/audioaidlconversion/tests/audio_aidl_ndk_conversion_tests.cpp
 @@ -135,3 +135,80 @@ TEST(AudioTags, IllFormedAidlTag) {
@@ -374,7 +374,7 @@ index f78243e9db6e11c17e86d351e8b8a580b7fad3b6..0da52321bb174dc3f0b26f1e079948fb
 +    EXPECT_FALSE(aidl2legacy_AudioFormatDescription_audio_format_t(initial).ok());
 +}
 diff --git a/media/audioserver/Android.bp b/media/audioserver/Android.bp
-index 47a7625990d9e0505ed185b3f395e7811e59012d..9084841136daa2644d33cb6714380ee806ea3697 100644
+index 47a7625990..9084841136 100644
 --- a/media/audioserver/Android.bp
 +++ b/media/audioserver/Android.bp
 @@ -26,6 +26,7 @@ cc_binary {
@@ -409,7 +409,7 @@ index 47a7625990d9e0505ed185b3f395e7811e59012d..9084841136daa2644d33cb6714380ee8
 +}
 diff --git a/media/audioserver/WarsawAudioVendorExtension.h b/media/audioserver/WarsawAudioVendorExtension.h
 new file mode 100644
-index 0000000000000000000000000000000000000000..f2e9e93825eee95c3447b092487f294c9d28d4cd
+index 0000000000..f2e9e93825
 --- /dev/null
 +++ b/media/audioserver/WarsawAudioVendorExtension.h
 @@ -0,0 +1,54 @@
@@ -468,7 +468,7 @@ index 0000000000000000000000000000000000000000..f2e9e93825eee95c3447b092487f294c
 +
 +}
 diff --git a/media/audioserver/main_audioserver.cpp b/media/audioserver/main_audioserver.cpp
-index c94fa8e45a1d61a95aab06495c4db7aa806b0e35..8296bb14785fb014d1ccb93123470bf24350ecf9 100644
+index c94fa8e45a..8296bb1478 100644
 --- a/media/audioserver/main_audioserver.cpp
 +++ b/media/audioserver/main_audioserver.cpp
 @@ -36,6 +36,9 @@
@@ -492,10 +492,10 @@ index c94fa8e45a1d61a95aab06495c4db7aa806b0e35..8296bb14785fb014d1ccb93123470bf2
      const auto afAdapter = sp<AudioFlingerServerAdapter>::make(af);
      SLOGI("%s: AudioFlinger created", __func__);
 diff --git a/media/libmedia/MediaProfiles.cpp b/media/libmedia/MediaProfiles.cpp
-index eae3c1ed2521ab92649aac8368e959a423076d9c..dc55269fdb8deb9257c96e461201bc9ecbfaf12a 100644
+index 18c9392bb7..546429695b 100644
 --- a/media/libmedia/MediaProfiles.cpp
 +++ b/media/libmedia/MediaProfiles.cpp
-@@ -164,6 +164,7 @@ const MediaProfiles::NameToTagMap MediaProfiles::sCamcorderQualityNameMap[] = {
+@@ -166,6 +166,7 @@ const MediaProfiles::NameToTagMap MediaProfiles::sCamcorderQualityNameMap[] = {
      {"timelapse4kdci", CAMCORDER_QUALITY_TIME_LAPSE_4KDCI},
      {"timelapseqhd", CAMCORDER_QUALITY_TIME_LAPSE_QHD},
      {"timelapse2k", CAMCORDER_QUALITY_TIME_LAPSE_2K},
@@ -504,7 +504,7 @@ index eae3c1ed2521ab92649aac8368e959a423076d9c..dc55269fdb8deb9257c96e461201bc9e
      {"highspeedlow",  CAMCORDER_QUALITY_HIGH_SPEED_LOW},
      {"highspeedhigh", CAMCORDER_QUALITY_HIGH_SPEED_HIGH},
 diff --git a/services/audiopolicy/common/include/Volume.h b/services/audiopolicy/common/include/Volume.h
-index 9a3a093ac90512870a865bf42e4d59887fcbdec2..45a3131e4207ac04abcbbb9daf157fb509bad312 100644
+index 9a3a093ac9..45a3131e42 100644
 --- a/services/audiopolicy/common/include/Volume.h
 +++ b/services/audiopolicy/common/include/Volume.h
 @@ -56,6 +56,15 @@ enum device_category {
@@ -551,7 +551,7 @@ index 9a3a093ac90512870a865bf42e4d59887fcbdec2..45a3131e4207ac04abcbbb9daf157fb5
          case AUDIO_DEVICE_OUT_BLE_HEARING_AID:
              return DEVICE_CATEGORY_HEARING_AID;
 diff --git a/services/audiopolicy/common/managerdefinitions/include/IVolumeCurves.h b/services/audiopolicy/common/managerdefinitions/include/IVolumeCurves.h
-index 47130966b945a558242cf3fd06b44c9722dc99e6..c5f6ac240a4ef3616e2cf644d5cfa27174c640e9 100644
+index 47130966b9..c5f6ac240a 100644
 --- a/services/audiopolicy/common/managerdefinitions/include/IVolumeCurves.h
 +++ b/services/audiopolicy/common/managerdefinitions/include/IVolumeCurves.h
 @@ -39,6 +39,12 @@ public:
@@ -568,7 +568,7 @@ index 47130966b945a558242cf3fd06b44c9722dc99e6..c5f6ac240a4ef3616e2cf644d5cfa271
      virtual status_t initVolume(int indexMin, int indexMax) = 0;
      virtual std::vector<audio_attributes_t> getAttributes() const = 0;
 diff --git a/services/audiopolicy/common/managerdefinitions/src/TypeConverter.cpp b/services/audiopolicy/common/managerdefinitions/src/TypeConverter.cpp
-index 8a44547057bd87f65cce12606e621760da41a31f..17d85bd207c26f061752afda4be396efd6ee3ab9 100644
+index 8a44547057..17d85bd207 100644
 --- a/services/audiopolicy/common/managerdefinitions/src/TypeConverter.cpp
 +++ b/services/audiopolicy/common/managerdefinitions/src/TypeConverter.cpp
 @@ -30,6 +30,14 @@ const DeviceCategoryConverter::Table DeviceCategoryConverter::mTable[] = {
@@ -587,7 +587,7 @@ index 8a44547057bd87f65cce12606e621760da41a31f..17d85bd207c26f061752afda4be396ef
  };
  
 diff --git a/services/audiopolicy/engine/common/include/VolumeCurve.h b/services/audiopolicy/engine/common/include/VolumeCurve.h
-index ea771fd77ddc9cf4ab5f6d556e5a55049ef2fa97..89043f18873ce38c2ae81dfd0959e997cc29777e 100644
+index ea771fd77d..89043f1887 100644
 --- a/services/audiopolicy/engine/common/include/VolumeCurve.h
 +++ b/services/audiopolicy/engine/common/include/VolumeCurve.h
 @@ -168,6 +168,11 @@ public:
@@ -603,7 +603,7 @@ index ea771fd77ddc9cf4ab5f6d556e5a55049ef2fa97..89043f18873ce38c2ae81dfd0959e997
      {
          sp<VolumeCurve> vc = getCurvesFor(deviceCat);
 diff --git a/services/audiopolicy/engine/config/src/EngineConfig.cpp b/services/audiopolicy/engine/config/src/EngineConfig.cpp
-index 2aa57b4b353f940fcba47fb735a3cf13621ccded..33c944553859a8503102defeed713f18648f9085 100644
+index 2aa57b4b35..33c9445538 100644
 --- a/services/audiopolicy/engine/config/src/EngineConfig.cpp
 +++ b/services/audiopolicy/engine/config/src/EngineConfig.cpp
 @@ -115,35 +115,61 @@ ConversionResult<std::string> legacy_device_category_to_string(device_category l
@@ -696,7 +696,7 @@ index 2aa57b4b353f940fcba47fb735a3cf13621ccded..33c944553859a8503102defeed713f18
  }
  }  // namespace
 diff --git a/services/audiopolicy/engine/config/tests/Android.bp b/services/audiopolicy/engine/config/tests/Android.bp
-index 2df51d07eb3af44796d8be1c1f8bd1c821a1b2c7..ab3127f23a1e036063b393ffcbe97490877a1cf5 100644
+index 2df51d07eb..ab3127f23a 100644
 --- a/services/audiopolicy/engine/config/tests/Android.bp
 +++ b/services/audiopolicy/engine/config/tests/Android.bp
 @@ -11,8 +11,13 @@ package {
@@ -729,7 +729,7 @@ index 2df51d07eb3af44796d8be1c1f8bd1c821a1b2c7..ab3127f23a1e036063b393ffcbe97490
  
 diff --git a/services/audiopolicy/engine/config/tests/engineconfig_vendor_volume_tests.cpp b/services/audiopolicy/engine/config/tests/engineconfig_vendor_volume_tests.cpp
 new file mode 100644
-index 0000000000000000000000000000000000000000..4bfb9c5cd8938e6875b673db439722cf3f423a8a
+index 0000000000..4bfb9c5cd8
 --- /dev/null
 +++ b/services/audiopolicy/engine/config/tests/engineconfig_vendor_volume_tests.cpp
 @@ -0,0 +1,162 @@
@@ -896,7 +896,7 @@ index 0000000000000000000000000000000000000000..4bfb9c5cd8938e6875b673db439722cf
 +} // namespace
 +} // namespace android
 diff --git a/services/audiopolicy/engine/config/tests/resources/Android.bp b/services/audiopolicy/engine/config/tests/resources/Android.bp
-index 99d62a335936804962b4de32f3dc4f8648f3513d..c9901345551a0eb726450d7ec3659032bc8bd178 100644
+index 99d62a3359..c990134555 100644
 --- a/services/audiopolicy/engine/config/tests/resources/Android.bp
 +++ b/services/audiopolicy/engine/config/tests/resources/Android.bp
 @@ -12,6 +12,7 @@ filegroup {
@@ -912,52 +912,61 @@ new file mode 100644
 index 0000000000000000000000000000000000000000..5f0a501012ebd4c44e4fac9e67ca07a7ec75b8a3
 GIT binary patch
 literal 11368
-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
-PO7%mxT)%GCG<y64;RA_Q
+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
+D;RA_Q
 
 literal 0
 HcmV?d00001
 
 diff --git a/services/audiopolicy/managerdefault/AudioPolicyManager.cpp b/services/audiopolicy/managerdefault/AudioPolicyManager.cpp
-index 2b588eceec2d6b7a644ee5e1d8e8c39a27c3b368..33b7593ca7e8d588f4b33077fa299444e7a451fc 100644
+index fe7ede6ff9..8620410f02 100644
 --- a/services/audiopolicy/managerdefault/AudioPolicyManager.cpp
 +++ b/services/audiopolicy/managerdefault/AudioPolicyManager.cpp
-@@ -9017,7 +9017,7 @@ float AudioPolicyManager::adjustDeviceAttenuationForAbsVolume(IVolumeCurves &cur
+@@ -9014,7 +9014,7 @@ float AudioPolicyManager::adjustDeviceAttenuationForAbsVolume(IVolumeCurves &cur
                                                                const DeviceTypeSet &deviceTypes)
  {
      audio_devices_t volumeDevice = Volume::getDeviceForVolume(deviceTypes);
@@ -966,7 +975,7 @@ index 2b588eceec2d6b7a644ee5e1d8e8c39a27c3b368..33b7593ca7e8d588f4b33077fa299444
      float volumeDb = curves.volIndexToDb(deviceCategory, index);
  
      const auto it = mAbsoluteVolumeDrivingStreams.find(volumeDevice);
-@@ -9040,8 +9040,9 @@ float AudioPolicyManager::adjustDeviceAttenuationForAbsVolume(IVolumeCurves &cur
+@@ -9037,8 +9037,9 @@ float AudioPolicyManager::adjustDeviceAttenuationForAbsVolume(IVolumeCurves &cur
          } else {
              IVolumeCurves &curvesAbs = getVolumeCurves(vsToDriveAbs);
              int indexAbs = curvesAbs.getVolumeIndex({volumeDevice});
@@ -978,7 +987,7 @@ index 2b588eceec2d6b7a644ee5e1d8e8c39a27c3b368..33b7593ca7e8d588f4b33077fa299444
                                                            curvesAbs.getVolumeIndexMax());
              float newVolumeDb = fminf(volumeDb + volumeDbAbsMax - volumeDbAbs, volumeDbMax);
              ALOGV("%s: abs vol stream %d with attenuation %f is adjusting stream %d from "
-@@ -9064,7 +9065,7 @@ float AudioPolicyManager::computeVolume(IVolumeCurves &curves,
+@@ -9061,7 +9062,7 @@ float AudioPolicyManager::computeVolume(IVolumeCurves &curves,
      if (adjustAttenuation) {
          volumeDb = adjustDeviceAttenuationForAbsVolume(curves, volumeSource, index, deviceTypes);
      } else {
@@ -988,7 +997,7 @@ index 2b588eceec2d6b7a644ee5e1d8e8c39a27c3b368..33b7593ca7e8d588f4b33077fa299444
      ALOGV("%s volume source %d, index %d,  devices %s, compute internal %b ", __func__,
            volumeSource, index, dumpDeviceTypes(deviceTypes).c_str(), computeInternalInteraction);
 diff --git a/services/camera/libcameraservice/Android.bp b/services/camera/libcameraservice/Android.bp
-index 362a390b8f8d819a63d34e5c663e9080103fb15d..8bd366143bfe5596a490340b767c9fb5cfde0e21 100644
+index d32a3548d7..022f8e4893 100644
 --- a/services/camera/libcameraservice/Android.bp
 +++ b/services/camera/libcameraservice/Android.bp
 @@ -37,7 +37,10 @@ license {
@@ -1011,9 +1020,9 @@ index 362a390b8f8d819a63d34e5c663e9080103fb15d..8bd366143bfe5596a490340b767c9fb5
      ],
      // Camera service source
  
-@@ -342,3 +346,43 @@ genrule {
-         "statslog_framework.cpp",
+@@ -388,3 +392,43 @@ cc_library_static {
      ],
+     export_include_dirs: ["."],
  }
 +
 +soong_config_module_type {
@@ -1055,11 +1064,144 @@ index 362a390b8f8d819a63d34e5c663e9080103fb15d..8bd366143bfe5596a490340b767c9fb5
 +        },
 +    },
 +}
+diff --git a/services/camera/libcameraservice/api1/Camera2Client.cpp b/services/camera/libcameraservice/api1/Camera2Client.cpp
+index 3ac18f4fc8..a3a3838cba 100644
+--- a/services/camera/libcameraservice/api1/Camera2Client.cpp
++++ b/services/camera/libcameraservice/api1/Camera2Client.cpp
+@@ -1211,7 +1211,7 @@ status_t Camera2Client::startRecordingL(Parameters &params, bool restart) {
+ 
+     if (!restart) {
+         sCameraService->playSound(CameraService::SOUND_RECORDING_START);
+-        mStreamingProcessor->updateRecordingRequest(params);
++        res = mStreamingProcessor->updateRecordingRequest(params);
+         if (res != OK) {
+             ALOGE("%s: Camera %d: Unable to update recording request: %s (%d)",
+                     __FUNCTION__, mCameraId, strerror(-res), res);
+diff --git a/services/camera/libcameraservice/api1/client2/CaptureSequencer.cpp b/services/camera/libcameraservice/api1/client2/CaptureSequencer.cpp
+index 0b5e03f96c..c0784846b7 100644
+--- a/services/camera/libcameraservice/api1/client2/CaptureSequencer.cpp
++++ b/services/camera/libcameraservice/api1/client2/CaptureSequencer.cpp
+@@ -27,6 +27,7 @@
+ 
+ #include "api1/Camera2Client.h"
+ #include "api1/client2/CaptureSequencer.h"
++#include "utils/WarsawCameraSessionParams.h"
+ #include "api1/client2/Parameters.h"
+ #include "api1/client2/ZslProcessor.h"
+ 
+@@ -735,6 +736,14 @@ status_t CaptureSequencer::updateCaptureRequest(const Parameters &params,
+         return res;
+     }
+ 
++    res = warsawCameraSession::setClientIdentity(
++            &mCaptureRequest, client->getCameraDevice()->info(), client->getPackageName());
++    if (res != OK) {
++        ALOGE("%s: Camera %d: Unable to set capture client identity: %s (%d)",
++                __FUNCTION__, client->getCameraId(), strerror(-res), res);
++        return res;
++    }
++
+     res = params.updateRequestJpeg(&mCaptureRequest);
+     if (res != OK) {
+         ALOGE("%s: Camera %d: Unable to update JPEG entries of capture "
+diff --git a/services/camera/libcameraservice/api1/client2/StreamingProcessor.cpp b/services/camera/libcameraservice/api1/client2/StreamingProcessor.cpp
+index ff71e6b1ff..91b332bde4 100644
+--- a/services/camera/libcameraservice/api1/client2/StreamingProcessor.cpp
++++ b/services/camera/libcameraservice/api1/client2/StreamingProcessor.cpp
+@@ -36,6 +36,7 @@
+ #include "common/CameraDeviceBase.h"
+ #include "api1/Camera2Client.h"
+ #include "api1/client2/StreamingProcessor.h"
++#include "utils/WarsawCameraSessionParams.h"
+ #include "api1/client2/Camera2Heap.h"
+ 
+ namespace android {
+@@ -142,6 +143,18 @@ status_t StreamingProcessor::updatePreviewRequest(const Parameters &params) {
+         return res;
+     }
+ 
++    if (warsawCameraSession::needsClientIdentity()) {
++        sp<Camera2Client> client = mClient.promote();
++        if (client == nullptr) return INVALID_OPERATION;
++        res = warsawCameraSession::setClientIdentity(
++                &mPreviewRequest, device->info(), client->getPackageName());
++        if (res != OK) {
++            ALOGE("%s: Camera %d: Unable to set request client identity: %s (%d)",
++                    __FUNCTION__, mId, strerror(-res), res);
++            return res;
++        }
++    }
++
+     res = mPreviewRequest.update(ANDROID_REQUEST_ID,
+             &mPreviewRequestId, 1);
+     if (res != OK) {
+@@ -286,6 +299,18 @@ status_t StreamingProcessor::updateRecordingRequest(const Parameters &params) {
+         return res;
+     }
+ 
++    if (warsawCameraSession::needsClientIdentity()) {
++        sp<Camera2Client> client = mClient.promote();
++        if (client == nullptr) return INVALID_OPERATION;
++        res = warsawCameraSession::setClientIdentity(
++                &mRecordingRequest, device->info(), client->getPackageName());
++        if (res != OK) {
++            ALOGE("%s: Camera %d: Unable to set request client identity: %s (%d)",
++                    __FUNCTION__, mId, strerror(-res), res);
++            return res;
++        }
++    }
++
+     res = mRecordingRequest.update(ANDROID_REQUEST_ID,
+             &mRecordingRequestId, 1);
+     if (res != OK) {
+diff --git a/services/camera/libcameraservice/api1/client2/ZslProcessor.cpp b/services/camera/libcameraservice/api1/client2/ZslProcessor.cpp
+index a92bae1a3a..0d55f688e8 100644
+--- a/services/camera/libcameraservice/api1/client2/ZslProcessor.cpp
++++ b/services/camera/libcameraservice/api1/client2/ZslProcessor.cpp
+@@ -37,6 +37,7 @@
+ #include "api1/Camera2Client.h"
+ #include "api1/client2/CaptureSequencer.h"
+ #include "api1/client2/ZslProcessor.h"
++#include "utils/WarsawCameraSessionParams.h"
+ #include "device3/Camera3Device.h"
+ 
+ typedef android::RingBufferConsumer::PinnedBufferItem PinnedBufferItem;
+@@ -445,6 +446,21 @@ status_t ZslProcessor::pushToReprocess(int32_t requestId) {
+             __FUNCTION__, (unsigned int) metadataIdx);
+     }
+ 
++    CameraMetadata request = mFrameList[metadataIdx];
++    // Candidate selection already requires a nonempty frame. Reject a failed
++    // clone before adding identity metadata or enqueueing the ZSL input buffer.
++    if (request.isEmpty()) {
++        ALOGE("%s: Camera %d: Unable to copy ZSL frame metadata", __FUNCTION__, mId);
++        return NO_MEMORY;
++    }
++    res = warsawCameraSession::setClientIdentity(
++            &request, client->getCameraDevice()->info(), client->getPackageName());
++    if (res != OK) {
++        ALOGE("%s: Camera %d: Unable to set ZSL client identity: %s (%d)",
++                __FUNCTION__, mId, strerror(-res), res);
++        return res;
++    }
++
+     if (nullptr == mInputSurface.get()) {
+         res = client->getCameraDevice()->getInputSurface(
+             &mInputSurface);
+@@ -477,8 +493,6 @@ status_t ZslProcessor::pushToReprocess(int32_t requestId) {
+     }
+ 
+     {
+-        CameraMetadata request = mFrameList[metadataIdx];
+-
+         // Verify that the frame is reasonable for reprocessing
+ 
+         camera_metadata_entry_t entry;
 diff --git a/services/camera/libcameraservice/api2/CameraDeviceClient.cpp b/services/camera/libcameraservice/api2/CameraDeviceClient.cpp
-index 73d906d9d0..e940897d90 100644
+index d2804f3479..f83d3e400a 100644
 --- a/services/camera/libcameraservice/api2/CameraDeviceClient.cpp
 +++ b/services/camera/libcameraservice/api2/CameraDeviceClient.cpp
-@@ -48,6 +48,7 @@
+@@ -50,6 +50,7 @@
  #include "HeicCompositeStream.h"
  #include "JpegRCompositeStream.h"
  #include "utils/Utils.h"
@@ -1067,7 +1209,7 @@ index 73d906d9d0..e940897d90 100644
  
  // Convenience methods for constructing binder::Status objects for error returns
  #define STATUS_ERROR(errorCode, errorString) \
-@@ -99,6 +100,7 @@ CameraDeviceClient::CameraDeviceClient(
+@@ -101,6 +102,7 @@ CameraDeviceClient::CameraDeviceClient(
                          sharedMode, isVendorClient),
        mInputStream(),
        mStreamingRequestId(REQUEST_ID_NONE),
@@ -1075,7 +1217,7 @@ index 73d906d9d0..e940897d90 100644
        mStreamingRequestLastFrameNumber(NO_IN_FLIGHT_REPEATING_FRAMES),
        mRequestIdCounter(0),
        mPrivilegedClient(false),
-@@ -151,12 +153,17 @@ status_t CameraDeviceClient::initializeImpl(TProviderPtr providerPtr,
+@@ -153,12 +155,17 @@ status_t CameraDeviceClient::initializeImpl(TProviderPtr providerPtr,
          }
      }
  
@@ -1094,7 +1236,7 @@ index 73d906d9d0..e940897d90 100644
      camera_metadata_ro_entry_t physicalKeysEntry = deviceInfo.find(
              ANDROID_REQUEST_AVAILABLE_PHYSICAL_CAMERA_REQUEST_KEYS);
      if (physicalKeysEntry.count > 0) {
-@@ -443,6 +450,13 @@ binder::Status CameraDeviceClient::submitRequestList(
+@@ -445,6 +452,13 @@ binder::Status CameraDeviceClient::submitRequestList(
          return STATUS_ERROR(CameraService::ERROR_INVALID_OPERATION, "Invalid Operation.");
      }
  
@@ -1108,7 +1250,7 @@ index 73d906d9d0..e940897d90 100644
      List<const CameraDeviceBase::PhysicalCameraSettingsList> metadataRequestList;
      std::list<SurfaceMap> surfaceMapList;
      submitInfo->mRequestId = mRequestIdCounter;
-@@ -662,24 +676,57 @@ binder::Status CameraDeviceClient::submitRequestList(
+@@ -664,21 +678,44 @@ binder::Status CameraDeviceClient::submitRequestList(
                      CameraMetadata filteredParams(mSupportedPhysicalRequestKeys.size());
                      camera_metadata_t *meta = const_cast<camera_metadata_t *>(
                              filteredParams.getAndLock());
@@ -1154,6 +1296,10 @@ index 73d906d9d0..e940897d90 100644
              }
          }
  
+@@ -710,6 +747,16 @@ binder::Status CameraDeviceClient::submitRequestList(
+             }
+         }
+ 
 +        // Xiaomi preview plugins consume clientName from per-frame metadata.
 +        // Session parameters alone do not establish the identity of a request.
 +        status_t identityStatus = warsawCameraSession::setClientIdentity(
@@ -1167,7 +1313,7 @@ index 73d906d9d0..e940897d90 100644
          if (!enforceRequestPermissions(physicalSettingsList.begin()->metadata)) {
              // Callee logs
              return STATUS_ERROR(CameraService::ERROR_PERMISSION_DENIED,
-@@ -773,8 +820,7 @@ binder::Status CameraDeviceClient::submitRequestList(
+@@ -803,8 +850,7 @@ binder::Status CameraDeviceClient::submitRequestList(
              ALOGE("%s: %s", __FUNCTION__, msg.c_str());
              res = STATUS_ERROR(CameraService::ERROR_INVALID_OPERATION,
                      msg.c_str());
@@ -1177,7 +1323,7 @@ index 73d906d9d0..e940897d90 100644
              mSharedRequestMap[sharedReqID] = submitInfo->mRequestId;
              markClientActive();
          }
-@@ -894,7 +940,20 @@ binder::Status CameraDeviceClient::endConfigureLocked(int operatingMode,
+@@ -924,7 +970,20 @@ binder::Status CameraDeviceClient::endConfigureLocked(int operatingMode,
          return res;
      }
  
@@ -1199,7 +1345,7 @@ index 73d906d9d0..e940897d90 100644
      if (err == BAD_VALUE) {
          std::string msg = fmt::sprintf("Camera %s: Unsupported set of inputs/outputs provided",
                  mCameraIdStr.c_str());
-@@ -2029,7 +2088,8 @@ binder::Status CameraDeviceClient::flush(
+@@ -2059,7 +2118,8 @@ binder::Status CameraDeviceClient::flush(
                  err);
      }
      if (mSharedMode) {
@@ -1209,7 +1355,7 @@ index 73d906d9d0..e940897d90 100644
          mStreamingRequestLastFrameNumber = *lastFrameNumber;
      }
      return res;
-@@ -2662,7 +2722,13 @@ void CameraDeviceClient::notifyError(int32_t errorCode,
+@@ -2692,7 +2752,13 @@ void CameraDeviceClient::notifyError(int32_t errorCode,
              clientReqId = mSharedStreamingRequest.second;
          } else if (matchCaptureRequest) {
              clientReqId = mSharedRequestMap[resultExtras.requestId];
@@ -1224,7 +1370,7 @@ index 73d906d9d0..e940897d90 100644
          } else {
              return;
          }
-@@ -2671,6 +2737,9 @@ void CameraDeviceClient::notifyError(int32_t errorCode,
+@@ -2701,6 +2767,9 @@ void CameraDeviceClient::notifyError(int32_t errorCode,
          if (remoteCb != 0) {
              remoteCb->onDeviceError(errorCode, mutableResultExtras);
          }
@@ -1234,7 +1380,7 @@ index 73d906d9d0..e940897d90 100644
          return;
      }
      {
-@@ -2944,6 +3013,7 @@ void CameraDeviceClient::onResultAvailable(const CaptureResult& result) {
+@@ -2974,6 +3043,7 @@ void CameraDeviceClient::onResultAvailable(const CaptureResult& result) {
      ATRACE_CALL();
      ALOGVV("%s E", __FUNCTION__);
      CaptureResult mutableResult = result;
@@ -1242,7 +1388,7 @@ index 73d906d9d0..e940897d90 100644
      bool matchStreamingRequest, matchCaptureRequest, sharedStreamingLastFrame;
      if (mSharedMode) {
          int clientReqId;
-@@ -2955,7 +3025,7 @@ void CameraDeviceClient::onResultAvailable(const CaptureResult& result) {
+@@ -2985,7 +3055,7 @@ void CameraDeviceClient::onResultAvailable(const CaptureResult& result) {
              // more capture results to the client, till the lastframe number returned by the
              // cancelRequest. Therefore, only clean the shared streaming request once all the frames for
              // the repeating request have been delivered to the client.
@@ -1251,7 +1397,7 @@ index 73d906d9d0..e940897d90 100644
                      && (result.mResultExtras.frameNumber >= mStreamingRequestLastFrameNumber);
              if (sharedStreamingLastFrame) {
                  mSharedStreamingRequest.first = REQUEST_ID_NONE;
-@@ -2963,7 +3033,9 @@ void CameraDeviceClient::onResultAvailable(const CaptureResult& result) {
+@@ -2993,7 +3063,9 @@ void CameraDeviceClient::onResultAvailable(const CaptureResult& result) {
              }
          } else if (matchCaptureRequest) {
              clientReqId = mSharedRequestMap[result.mResultExtras.requestId];
@@ -1262,7 +1408,7 @@ index 73d906d9d0..e940897d90 100644
          } else {
              return;
          }
-@@ -3002,7 +3074,8 @@ void CameraDeviceClient::onResultAvailable(const CaptureResult& result) {
+@@ -3032,7 +3104,8 @@ void CameraDeviceClient::onResultAvailable(const CaptureResult& result) {
          if (mSharedMode) {
              // If all the capture requests for this client has been processed,
              // send onDeviceidle callback.
@@ -1272,8 +1418,21 @@ index 73d906d9d0..e940897d90 100644
                  markClientIdle();
              }
          }
+diff --git a/services/camera/libcameraservice/api2/CameraDeviceClient.h b/services/camera/libcameraservice/api2/CameraDeviceClient.h
+index eea3cb9125..77e3f01479 100644
+--- a/services/camera/libcameraservice/api2/CameraDeviceClient.h
++++ b/services/camera/libcameraservice/api2/CameraDeviceClient.h
+@@ -413,6 +413,8 @@ private:
+     Mutex mStreamingRequestIdLock;
+     std::pair<int32_t, int32_t> mSharedStreamingRequest;
+     std::map<int32_t, int32_t> mSharedRequestMap;
++    // Set from static metadata before registering the result listener.
++    int32_t mNumPartialResults = 1;
+     int64_t mStreamingRequestLastFrameNumber;
+     static const int32_t REQUEST_ID_NONE = -1;
+ 
 diff --git a/services/camera/libcameraservice/device3/Camera3Device.cpp b/services/camera/libcameraservice/device3/Camera3Device.cpp
-index ca159874fb..f3cec0e75e 100644
+index c6839e09e5..d50f84e6e3 100644
 --- a/services/camera/libcameraservice/device3/Camera3Device.cpp
 +++ b/services/camera/libcameraservice/device3/Camera3Device.cpp
 @@ -79,6 +79,7 @@
@@ -1339,7 +1498,7 @@ index ca159874fb..f3cec0e75e 100644
  
      camera_metadata_entry_t availableSessionKeys = mDeviceInfo.find(
              ANDROID_REQUEST_AVAILABLE_SESSION_KEYS);
-@@ -2899,7 +2924,9 @@ status_t Camera3Device::configureStreamsLocked(int operatingMode,
+@@ -2920,7 +2945,9 @@ status_t Camera3Device::configureStreamsLocked(int operatingMode,
                " injection camera has not been injected yet.", __FUNCTION__);
          mInjectionMethods->storeInjectionConfig(config, bufferSizes);
      }
@@ -1351,7 +1510,7 @@ index ca159874fb..f3cec0e75e 100644
  }
  
 diff --git a/services/camera/libcameraservice/device3/Camera3Device.h b/services/camera/libcameraservice/device3/Camera3Device.h
-index dcc1280d930962453593f06d25ebc14e546ad5c8..43dc341931dc8879049fd3d7cc2d5847b96926a8 100644
+index dcc1280d93..43dc341931 100644
 --- a/services/camera/libcameraservice/device3/Camera3Device.h
 +++ b/services/camera/libcameraservice/device3/Camera3Device.h
 @@ -51,6 +51,9 @@
@@ -1375,7 +1534,7 @@ index dcc1280d930962453593f06d25ebc14e546ad5c8..43dc341931dc8879049fd3d7cc2d5847
      // Legacy camera client flag
      bool                       mLegacyClient;
 diff --git a/services/camera/libcameraservice/device3/Camera3OutputUtils.cpp b/services/camera/libcameraservice/device3/Camera3OutputUtils.cpp
-index 41c3266f25f6ceb6f4c8b1a7719d45e13878d518..3c5a18fd8fcbfdcd8ee5e19b03a266d18fa6c7b1 100644
+index b2f607becb..0b6034f21d 100644
 --- a/services/camera/libcameraservice/device3/Camera3OutputUtils.cpp
 +++ b/services/camera/libcameraservice/device3/Camera3OutputUtils.cpp
 @@ -411,6 +411,14 @@ void sendCaptureResult(
@@ -1394,7 +1553,7 @@ index 41c3266f25f6ceb6f4c8b1a7719d45e13878d518..3c5a18fd8fcbfdcd8ee5e19b03a266d1
      status_t res = OK;
      auto iter = states.distortionMappers.find(states.cameraId);
 diff --git a/services/camera/libcameraservice/device3/Camera3OutputUtils.h b/services/camera/libcameraservice/device3/Camera3OutputUtils.h
-index 4165a9e0e48beebbfd55dea9049ae1a40927e202..a2b7203057da5866d7ff71376faf9ae02760c3b8 100644
+index 0cd3c3189f..51db67d004 100644
 --- a/services/camera/libcameraservice/device3/Camera3OutputUtils.h
 +++ b/services/camera/libcameraservice/device3/Camera3OutputUtils.h
 @@ -36,6 +36,9 @@
@@ -1407,7 +1566,7 @@ index 4165a9e0e48beebbfd55dea9049ae1a40927e202..a2b7203057da5866d7ff71376faf9ae0
  
  namespace android {
  
-@@ -157,6 +160,10 @@ namespace camera3 {
+@@ -176,6 +179,10 @@ namespace camera3 {
          bool& isFixedFps;
          const content::res::CameraCompatibilityInfo& compatInfo;
          std::string &activePhysicalId;
@@ -1420,7 +1579,7 @@ index 4165a9e0e48beebbfd55dea9049ae1a40927e202..a2b7203057da5866d7ff71376faf9ae0
      void processCaptureResult(CaptureOutputStates& states, const camera_capture_result *result);
 diff --git a/services/camera/libcameraservice/device3/CameraMindTransportOwner.cpp b/services/camera/libcameraservice/device3/CameraMindTransportOwner.cpp
 new file mode 100644
-index 0000000000000000000000000000000000000000..efd69af100e2733756fdb2be7db5d3dec4d690a9
+index 0000000000..efd69af100
 --- /dev/null
 +++ b/services/camera/libcameraservice/device3/CameraMindTransportOwner.cpp
 @@ -0,0 +1,357 @@
@@ -1783,7 +1942,7 @@ index 0000000000000000000000000000000000000000..efd69af100e2733756fdb2be7db5d3de
 +}
 diff --git a/services/camera/libcameraservice/device3/CameraMindTransportOwner.h b/services/camera/libcameraservice/device3/CameraMindTransportOwner.h
 new file mode 100644
-index 0000000000000000000000000000000000000000..d0f35f6ac19911a2a6aba094acd94c24616d32e1
+index 0000000000..d0f35f6ac1
 --- /dev/null
 +++ b/services/camera/libcameraservice/device3/CameraMindTransportOwner.h
 @@ -0,0 +1,100 @@
@@ -1889,7 +2048,7 @@ index 0000000000000000000000000000000000000000..d0f35f6ac19911a2a6aba094acd94c24
 +}
 diff --git a/services/camera/libcameraservice/device3/WarsawExposureRuntime.cpp b/services/camera/libcameraservice/device3/WarsawExposureRuntime.cpp
 new file mode 100644
-index 0000000000000000000000000000000000000000..476424a24c1801886e796f8fc0be6c881e2c695c
+index 0000000000..476424a24c
 --- /dev/null
 +++ b/services/camera/libcameraservice/device3/WarsawExposureRuntime.cpp
 @@ -0,0 +1,339 @@
@@ -2234,7 +2393,7 @@ index 0000000000000000000000000000000000000000..476424a24c1801886e796f8fc0be6c88
 +}
 diff --git a/services/camera/libcameraservice/device3/WarsawExposureRuntime.h b/services/camera/libcameraservice/device3/WarsawExposureRuntime.h
 new file mode 100644
-index 0000000000000000000000000000000000000000..5cae2cf8c8940cee10eadb19ecf3cd33c5f561ec
+index 0000000000..5cae2cf8c8
 --- /dev/null
 +++ b/services/camera/libcameraservice/device3/WarsawExposureRuntime.h
 @@ -0,0 +1,114 @@
@@ -2353,7 +2512,7 @@ index 0000000000000000000000000000000000000000..5cae2cf8c8940cee10eadb19ecf3cd33
 +
 +}
 diff --git a/services/camera/libcameraservice/device3/aidl/AidlCamera3Device.cpp b/services/camera/libcameraservice/device3/aidl/AidlCamera3Device.cpp
-index deca749a05241e52550ed1b4c48da7b9d3457c82..60915fc6a00800aa4822d6837be45f5a13a59e7d 100644
+index deca749a05..60915fc6a0 100644
 --- a/services/camera/libcameraservice/device3/aidl/AidlCamera3Device.cpp
 +++ b/services/camera/libcameraservice/device3/aidl/AidlCamera3Device.cpp
 @@ -393,6 +393,9 @@ int32_t AidlCamera3Device::getCaptureResultFMQSize() {
@@ -2488,149 +2647,3 @@ index 0000000000..4de58f1f30
 +}
 +
 +} // namespace android::warsawCameraSession
-diff --git a/services/camera/libcameraservice/api1/Camera2Client.cpp b/services/camera/libcameraservice/api1/Camera2Client.cpp
-index 3ac18f4fc8a65067a55a573442db0bd5885a4f81..a3a3838cba5facc1e32fbe4424aea05dd9bb0a3b 100644
---- a/services/camera/libcameraservice/api1/Camera2Client.cpp
-+++ b/services/camera/libcameraservice/api1/Camera2Client.cpp
-@@ -1211,7 +1211,7 @@ status_t Camera2Client::startRecordingL(Parameters &params, bool restart) {
- 
-     if (!restart) {
-         sCameraService->playSound(CameraService::SOUND_RECORDING_START);
--        mStreamingProcessor->updateRecordingRequest(params);
-+        res = mStreamingProcessor->updateRecordingRequest(params);
-         if (res != OK) {
-             ALOGE("%s: Camera %d: Unable to update recording request: %s (%d)",
-                     __FUNCTION__, mCameraId, strerror(-res), res);
-diff --git a/services/camera/libcameraservice/api1/client2/StreamingProcessor.cpp b/services/camera/libcameraservice/api1/client2/StreamingProcessor.cpp
-index ff71e6b1ff1cd61c16af65aae0fd0d8b5576de9b..91b332bde48745a7336072ce9f0700657dd2fd43 100644
---- a/services/camera/libcameraservice/api1/client2/StreamingProcessor.cpp
-+++ b/services/camera/libcameraservice/api1/client2/StreamingProcessor.cpp
-@@ -36,6 +36,7 @@
- #include "common/CameraDeviceBase.h"
- #include "api1/Camera2Client.h"
- #include "api1/client2/StreamingProcessor.h"
-+#include "utils/WarsawCameraSessionParams.h"
- #include "api1/client2/Camera2Heap.h"
- 
- namespace android {
-@@ -142,6 +143,18 @@ status_t StreamingProcessor::updatePreviewRequest(const Parameters &params) {
-         return res;
-     }
- 
-+    if (warsawCameraSession::needsClientIdentity()) {
-+        sp<Camera2Client> client = mClient.promote();
-+        if (client == nullptr) return INVALID_OPERATION;
-+        res = warsawCameraSession::setClientIdentity(
-+                &mPreviewRequest, device->info(), client->getPackageName());
-+        if (res != OK) {
-+            ALOGE("%s: Camera %d: Unable to set request client identity: %s (%d)",
-+                    __FUNCTION__, mId, strerror(-res), res);
-+            return res;
-+        }
-+    }
-+
-     res = mPreviewRequest.update(ANDROID_REQUEST_ID,
-             &mPreviewRequestId, 1);
-     if (res != OK) {
-@@ -286,6 +299,18 @@ status_t StreamingProcessor::updateRecordingRequest(const Parameters &params) {
-         return res;
-     }
- 
-+    if (warsawCameraSession::needsClientIdentity()) {
-+        sp<Camera2Client> client = mClient.promote();
-+        if (client == nullptr) return INVALID_OPERATION;
-+        res = warsawCameraSession::setClientIdentity(
-+                &mRecordingRequest, device->info(), client->getPackageName());
-+        if (res != OK) {
-+            ALOGE("%s: Camera %d: Unable to set request client identity: %s (%d)",
-+                    __FUNCTION__, mId, strerror(-res), res);
-+            return res;
-+        }
-+    }
-+
-     res = mRecordingRequest.update(ANDROID_REQUEST_ID,
-             &mRecordingRequestId, 1);
-     if (res != OK) {
-diff --git a/services/camera/libcameraservice/api1/client2/CaptureSequencer.cpp b/services/camera/libcameraservice/api1/client2/CaptureSequencer.cpp
-index 0b5e03f96cc445ca42ee9615e2f3dd5bddeafde4..c0784846b721918d71a84d8b865c6741cd7737e4 100644
---- a/services/camera/libcameraservice/api1/client2/CaptureSequencer.cpp
-+++ b/services/camera/libcameraservice/api1/client2/CaptureSequencer.cpp
-@@ -27,6 +27,7 @@
- 
- #include "api1/Camera2Client.h"
- #include "api1/client2/CaptureSequencer.h"
-+#include "utils/WarsawCameraSessionParams.h"
- #include "api1/client2/Parameters.h"
- #include "api1/client2/ZslProcessor.h"
- 
-@@ -735,6 +736,14 @@ status_t CaptureSequencer::updateCaptureRequest(const Parameters &params,
-         return res;
-     }
- 
-+    res = warsawCameraSession::setClientIdentity(
-+            &mCaptureRequest, client->getCameraDevice()->info(), client->getPackageName());
-+    if (res != OK) {
-+        ALOGE("%s: Camera %d: Unable to set capture client identity: %s (%d)",
-+                __FUNCTION__, client->getCameraId(), strerror(-res), res);
-+        return res;
-+    }
-+
-     res = params.updateRequestJpeg(&mCaptureRequest);
-     if (res != OK) {
-         ALOGE("%s: Camera %d: Unable to update JPEG entries of capture "
-diff --git a/services/camera/libcameraservice/api1/client2/ZslProcessor.cpp b/services/camera/libcameraservice/api1/client2/ZslProcessor.cpp
-index a92bae1a3a..0d55f688e8 100644
---- a/services/camera/libcameraservice/api1/client2/ZslProcessor.cpp
-+++ b/services/camera/libcameraservice/api1/client2/ZslProcessor.cpp
-@@ -37,6 +37,7 @@
- #include "api1/Camera2Client.h"
- #include "api1/client2/CaptureSequencer.h"
- #include "api1/client2/ZslProcessor.h"
-+#include "utils/WarsawCameraSessionParams.h"
- #include "device3/Camera3Device.h"
- 
- typedef android::RingBufferConsumer::PinnedBufferItem PinnedBufferItem;
-@@ -445,6 +446,21 @@ status_t ZslProcessor::pushToReprocess(int32_t requestId) {
-             __FUNCTION__, (unsigned int) metadataIdx);
-     }
- 
-+    CameraMetadata request = mFrameList[metadataIdx];
-+    // Candidate selection already requires a nonempty frame. Reject a failed
-+    // clone before adding identity metadata or enqueueing the ZSL input buffer.
-+    if (request.isEmpty()) {
-+        ALOGE("%s: Camera %d: Unable to copy ZSL frame metadata", __FUNCTION__, mId);
-+        return NO_MEMORY;
-+    }
-+    res = warsawCameraSession::setClientIdentity(
-+            &request, client->getCameraDevice()->info(), client->getPackageName());
-+    if (res != OK) {
-+        ALOGE("%s: Camera %d: Unable to set ZSL client identity: %s (%d)",
-+                __FUNCTION__, mId, strerror(-res), res);
-+        return res;
-+    }
-+
-     if (nullptr == mInputSurface.get()) {
-         res = client->getCameraDevice()->getInputSurface(
-             &mInputSurface);
-@@ -477,8 +493,6 @@ status_t ZslProcessor::pushToReprocess(int32_t requestId) {
-     }
- 
-     {
--        CameraMetadata request = mFrameList[metadataIdx];
--
-         // Verify that the frame is reasonable for reprocessing
- 
-         camera_metadata_entry_t entry;
-diff --git a/services/camera/libcameraservice/api2/CameraDeviceClient.h b/services/camera/libcameraservice/api2/CameraDeviceClient.h
-index eea3cb9125..77e3f01479 100644
---- a/services/camera/libcameraservice/api2/CameraDeviceClient.h
-+++ b/services/camera/libcameraservice/api2/CameraDeviceClient.h
-@@ -413,6 +413,8 @@ private:
-     Mutex mStreamingRequestIdLock;
-     std::pair<int32_t, int32_t> mSharedStreamingRequest;
-     std::map<int32_t, int32_t> mSharedRequestMap;
-+    // Set from static metadata before registering the result listener.
-+    int32_t mNumPartialResults = 1;
-     int64_t mStreamingRequestLastFrameNumber;
-     static const int32_t REQUEST_ID_NONE = -1;
- 
