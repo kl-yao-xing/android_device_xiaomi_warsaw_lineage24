@@ -69,8 +69,8 @@
       "project": "frameworks/native",
       "base_revision": "1b1a8f492acf15f6b8b3fbd29848183ce765b0b8",
       "patch": "frameworks__native.patch",
-      "sha256": "94ae55463c4b133b9a1d7c81b69eb8b3c1cef64d91a4672060514f6ce37659c1",
-      "purpose": "Connect active FOD display and camera FPS integration; omit the removed display APK's frame-rate lease endpoints."
+      "sha256": "a8bcbfa07ced34dac722ea3f7a9cbadf39d31e6631c94c8414a5a02a2f3e80a1",
+      "purpose": "Connect active FOD display and camera FPS integration; omit the removed display APK's frame-rate lease endpoints. Restore AOSP IProducerListener attach callback ABI (needsAttachNotify) required by stock vendor libmivk.so."
     },
     {
       "project": "frameworks/opt/telephony",
