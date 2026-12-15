@@ -4617,7 +4617,7 @@ index f99c033c723d..d98c0445c06c 100644
                      if (!res) {
                          Slog.i(TAG, "Failed to finish by app-request");
 diff --git a/services/core/java/com/android/server/wm/ActivityRecord.java b/services/core/java/com/android/server/wm/ActivityRecord.java
-index 61b8c041ed3b..dbfea13beeb0 100644
+index 61b8c041ed3b..568382048bc9 100644
 --- a/services/core/java/com/android/server/wm/ActivityRecord.java
 +++ b/services/core/java/com/android/server/wm/ActivityRecord.java
 @@ -1853,8 +1853,12 @@ final class ActivityRecord extends WindowToken {
@@ -4635,18 +4635,18 @@ index 61b8c041ed3b..dbfea13beeb0 100644
      }
  
      void computeCallerInfo(IBinder callerToken, Intent intent, int callerUid,
-@@ -3532,6 +3536,11 @@ final class ActivityRecord extends WindowToken {
-         if (AxSandboxService.get().checkUnlockApp(this, resultCode, resultData)) {
-             resultTo = null;
-         }
+@@ -3529,6 +3533,11 @@ final class ActivityRecord extends WindowToken {
+      */
+     private void finishActivityResults(int resultCode, Intent resultData,
+             NeededUriGrants resultGrants) {
 +        finishActivityResults(resultCode, resultData, resultGrants, null);
 +    }
 +
 +    private void finishActivityResults(int resultCode, Intent resultData,
 +            NeededUriGrants resultGrants, ActivityCallerState.UriPermissionSnapshot permissions) {
-         // Send the result if needed
-         if (resultTo != null) {
-             if (DEBUG_RESULTS) {
+         if (AxSandboxService.get().checkUnlockApp(this, resultCode, resultData)) {
+             resultTo = null;
+         }
 @@ -3551,9 +3560,9 @@ final class ActivityRecord extends WindowToken {
              IBinder callerToken = new Binder();
              if (android.security.Flags.contentUriPermissionApis()) {
