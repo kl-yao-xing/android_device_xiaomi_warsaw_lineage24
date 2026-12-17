@@ -56,6 +56,12 @@ set_prop(vendor_init, vendor_fp_prop)
 set_prop(vendor_init, vendor_touchfeature_prop)
 get_prop(vendor_init, vendor_sno_prop)
 get_prop(vendor_init, vendor_memory_min_free_kbytes)
+# init.qti.qcv.rc expands these properties before writing ro.boot.product.vendor.sku;
+# without the read allow the SKU expands empty and PAL looks in /vendor/etc instead
+# of /vendor/etc/audio/sku_sun (missing mixer_paths_sun_mtp.xml).
+get_prop(vendor_init, vendor_soc_name_prop)
+get_prop(vendor_init, vendor_soc_model_prop)
+get_prop(vendor_init, vendor_media_performance_class)
 
 # ueventd resets the inherited nice value before handling coldboot events.
 allow ueventd self:capability sys_nice;
