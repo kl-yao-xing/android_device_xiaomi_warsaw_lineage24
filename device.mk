@@ -42,9 +42,6 @@ PRODUCT_PACKAGES += \
     update_engine_sideload \
     update_verifier
 
-PRODUCT_PACKAGES_DEBUG += \
-    update_engine_client
-
 # Retained OTA camera and MIMD memory controls require the v1 hierarchy.
 # Override only memory; retain the platform CPU, cpuset, I/O and freezer setup.
 PRODUCT_COPY_FILES += \
@@ -85,7 +82,6 @@ include $(DEVICE_PATH)/configs/camera/camera.mk
 include $(DEVICE_PATH)/configs/access/access.mk
 include $(DEVICE_PATH)/configs/vm/vm.mk
 include $(DEVICE_PATH)/configs/sensors/sensors.mk
-include $(DEVICE_PATH)/fan/fan.mk
 include $(DEVICE_PATH)/display/display.mk
 include $(DEVICE_PATH)/configs/oem/udfps/udfps.mk
 include $(DEVICE_PATH)/configs/oem/apps/apps.mk
@@ -105,13 +101,3 @@ PRODUCT_COPY_FILES += \
 
 PRODUCT_COPY_FILES += \
     $(DEVICE_PATH)/rootdir/etc/init.warsaw.storage.rc:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/init/init.warsaw.storage.rc
-
-# DIAG(2026-12-15): temporary first-build diagnostics — adb without auth and
-# a logcat dump readable from recovery. Product partition is loaded last by init.
-PRODUCT_PRODUCT_PROPERTIES += \
-    ro.debuggable=1 \
-    ro.adb.secure=0 \
-    persist.sys.evox_debug_enabled=1
-
-PRODUCT_COPY_FILES += \
-    $(DEVICE_PATH)/rootdir/etc/init.warsaw.diag.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.warsaw.diag.rc

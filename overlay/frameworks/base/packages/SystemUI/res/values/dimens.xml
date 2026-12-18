@@ -5,4 +5,6 @@
     <dimen name="rounded_corner_content_padding">100px</dimen>
     <dimen name="physical_fingerprint_sensor_center_screen_location_x">640px</dimen>
     <dimen name="physical_fingerprint_sensor_center_screen_location_y">2082px</dimen>
+    <!-- Panel pixel pitch (microns per physical pixel); required to size the UDFPS icon. -->
+    <item name="pixel_pitch" format="float" type="dimen">56.8</item>
 </resources>

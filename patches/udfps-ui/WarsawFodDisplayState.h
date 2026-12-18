@@ -48,7 +48,7 @@ public:
         const int32_t systemUiUid = mSystemUiUid.load();
         return mEnabled && systemUiUid >= 0 && ownerUid == static_cast<uint32_t>(systemUiUid)
                 && primaryDisplay && visible
-                && name.find("WarsawUdfpsControllerOverlay") != std::string_view::npos;
+                && name.find("UdfpsControllerOverlay") != std::string_view::npos;
     }
 
     // Install after Scheduler initialization. The callback only schedules SF main-thread work.

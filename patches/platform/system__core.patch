@@ -1,17 +1,5 @@
-diff --git a/fastboot/Android.bp b/fastboot/Android.bp
-index 2636743304fa833408b971ed3647d9cef3df3ac7..442455e060be77ba3fbcd1e9dc23c3661a19430b 100644
---- a/fastboot/Android.bp
-+++ b/fastboot/Android.bp
-@@ -198,6 +198,7 @@ cc_binary {
-     ],
- 
-     static_libs: [
-+        "librecovery_fan_control",
-         "android.hardware.health-translate-ndk",
-         "libhealthhalutils",
-         "libhealthshim",
 diff --git a/fastboot/device/commands.cpp b/fastboot/device/commands.cpp
-index 92a323bb21d122f42bb4182616303e27f96bc000..316afb563c64f08e2a00776c8efd976eebe7af95 100644
+index 92a323bb2..316afb563 100644
 --- a/fastboot/device/commands.cpp
 +++ b/fastboot/device/commands.cpp
 @@ -66,7 +66,8 @@ struct VariableHandlers {
@@ -287,18 +275,10 @@ index 92a323bb21d122f42bb4182616303e27f96bc000..316afb563c64f08e2a00776c8efd976e
                  break;
              }
 diff --git a/fastboot/device/fastboot_device.cpp b/fastboot/device/fastboot_device.cpp
-index 43fd1bf3553f2e6fb45e8e610b1be82a68cb4fe8..8d2aa1ff81ea12bb74efa06b50f1e6b89057eb71 100644
+index 43fd1bf35..5a5f49130 100644
 --- a/fastboot/device/fastboot_device.cpp
 +++ b/fastboot/device/fastboot_device.cpp
-@@ -15,6 +15,7 @@
-  */
- 
- #include "fastboot_device.h"
-+#include <recovery_fan/fan.h>
- 
- #include <algorithm>
- 
-@@ -132,8 +133,16 @@ FastbootDevice::~FastbootDevice() {
+@@ -132,8 +132,16 @@ FastbootDevice::~FastbootDevice() {
      CloseDevice();
  }
  
@@ -317,27 +297,8 @@ index 43fd1bf3553f2e6fb45e8e610b1be82a68cb4fe8..8d2aa1ff81ea12bb74efa06b50f1e6b8
  }
  
  std::string FastbootDevice::GetCurrentSlot() {
-@@ -229,6 +238,18 @@ void FastbootDevice::ExecuteCommands() {
-             WriteStatus(FastbootResult::FAIL, "Unrecognized command " + args[0]);
-             continue;
-         }
-+        std::string fan_error;
-+        if (!recovery_fan::Check(&fan_error)) {
-+            // Reject every handler, including download, flash and reboot. Do
-+            // not let a previously downloaded payload survive failed admission.
-+            download_data_valid_ = false;
-+            download_data_.clear();
-+            LOG(ERROR) << "REC fan admission failed: " << fan_error;
-+            if (!WriteFail("REC fan is not configured at 99% PWM; use the recovery error menu")) {
-+                return;
-+            }
-+            continue;
-+        }
-         if (!found_command->second(this, args)) {
-             return;
-         }
 diff --git a/fastboot/device/fastboot_device.h b/fastboot/device/fastboot_device.h
-index c0e5bf22ae745b1fc79f57d093dc0e1608a72e54..fee39349ea67d944c57b300428235a217b2608bc 100644
+index c0e5bf22a..fee39349e 100644
 --- a/fastboot/device/fastboot_device.h
 +++ b/fastboot/device/fastboot_device.h
 @@ -36,7 +36,8 @@ class FastbootDevice {
@@ -381,7 +342,7 @@ index c0e5bf22ae745b1fc79f57d093dc0e1608a72e54..fee39349ea67d944c57b300428235a21
 +    bool close_succeeded_ = false;
  };
 diff --git a/fastboot/device/flashing.cpp b/fastboot/device/flashing.cpp
-index 520d92b6014d34ececd4ceb21eac0616af712c3b..0ac109ac5d437f7285e825677af77179ede031ea 100644
+index 520d92b60..0ac109ac5 100644
 --- a/fastboot/device/flashing.cpp
 +++ b/fastboot/device/flashing.cpp
 @@ -49,11 +49,10 @@ namespace {
@@ -475,7 +436,7 @@ index 520d92b6014d34ececd4ceb21eac0616af712c3b..0ac109ac5d437f7285e825677af77179
              return device->WriteFail(
                      "Old partitions are not compatible with the new super layout; wipe needed");
 diff --git a/fastboot/device/main.cpp b/fastboot/device/main.cpp
-index 2e8de8a81986cc5c0b12b6c2bf47b3516f103f26..57b5377197c2210885b96422f0ab692ae9e935e9 100644
+index 2e8de8a81..57b537719 100644
 --- a/fastboot/device/main.cpp
 +++ b/fastboot/device/main.cpp
 @@ -15,6 +15,8 @@
@@ -503,7 +464,7 @@ index 2e8de8a81986cc5c0b12b6c2bf47b3516f103f26..57b5377197c2210885b96422f0ab692a
      }
  }
 diff --git a/fastboot/device/tcp_client.cpp b/fastboot/device/tcp_client.cpp
-index ec5e1e35a7083a29cda4e83d46b00cc56670e7c6..72a0f8fd1f0adde1718113e31bb58e54c0a32019 100644
+index ec5e1e35a..72a0f8fd1 100644
 --- a/fastboot/device/tcp_client.cpp
 +++ b/fastboot/device/tcp_client.cpp
 @@ -17,6 +17,9 @@
@@ -748,7 +709,7 @@ index ec5e1e35a7083a29cda4e83d46b00cc56670e7c6..72a0f8fd1f0adde1718113e31bb58e54
 +    return true;
  }
 diff --git a/fastboot/device/tcp_client.h b/fastboot/device/tcp_client.h
-index 32e98343b17433b988d9c03e2c3c36d4508e7737..415ffbd5c02ce4c0219d29deabd17a946bc5c557 100644
+index 32e98343b..415ffbd5c 100644
 --- a/fastboot/device/tcp_client.h
 +++ b/fastboot/device/tcp_client.h
 @@ -31,12 +31,15 @@ class ClientTcpTransport : public Transport {
@@ -769,7 +730,7 @@ index 32e98343b17433b988d9c03e2c3c36d4508e7737..415ffbd5c02ce4c0219d29deabd17a94
      DISALLOW_COPY_AND_ASSIGN(ClientTcpTransport);
  };
 diff --git a/fastboot/device/usb.cpp b/fastboot/device/usb.cpp
-index 727dcd23e1c5549ff782686b500437db3cf048e7..19569eb5f5e1097eff1b566597e054ca888dd896 100644
+index 727dcd23e..19569eb5f 100644
 --- a/fastboot/device/usb.cpp
 +++ b/fastboot/device/usb.cpp
 @@ -15,6 +15,7 @@
@@ -1067,7 +1028,7 @@ index 727dcd23e1c5549ff782686b500437db3cf048e7..19569eb5f5e1097eff1b566597e054ca
          LOG(INFO) << "Using aio for usb ffs";
      }
 diff --git a/fastboot/device/usb.h b/fastboot/device/usb.h
-index 7859e86654f6445fa4dd8546354a49a858f7831f..45c4ae27c7fcca686195bea85e468526d394e824 100644
+index 7859e8665..45c4ae27c 100644
 --- a/fastboot/device/usb.h
 +++ b/fastboot/device/usb.h
 @@ -61,6 +61,7 @@ struct usb_handle {
@@ -1079,7 +1040,7 @@ index 7859e86654f6445fa4dd8546354a49a858f7831f..45c4ae27c7fcca686195bea85e468526
      AIOType aio_type;
  #ifdef ZERO_PACKET
 diff --git a/fastboot/device/usb_client.cpp b/fastboot/device/usb_client.cpp
-index ccf79a553f51b628496da9fea8504b6a5b0ad57a..b9a1dcd1ace76a2595924dd532496562a5e3e3c4 100644
+index ccf79a553..b9a1dcd1a 100644
 --- a/fastboot/device/usb_client.cpp
 +++ b/fastboot/device/usb_client.cpp
 @@ -185,14 +185,32 @@ static struct DescV2 v2_descriptor = {
@@ -1227,7 +1188,7 @@ index ccf79a553f51b628496da9fea8504b6a5b0ad57a..b9a1dcd1ace76a2595924dd532496562
  
  int ClientUsbTransport::Reset() {
 diff --git a/fastboot/device/usb_client.h b/fastboot/device/usb_client.h
-index e702a0d22d2c3b0539d1e3e1847b95ac27cc693b..07bd3f5582c9ec7bac582f85ab5a4a7a5fd171aa 100644
+index e702a0d22..07bd3f558 100644
 --- a/fastboot/device/usb_client.h
 +++ b/fastboot/device/usb_client.h
 @@ -32,7 +32,12 @@ class ClientUsbTransport : public Transport {
@@ -1244,7 +1205,7 @@ index e702a0d22d2c3b0539d1e3e1847b95ac27cc693b..07bd3f5582c9ec7bac582f85ab5a4a7a
      DISALLOW_COPY_AND_ASSIGN(ClientUsbTransport);
  };
 diff --git a/fastboot/device/usb_iouring.cpp b/fastboot/device/usb_iouring.cpp
-index d987712b94a0cb3e82a75c9e87413d42294fda11..9c0eb3abd1f5312a150916f136236a48cde069ec 100644
+index d987712b9..9c0eb3abd 100644
 --- a/fastboot/device/usb_iouring.cpp
 +++ b/fastboot/device/usb_iouring.cpp
 @@ -16,45 +16,32 @@
@@ -1446,7 +1407,7 @@ index d987712b94a0cb3e82a75c9e87413d42294fda11..9c0eb3abd1f5312a150916f136236a48
      }
      h->write = usb_ffs_io_uring_write;
 diff --git a/fastboot/device/utility.cpp b/fastboot/device/utility.cpp
-index e12ee64790ff8d73b1c1fa41bb2f7ba386897b16..cb9f21ecf9babd17b4316dd696e4e6f8390cb742 100644
+index 3c5726d5b..09bb2c68b 100644
 --- a/fastboot/device/utility.cpp
 +++ b/fastboot/device/utility.cpp
 @@ -147,19 +147,32 @@ bool GetSlotNumber(const std::string& slot, int32_t* number) {
@@ -1486,7 +1447,7 @@ index e12ee64790ff8d73b1c1fa41bb2f7ba386897b16..cb9f21ecf9babd17b4316dd696e4e6f8
              partitions.emplace_back(de->d_name);
          }
      }
-@@ -232,27 +245,32 @@ std::string GetSuperSlotSuffix(FastbootDevice* device, const std::string& partit
+@@ -236,27 +249,32 @@ std::string GetSuperSlotSuffix(FastbootDevice* device, const std::string& partit
  }
  
  AutoMountMetadata::AutoMountMetadata() {
@@ -1533,7 +1494,7 @@ index e12ee64790ff8d73b1c1fa41bb2f7ba386897b16..cb9f21ecf9babd17b4316dd696e4e6f8
 +    Close();
  }
 diff --git a/fastboot/device/utility.h b/fastboot/device/utility.h
-index a62125e4f44ead8948bd884e404d6fa5828723b3..9c04bc413f8d465756f60278b54f19c1587ed672 100644
+index a62125e4f..9c04bc413 100644
 --- a/fastboot/device/utility.h
 +++ b/fastboot/device/utility.h
 @@ -20,6 +20,7 @@
@@ -1563,7 +1524,7 @@ index a62125e4f44ead8948bd884e404d6fa5828723b3..9c04bc413f8d465756f60278b54f19c1
  
  // Update all copies of metadata.
 diff --git a/fastboot/device/variables.cpp b/fastboot/device/variables.cpp
-index 9c915cbbb3c2280b990c802e882dbdc61e9a8d74..6a600bf8f438af3dadcbb6c7d100214538e7a118 100644
+index 9c915cbbb..6a600bf8f 100644
 --- a/fastboot/device/variables.cpp
 +++ b/fastboot/device/variables.cpp
 @@ -18,6 +18,7 @@
@@ -1722,7 +1683,7 @@ index 9c915cbbb3c2280b990c802e882dbdc61e9a8d74..6a600bf8f438af3dadcbb6c7d1002145
          status = data.batteryPartStatus;
      }
 diff --git a/fastboot/device/variables.h b/fastboot/device/variables.h
-index 99d1355ef6b2f32d1a4776d23426b40ae7ed79fd..a5ed76926cbf80788b0b6285f9365defe224f645 100644
+index 99d1355ef..a5ed76926 100644
 --- a/fastboot/device/variables.h
 +++ b/fastboot/device/variables.h
 @@ -19,6 +19,8 @@
@@ -1749,7 +1710,7 @@ index 99d1355ef6b2f32d1a4776d23426b40ae7ed79fd..a5ed76926cbf80788b0b6285f9365def
 +android::base::Result<std::vector<std::vector<std::string>>> GetAllPartitionArgsNoSlot(
 +        FastbootDevice* device);
 diff --git a/healthd/Android.bp b/healthd/Android.bp
-index 6f14588c886cca8ac1e8dd72a0c6360fa436c433..61037ea1c18d3dad51f19c87b900de3fc5995d05 100644
+index 6f14588c8..61037ea1c 100644
 --- a/healthd/Android.bp
 +++ b/healthd/Android.bp
 @@ -380,7 +380,10 @@ phony {
@@ -1777,7 +1738,7 @@ index 6f14588c886cca8ac1e8dd72a0c6360fa436c433..61037ea1c18d3dad51f19c87b900de3f
      vendor: true,
      filename: "battery_scale.png",
 diff --git a/healthd/BatteryMonitor.cpp b/healthd/BatteryMonitor.cpp
-index 719f745bd71a3d2e525385cb372b255df38a3380..3b3309785691c8883cb244eb634e745df312607f 100644
+index 719f745bd..3b3309785 100644
 --- a/healthd/BatteryMonitor.cpp
 +++ b/healthd/BatteryMonitor.cpp
 @@ -147,17 +147,18 @@ BatteryMonitor::BatteryMonitor()
@@ -1805,7 +1766,7 @@ index 719f745bd71a3d2e525385cb372b255df38a3380..3b3309785691c8883cb244eb634e745d
  
  BatteryMonitor::~BatteryMonitor() {}
 diff --git a/init/block_dev_initializer.cpp b/init/block_dev_initializer.cpp
-index 70ca0e495c31868f0ea17da6d8f08646ebc97b2f..3db732734a94a9344f7b17f2ea45e8994cc7976b 100644
+index 70ca0e495..3db732734 100644
 --- a/init/block_dev_initializer.cpp
 +++ b/init/block_dev_initializer.cpp
 @@ -81,31 +81,31 @@ bool BlockDevInitializer::InitBootDevicesFromPartUuid() {
@@ -1956,7 +1917,7 @@ index 70ca0e495c31868f0ea17da6d8f08646ebc97b2f..3db732734a94a9344f7b17f2ea45e899
          return ListenerAction::kContinue;
      };
 diff --git a/init/block_dev_initializer.h b/init/block_dev_initializer.h
-index bbd70bc723ed2f09f34df584790661120a8c492a..119542f41c7d031d791a0ffde4c4f32c79a45bcb 100644
+index bbd70bc72..119542f41 100644
 --- a/init/block_dev_initializer.h
 +++ b/init/block_dev_initializer.h
 @@ -42,8 +42,9 @@ class BlockDevInitializer final {
@@ -1972,7 +1933,7 @@ index bbd70bc723ed2f09f34df584790661120a8c492a..119542f41c7d031d791a0ffde4c4f32c
      std::unique_ptr<DeviceHandler> device_handler_;
      UeventListener uevent_listener_;
 diff --git a/init/builtins.cpp b/init/builtins.cpp
-index 2e4a3b4dc77c57b9edbc9ed5350aa4f546af409b..ffe4397369d362a80eab20165b28fd019f9a55d8 100644
+index 2e4a3b4dc..ffe439736 100644
 --- a/init/builtins.cpp
 +++ b/init/builtins.cpp
 @@ -80,6 +80,7 @@
@@ -2072,7 +2033,7 @@ index 2e4a3b4dc77c57b9edbc9ed5350aa4f546af409b..ffe4397369d362a80eab20165b28fd01
      }
      return ExecVdcRebootOnFailure("enablefilecrypto");
 diff --git a/init/coldboot.cpp b/init/coldboot.cpp
-index f9d611340771ca437e5497fc7170ab073d66166d..ce9e3f8cdd4042e5ecaa285ae6807724f7c8b3f0 100644
+index f9d611340..ce9e3f8cd 100644
 --- a/init/coldboot.cpp
 +++ b/init/coldboot.cpp
 @@ -114,7 +114,9 @@ void ColdBoot::Run() {
@@ -2087,7 +2048,7 @@ index f9d611340771ca437e5497fc7170ab073d66166d..ce9e3f8cdd4042e5ecaa285ae6807724
      // When we handle the uevents in the thread pool, the unused memory is not immediately unmapped
      // and brought back to the kernel, even after joining the threads, as opposed to handling
 diff --git a/init/devices.cpp b/init/devices.cpp
-index e27de64aa12483697edfad7bece199a0db5e774b..6f9303aed5b434e82b43256eef8535d510f6a690 100644
+index e27de64aa..6f9303aed 100644
 --- a/init/devices.cpp
 +++ b/init/devices.cpp
 @@ -443,7 +443,7 @@ std::tuple<mode_t, uid_t, gid_t> DeviceHandler::GetDevicePermissions(
@@ -2425,7 +2386,7 @@ index e27de64aa12483697edfad7bece199a0db5e774b..6f9303aed5b434e82b43256eef8535d5
  
  void DeviceHandler::ColdbootDone() {
 diff --git a/init/devices.h b/init/devices.h
-index dd4887e0d101b5dc2c7d704a1f24ec1c00b81805..80372872860779e4a1836a25f37d3aae4d30847c 100644
+index dd4887e0d..803728728 100644
 --- a/init/devices.h
 +++ b/init/devices.h
 @@ -146,6 +146,10 @@ class DeviceHandler : public UeventHandler {
@@ -2460,7 +2421,7 @@ index dd4887e0d101b5dc2c7d704a1f24ec1c00b81805..80372872860779e4a1836a25f37d3aae
      void HandleAshmemUevent(const Uevent& uevent);
  
 diff --git a/init/first_stage_mount.cpp b/init/first_stage_mount.cpp
-index 8134a1e1e957567491d9532b1f5218047fad6185..994d272b50f83f3f6ee879bfa6ab2659971ad72a 100644
+index 8134a1e1e..994d272b5 100644
 --- a/init/first_stage_mount.cpp
 +++ b/init/first_stage_mount.cpp
 @@ -167,7 +167,7 @@ void FirstStageMount::GetSuperDeviceName(std::set<std::string>* devices) {
@@ -2493,7 +2454,7 @@ index 8134a1e1e957567491d9532b1f5218047fad6185..994d272b50f83f3f6ee879bfa6ab2659
      }
      return true;
 diff --git a/init/host_init_stubs.h b/init/host_init_stubs.h
-index 2fef9d3498c9ce854b82842982b1da4b0c08c1b0..65e2859f17421c6abace1105e0580e1d44877950 100644
+index 2fef9d349..65e2859f1 100644
 --- a/init/host_init_stubs.h
 +++ b/init/host_init_stubs.h
 @@ -52,7 +52,7 @@ inline void __attribute__((noreturn)) InitFatalReboot(int signal_number) {
@@ -2506,7 +2467,7 @@ index 2fef9d3498c9ce854b82842982b1da4b0c08c1b0..65e2859f17421c6abace1105e0580e1d
      return false;
  }
 diff --git a/init/init.cpp b/init/init.cpp
-index aec2688fc8387d1166be7e6a6e24e4a536337c03..ced8f0692a2375884b33cc46af63166c8c53f821 100644
+index aec2688fc..ced8f0692 100644
 --- a/init/init.cpp
 +++ b/init/init.cpp
 @@ -1136,9 +1136,23 @@ int SecondStageMain(int argc, char** argv) {
@@ -2537,7 +2498,7 @@ index aec2688fc8387d1166be7e6a6e24e4a536337c03..ced8f0692a2375884b33cc46af63166c
      Epoll epoll;
      if (auto result = epoll.Open(); !result.ok()) {
 diff --git a/init/selabel.cpp b/init/selabel.cpp
-index daeb83261972ecc5172b7988b7fab9cc6cd3788a..c4ba5c2e11e67d25e437d4a412a4e7cf1aa1c6f2 100644
+index daeb83261..c4ba5c2e1 100644
 --- a/init/selabel.cpp
 +++ b/init/selabel.cpp
 @@ -30,9 +30,12 @@ selabel_handle* sehandle = nullptr;
@@ -2556,7 +2517,7 @@ index daeb83261972ecc5172b7988b7fab9cc6cd3788a..c4ba5c2e11e67d25e437d4a412a4e7cf
  
  // A C++ wrapper around selabel_lookup() using the cached sehandle.
 diff --git a/init/selabel.h b/init/selabel.h
-index 5d590b2977be3f99387befa37709405df3e366a2..588da17c833bebb5eafb85d7a4b6282a163874a8 100644
+index 5d590b297..588da17c8 100644
 --- a/init/selabel.h
 +++ b/init/selabel.h
 @@ -22,7 +22,8 @@
@@ -2570,7 +2531,7 @@ index 5d590b2977be3f99387befa37709405df3e366a2..588da17c833bebb5eafb85d7a4b6282a
  bool SelabelLookupFileContextBestMatch(const std::string& key,
                                         const std::vector<std::string>& aliases, int type,
 diff --git a/init/selinux.cpp b/init/selinux.cpp
-index 4baf9a4fe6cf71aae844ebd65ab6a9ee4979e521..a887d695ff7bf27528cb82119c19648b659720b9 100644
+index 4baf9a4fe..a887d695f 100644
 --- a/init/selinux.cpp
 +++ b/init/selinux.cpp
 @@ -57,9 +57,12 @@
@@ -2724,7 +2685,7 @@ index 4baf9a4fe6cf71aae844ebd65ab6a9ee4979e521..a887d695ff7bf27528cb82119c19648b
  
  int SelinuxKlogCallback(int type, const char* fmt, ...) {
 diff --git a/init/selinux.h b/init/selinux.h
-index 1a41bfd6fce5cf3bce5d7b65bac898b853b034a2..bc2b9737e2f345ca2b01ce84c8b1ae4e16736b77 100644
+index 1a41bfd6f..bc2b9737e 100644
 --- a/init/selinux.h
 +++ b/init/selinux.h
 @@ -16,6 +16,8 @@
@@ -2747,7 +2708,7 @@ index 1a41bfd6fce5cf3bce5d7b65bac898b853b034a2..bc2b9737e2f345ca2b01ce84c8b1ae4e
  // Set up SELinux logging to be written to kmsg, to match init's logging.
  void SelinuxSetupKernelLogging();
 diff --git a/init/snapuserd_transition.cpp b/init/snapuserd_transition.cpp
-index 1d535b56baadecf1f6c907625438cfc1684ee18b..2214b24deab296a8e02d49190bf5f4d0384e3352 100644
+index 1d535b56b..2214b24de 100644
 --- a/init/snapuserd_transition.cpp
 +++ b/init/snapuserd_transition.cpp
 @@ -325,9 +325,11 @@ bool SnapuserdSelinuxHelper::TestSnapuserdIsReady() {
@@ -2765,7 +2726,7 @@ index 1d535b56baadecf1f6c907625438cfc1684ee18b..2214b24deab296a8e02d49190bf5f4d0
          return false;
      }
 diff --git a/init/subcontext.cpp b/init/subcontext.cpp
-index 37f9fadeaf681535ec3c59bb16b2580937dd5f5b..eaa453014657503d721b8031c1f5a3b04ca876b0 100644
+index 37f9fadea..eaa453014 100644
 --- a/init/subcontext.cpp
 +++ b/init/subcontext.cpp
 @@ -19,6 +19,7 @@
@@ -2789,7 +2750,7 @@ index 37f9fadeaf681535ec3c59bb16b2580937dd5f5b..eaa453014657503d721b8031c1f5a3b0
      trigger_shutdown = [](const std::string& command) { shutdown_command = command; };
  
 diff --git a/init/ueventd.cpp b/init/ueventd.cpp
-index 28419d989d6ab3ae35859f8dd53be02df77cedaa..541bcdac6987344bb599fe0701b73f357ce69684 100644
+index 28419d989..541bcdac6 100644
 --- a/init/ueventd.cpp
 +++ b/init/ueventd.cpp
 @@ -189,7 +189,10 @@ int ueventd_main(int argc, char** argv) {
@@ -2805,10 +2766,10 @@ index 28419d989d6ab3ae35859f8dd53be02df77cedaa..541bcdac6987344bb599fe0701b73f35
      std::vector<std::shared_ptr<UeventHandler>> uevent_handlers;
  
 diff --git a/init/util.cpp b/init/util.cpp
-index 6241b6617cb56b03b6b772da33ab0d9ead4d1331..6638e6326028d24fae6177c507c3d7118f9546ec 100644
+index ebe019ed6..54e96dd63 100644
 --- a/init/util.cpp
 +++ b/init/util.cpp
-@@ -223,11 +223,13 @@ bool mkdir_recursive(const std::string& path, mode_t mode) {
+@@ -241,11 +241,13 @@ bool mkdir_recursive(const std::string& path, mode_t mode) {
          struct stat info;
          if (stat(directory.c_str(), &info) != 0) {
              auto ret = make_dir(directory, mode);
@@ -2824,7 +2785,7 @@ index 6241b6617cb56b03b6b772da33ab0d9ead4d1331..6638e6326028d24fae6177c507c3d711
      return true;
  }
  
-@@ -245,21 +247,35 @@ int wait_for_file(const char* filename, std::chrono::nanoseconds timeout) {
+@@ -263,21 +265,35 @@ int wait_for_file(const char* filename, std::chrono::nanoseconds timeout) {
      return -1;
  }
  
@@ -2865,7 +2826,7 @@ index 6241b6617cb56b03b6b772da33ab0d9ead4d1331..6638e6326028d24fae6177c507c3d711
  
  /*
 diff --git a/init/util.h b/init/util.h
-index 52edfe321e8823d76e255e26105a211535a522d7..c85e9cb6aef07f4a22e7d83bccf977cf16313d15 100644
+index 52edfe321..c85e9cb6a 100644
 --- a/init/util.h
 +++ b/init/util.h
 @@ -60,7 +60,9 @@ Result<uid_t> DecodeUid(const std::string& name);
@@ -2880,7 +2841,7 @@ index 52edfe321e8823d76e255e26105a211535a522d7..c85e9cb6aef07f4a22e7d83bccf977cf
  Result<std::string> ExpandProps(const std::string& src);
  
 diff --git a/libmodprobe/libmodprobe.cpp b/libmodprobe/libmodprobe.cpp
-index cbafb6c50e2d4522b1ab0bb5e24eeaf010eb2a53..8a31647c104855af713c5db2bb986258144d0bf0 100644
+index cbafb6c50..8a31647c1 100644
 --- a/libmodprobe/libmodprobe.cpp
 +++ b/libmodprobe/libmodprobe.cpp
 @@ -161,6 +161,8 @@ bool Modprobe::IsBlocklisted(const std::string& module_name) {

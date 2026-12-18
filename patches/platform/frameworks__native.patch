@@ -675,7 +675,7 @@ index 0000000000..ddc56d0479
 +}
 diff --git a/services/surfaceflinger/WarsawFodDisplayState.h b/services/surfaceflinger/WarsawFodDisplayState.h
 new file mode 100644
-index 0000000000..bcc7ac1cad
+index 0000000000..004cb142d4
 --- /dev/null
 +++ b/services/surfaceflinger/WarsawFodDisplayState.h
 @@ -0,0 +1,226 @@
@@ -729,7 +729,7 @@ index 0000000000..bcc7ac1cad
 +        const int32_t systemUiUid = mSystemUiUid.load();
 +        return mEnabled && systemUiUid >= 0 && ownerUid == static_cast<uint32_t>(systemUiUid)
 +                && primaryDisplay && visible
-+                && name.find("WarsawUdfpsControllerOverlay") != std::string_view::npos;
++                && name.find("UdfpsControllerOverlay") != std::string_view::npos;
 +    }
 +
 +    // Install after Scheduler initialization. The callback only schedules SF main-thread work.

@@ -1,6 +1,11 @@
 ro.hardware.egl=adreno
 ro.hardware.vulkan=adreno
 
+# The stock vendor image advertises GLES 3.2 here. Without it PackageManager
+# reports reqGlEsVersion=0x0, so Play Store marks Chrome/Maps/YouTube as
+# incompatible even though the device passes Play Integrity certification.
+ro.opengles.version=196610
+
 # Official Goodix FOD loads the Qualcomm perf client through this property.
 ro.vendor.extension_library=libqti-perfd-client.so
 

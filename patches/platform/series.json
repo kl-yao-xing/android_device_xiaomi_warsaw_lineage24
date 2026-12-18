@@ -6,8 +6,8 @@
       "project": "bootable/recovery",
       "base_revision": "7b91de6e4ca09f1be596a69f45a51764b0a56e45",
       "patch": "bootable__recovery.patch",
-      "sha256": "b1cb29975e669efdfb183e46ba322937f883edd9e6648834a13c04d8d54bef6e",
-      "purpose": "Handle mount, FUSE, sideload and wipe failures; distinguish acknowledged sideload completion from transport errors; retain recovery fan controls and startup ordering."
+      "sha256": "343a686614ef8c50da150381022189d333e3fd5e6b2d68915b1f50a55fd06e94",
+      "purpose": "Handle mount, FUSE, sideload and wipe failures; distinguish acknowledged sideload completion from transport errors."
     },
     {
       "project": "build/make",
@@ -56,7 +56,7 @@
       "base_revision": "9f90db6b591f0586498d58d3a7e6e2b4a8f5a39e",
       "patch": "frameworks__base.patch",
       "sha256": "68cf5de8fe578ad51aa06feeff17bdba84c8028b7f79024fae88c162a839fcc0",
-      "purpose": "Retain existing hardware integration and add device-gated OEM mainland signal thresholds and network icon presentation. Capture caller URI permissions outside the window-manager lock for activity starts, photo results and navigation. Recover the infrared HAL connection after service death and hold the transmit wake lock without replaying uncertain transmissions. Keep display callback registration conservative after ambiguous unregister failures. Deduplicate biometric callback tokens, reject dead registrations, serialize registration with death cleanup, and clear uncertain camera haptic gain. Remove obsolete automatic-fan Binder endpoints."
+      "purpose": "Retain existing hardware integration and add device-gated OEM mainland signal thresholds and network icon presentation. Capture caller URI permissions outside the window-manager lock for activity starts, photo results and navigation. Recover the infrared HAL connection after service death and hold the transmit wake lock without replaying uncertain transmissions. Keep display callback registration conservative after ambiguous unregister failures. Deduplicate biometric callback tokens, reject dead registrations, serialize registration with death cleanup, and clear uncertain camera haptic gain."
     },
     {
       "project": "frameworks/ex",
@@ -69,8 +69,8 @@
       "project": "frameworks/native",
       "base_revision": "1b1a8f492acf15f6b8b3fbd29848183ce765b0b8",
       "patch": "frameworks__native.patch",
-      "sha256": "a8bcbfa07ced34dac722ea3f7a9cbadf39d31e6631c94c8414a5a02a2f3e80a1",
-      "purpose": "Connect active FOD display and camera FPS integration; omit the removed display APK's frame-rate lease endpoints. Restore AOSP IProducerListener attach callback ABI (needsAttachNotify) required by stock vendor libmivk.so."
+      "sha256": "98932029d1caf6331601b369035fa733d08841e537dcb8d38af7d619930bc206",
+      "purpose": "Connect active FOD display and camera FPS integration; match the actual SystemUI UDFPS overlay layer name so FOD input visibility reaches the stock touch HAL. Omit the removed display APK's frame-rate lease endpoints. Restore AOSP IProducerListener attach callback ABI (needsAttachNotify) required by stock vendor libmivk.so."
     },
     {
       "project": "frameworks/opt/telephony",
@@ -153,8 +153,8 @@
       "project": "packages/apps/Settings",
       "base_revision": "ac685ea4cc08646b01dc01fde13e8dc1d1138ff9",
       "patch": "packages__apps__Settings.patch",
-      "sha256": "128a536e58e533072745aaffe343ec664d75a5dcf320c2a620cc405c78681413",
-      "purpose": "Native fan switch/PWM page above Apps; no UI entries for the three removed optional tools; retain face secure preview integration."
+      "sha256": "950379f0ec56fb0aba4db0c795d983648b13a85ffe1cd84a2dd55312506ccd37",
+      "purpose": "Retain face secure preview integration; remove the native fan platform integration."
     },
     {
       "project": "packages/modules/Bluetooth",
@@ -188,7 +188,7 @@
       "project": "system/core",
       "base_revision": "8e2a1e5f40106ab9c9f2f0c75e11b8ec8ae0fd8b",
       "patch": "system__core.patch",
-      "sha256": "67b6ad6a9a136c7671c8aeaa9b1ef0d9149987079576d98d7064a622bc763dfb",
+      "sha256": "9e18e953ef6b7a66cbdf2f94a5792287f0743e111176e0eb48585e41237998ce",
       "purpose": "Check startup labels and fastboot cleanup; preserve borrowed mounts and handle snapuserd readiness allocation failures."
     },
     {

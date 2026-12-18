@@ -1,15 +1,3 @@
-diff --git a/Android.bp b/Android.bp
-index 490fe0c8..30e1c1dc 100644
---- a/Android.bp
-+++ b/Android.bp
-@@ -185,6 +185,7 @@ cc_binary {
-     ],
- 
-     static_libs: [
-+        "librecovery_fan_control",
-         "librecovery",
-         "librecovery_ui_default",
-     ],
 diff --git a/etc/init.rc b/etc/init.rc
 index 0475b388..5a769e7f 100644
 --- a/etc/init.rc
@@ -84,283 +72,6 @@ index 0475b388..5a769e7f 100644
 +# TCP readiness does not publish FunctionFS readiness or bind a USB gadget.
 +on property:sys.usb.config=fastboot && property:sys.fastbootd.ready=tcp
 +    setprop sys.usb.state fastboot
-diff --git a/fan/Android.bp b/fan/Android.bp
-new file mode 100644
-index 00000000..7b205592
---- /dev/null
-+++ b/fan/Android.bp
-@@ -0,0 +1,10 @@
-+cc_library_static {
-+    name: "librecovery_fan_control",
-+    recovery_available: true,
-+    srcs: ["fan.cpp"],
-+    export_include_dirs: ["include"],
-+    cflags: ["-Wall", "-Wextra", "-Werror"] + select(soong_config_variable("warsaw_recovery", "fan99"), {
-+        true: ["-DWARSAW_RECOVERY_FAN99"],
-+        default: [],
-+    }),
-+}
-diff --git a/fan/fan.cpp b/fan/fan.cpp
-new file mode 100644
-index 00000000..d40f9420
---- /dev/null
-+++ b/fan/fan.cpp
-@@ -0,0 +1,237 @@
-+#include "recovery_fan/fan.h"
-+
-+#include <errno.h>
-+#include <fcntl.h>
-+#include <sys/stat.h>
-+#include <time.h>
-+#include <unistd.h>
-+
-+#include <cstring>
-+#include <string>
-+
-+namespace recovery_fan {
-+namespace {
-+constexpr const char* kRoot = "/sys/devices/platform/soc/soc:xiaomi_fan/";
-+constexpr int kDuty = 99;
-+constexpr int kAvailabilitySeconds = 10;
-+
-+bool Fail(std::string* error, const std::string& operation, int code) {
-+  *error = operation + ": " + std::strerror(code);
-+  errno = code;
-+  return false;
-+}
-+
-+bool FinishFd(int fd, bool ok, int saved, std::string* error, const std::string& name) {
-+  // Linux consumes the fd even when close reports an error. Never retry it.
-+  if (close(fd) != 0) {
-+    const int close_error = errno;
-+    if (ok) return Fail(error, "close " + name, close_error);
-+    *error += "; close: " + std::string(std::strerror(close_error));
-+  }
-+  errno = saved;
-+  return ok;
-+}
-+
-+int OpenNode(const char* leaf, int flags, std::string* error) {
-+  const std::string path = std::string(kRoot) + leaf;
-+  int fd;
-+  do {
-+    fd = open(path.c_str(), flags | O_CLOEXEC | O_NOFOLLOW);
-+  } while (fd < 0 && errno == EINTR);
-+  if (fd < 0) {
-+    Fail(error, "open " + path, errno);
-+    return -1;
-+  }
-+  struct stat st {};
-+  if (fstat(fd, &st) != 0) {
-+    const int saved = errno;
-+    Fail(error, "fstat " + path, saved);
-+    FinishFd(fd, false, saved, error, path);
-+    return -1;
-+  }
-+  if (!S_ISREG(st.st_mode)) {
-+    Fail(error, "unexpected node type " + path, EINVAL);
-+    FinishFd(fd, false, EINVAL, error, path);
-+    return -1;
-+  }
-+  return fd;
-+}
-+
-+bool Read(const char* leaf, int* out, std::string* error) {
-+  int fd = OpenNode(leaf, O_RDONLY, error);
-+  if (fd < 0) return false;
-+  char buf[32];
-+  size_t size = 0;
-+  bool ok = true;
-+  while (size < sizeof(buf)) {
-+    ssize_t got;
-+    do {
-+      got = read(fd, buf + size, sizeof(buf) - size);
-+    } while (got < 0 && errno == EINTR);
-+    if (got < 0) {
-+      ok = Fail(error, std::string("read ") + leaf, errno);
-+      break;
-+    }
-+    if (got == 0) break;
-+    size += got;
-+  }
-+  if (ok && (size == 0 || size == sizeof(buf))) {
-+    ok = Fail(error, std::string("empty or oversized value ") + leaf, EINVAL);
-+  }
-+  int value = 0;
-+  if (ok) {
-+    size_t digits = size;
-+    if (buf[digits - 1] == '\n') --digits;
-+    if (digits == 0 || digits > 3) {
-+      ok = Fail(error, std::string("invalid integer ") + leaf, EINVAL);
-+    } else {
-+      for (size_t i = 0; i < digits; ++i) {
-+        if (buf[i] < '0' || buf[i] > '9') {
-+          ok = Fail(error, std::string("invalid integer ") + leaf, EINVAL);
-+          break;
-+        }
-+        value = value * 10 + buf[i] - '0';
-+      }
-+    }
-+  }
-+  const int saved = ok ? 0 : errno;
-+  if (!FinishFd(fd, ok, saved, error, leaf)) return false;
-+  *out = value;
-+  return true;
-+}
-+
-+bool Write(const char* leaf, const char* value, std::string* error) {
-+  int fd = OpenNode(leaf, O_WRONLY, error);
-+  if (fd < 0) return false;
-+  const size_t size = std::strlen(value);
-+  ssize_t wrote;
-+  do {
-+    wrote = write(fd, value, size);
-+  } while (wrote < 0 && errno == EINTR);
-+  bool ok = true;
-+  if (wrote < 0) ok = Fail(error, std::string("write ") + leaf, errno);
-+  else if (static_cast<size_t>(wrote) != size) {
-+    // A sysfs store is one complete command; replaying a suffix is unsafe.
-+    ok = Fail(error, std::string("short write ") + leaf, EIO);
-+  }
-+  return FinishFd(fd, ok, ok ? 0 : errno, error, leaf);
-+}
-+
-+bool ReadState(int* target, int* duty, int* speed, std::string* error) {
-+  int support;
-+  if (!Read("fan_support", &support, error) || !Read("target_level", target, error) ||
-+      !Read("pwm_duty", duty, error) || !Read("real_speed", speed, error)) return false;
-+  if (support != 1) return Fail(error, "fan is unsupported", ENODEV);
-+  if (*target < 0 || *target > 4 || *duty < 0 || *duty > 100) {
-+    return Fail(error, "driver value outside documented range", ERANGE);
-+  }
-+  return true;
-+}
-+
-+bool WaitForState(int* target, int* duty, int* speed, std::string* error) {
-+  struct timespec begin {}, now {};
-+  if (clock_gettime(CLOCK_MONOTONIC, &begin) != 0) return Fail(error, "clock_gettime", errno);
-+  for (;;) {
-+    if (ReadState(target, duty, speed, error)) return true;
-+    if (errno != ENOENT) return false;
-+    if (clock_gettime(CLOCK_MONOTONIC, &now) != 0) return Fail(error, "clock_gettime", errno);
-+    if (now.tv_sec - begin.tv_sec > kAvailabilitySeconds ||
-+        (now.tv_sec - begin.tv_sec == kAvailabilitySeconds && now.tv_nsec >= begin.tv_nsec)) {
-+      return Fail(error, "fan nodes did not appear within 10 seconds", ETIMEDOUT);
-+    }
-+    struct timespec pause {0, 100000000};
-+    while (nanosleep(&pause, &pause) != 0) {
-+      if (errno != EINTR) return Fail(error, "nanosleep", errno);
-+    }
-+  }
-+}
-+// A sysfs store may apply a command and still fail on close, or swallow a
-+// driver error. Once initialization has attempted a write, failure must request
-+// an explicit stop; target_level=0 alone can skip stopping an already-zero
-+// target with a positive raw duty in this driver.
-+bool StopAfterFailure(std::string* error) {
-+  const int primary_error = errno;
-+  std::string cleanup_error;
-+  // Clear debug overrides and the normal target before the final raw stop.
-+  // The target transition synchronously drains the dynamic adjustment worker;
-+  // a raw PWM write alone does not drain a worker already past its entry checks.
-+  for (const char* target : {"100\n", "0\n"}) {
-+    cleanup_error.clear();
-+    if (!Write("target_level", target, &cleanup_error)) {
-+      *error += "; stop target: " + cleanup_error;
-+    }
-+  }
-+  cleanup_error.clear();
-+  if (!Write("pwm_duty", "0\n", &cleanup_error)) {
-+    *error += "; stop PWM: " + cleanup_error;
-+  }
-+  int target, duty;
-+  cleanup_error.clear();
-+  if (!Read("target_level", &target, &cleanup_error)) {
-+    *error += "; stop target readback: " + cleanup_error;
-+  } else if (target != 0) {
-+    *error += "; stop target readback is not zero";
-+  }
-+  cleanup_error.clear();
-+  if (!Read("pwm_duty", &duty, &cleanup_error)) {
-+    *error += "; stop PWM readback: " + cleanup_error;
-+  } else if (duty != 0) {
-+    *error += "; stop PWM readback is not zero";
-+  }
-+  errno = primary_error;
-+  return false;
-+}
-+}  // namespace
-+
-+bool Required() {
-+#ifdef WARSAW_RECOVERY_FAN99
-+  return true;
-+#else
-+  return false;
-+#endif
-+}
-+
-+bool Check(std::string* error) {
-+  if (!Required()) return true;
-+  int target, duty, speed;
-+  if (!ReadState(&target, &duty, &speed, error)) return false;
-+  // 2 is the driver's "measurement unavailable" sentinel. It is not an RPM.
-+  // REC has no measured-speed writer; this makes the dynamic worker wait
-+  // without changing duty. A different value must not silently enable it.
-+  if (target != 4 || duty != kDuty || speed != 2) {
-+    return Fail(error, "fan driver state is not target 4 / 99% PWM / unmeasured speed", EIO);
-+  }
-+  return true;
-+}
-+
-+bool Initialize(std::string* error) {
-+  if (!Required()) return true;
-+  int target, duty, speed;
-+  if (!WaitForState(&target, &duty, &speed, error)) return false;
-+  if (speed != 2) return Fail(error, "fan speed state is not the unmeasured sentinel", EIO);
-+
-+  // The show() value hides the underlying normal target when a debug target
-+  // is active. Always clear that override, even when effective target/duty
-+  // already read 4/99. With an already-normal 4/99 state these writes are
-+  // driver no-ops and do not power-cycle the fan.
-+  if (!Write("target_level", "100\n", error)) return StopAfterFailure(error);
-+  if (!ReadState(&target, &duty, &speed, error)) return StopAfterFailure(error);
-+  if (speed != 2) {
-+    Fail(error, "fan speed state changed during initialization", EIO);
-+    return StopAfterFailure(error);
-+  }
-+  if (!Write("target_level", "4\n", error)) return StopAfterFailure(error);
-+  if (!ReadState(&target, &duty, &speed, error)) return StopAfterFailure(error);
-+  if (target != 4 || speed != 2) {
-+    Fail(error, "normal fan target did not settle before PWM request", EIO);
-+    return StopAfterFailure(error);
-+  }
-+  // Keeping the normal target nonzero is essential: OCP changes it to zero,
-+  // so the selected driver's same-target shortcut cannot skip its stop.
-+  // Separate sysfs commands are not atomic with OCP. A fault after this
-+  // precheck can race the final write; failed final readback requests PWM0.
-+  if (!Write("pwm_duty", "99\n", error)) return StopAfterFailure(error);
-+  if (!Check(error)) return StopAfterFailure(error);
-+  return true;
-+}
-+}  // namespace recovery_fan
-diff --git a/fan/include/recovery_fan/fan.h b/fan/include/recovery_fan/fan.h
-new file mode 100644
-index 00000000..a5e0f200
---- /dev/null
-+++ b/fan/include/recovery_fan/fan.h
-@@ -0,0 +1,12 @@
-+#pragma once
-+#include <string>
-+
-+namespace recovery_fan {
-+// The selected device enables this in Soong. Other devices are a no-op.
-+bool Required();
-+// Initial node-availability wait is limited to 10s (not a syscall deadline).
-+// Failed partial initialization requests PWM0 and reports any cleanup failure.
-+bool Initialize(std::string* error);
-+// Read-only normal-target/PWM/unmeasured-sentinel check; not measured RPM.
-+bool Check(std::string* error);
-+}  // namespace recovery_fan
 diff --git a/fuse_sideload/fuse_sideload.cpp b/fuse_sideload/fuse_sideload.cpp
 index 2e8576e0..dda76ae5 100644
 --- a/fuse_sideload/fuse_sideload.cpp
@@ -1270,7 +981,7 @@ index 690f8bd6..76884b90 100644
    volmgr->unmountAll();
    volmgr->stop();
 diff --git a/recovery_main.cpp b/recovery_main.cpp
-index 1b7c6161..a149b267 100644
+index 1b7c6161..a1fb7e73 100644
 --- a/recovery_main.cpp
 +++ b/recovery_main.cpp
 @@ -32,6 +32,7 @@
@@ -1281,15 +992,7 @@ index 1b7c6161..a149b267 100644
  #include <filesystem>
  #include <string>
  #include <thread>
-@@ -56,6 +57,7 @@
- #include "otautil/paths.h"
- #include "otautil/sysutil.h"
- #include "recovery.h"
-+#include <recovery_fan/fan.h>
- #include "recovery_ui/device.h"
- #include "recovery_ui/stub_ui.h"
- #include "recovery_ui/ui.h"
-@@ -110,7 +112,7 @@ static std::vector<std::string> get_args(const int argc, char** const argv, std:
+@@ -110,7 +111,7 @@ static std::vector<std::string> get_args(const int argc, char** const argv, std:
      boot = {};
    }
    if (stage) {
@@ -1298,7 +1001,7 @@ index 1b7c6161..a149b267 100644
    }
  
    std::string boot_command;
-@@ -218,8 +220,10 @@ static void copy_userdata_files() {
+@@ -218,8 +219,10 @@ static void copy_userdata_files() {
  
  // Sets the usb config to 'state'.
  static bool SetUsbConfig(const std::string& state) {
@@ -1311,91 +1014,14 @@ index 1b7c6161..a149b267 100644
  }
  
  static void ListenRecoverySocket(RecoveryUI* ui, std::atomic<Device::BuiltinAction>& action) {
-@@ -350,6 +354,33 @@ static void redirect_stdio(const char* filename) {
-   }
- }
- 
-+// A fan initialization failure is an interactive startup gate, not a log-only
-+// exec_start failure. Pending recovery commands remain unexecuted here.
-+static void WaitForFanOrSafeExit(Device* device, bool ready, std::string error) {
-+  if (!recovery_fan::Required()) return;
-+  auto fan_ui = device->GetUI();
-+  while (!ready) {
-+    fan_ui->ShowText(true);
-+    fan_ui->SetBackground(RecoveryUI::ERROR);
-+    fan_ui->Print("Fan 99%% PWM setup failed: %s\n", error.c_str());
-+    fan_ui->Print("No recovery operation will start. PWM readback is not an RPM measurement.\n");
-+    const std::vector<std::string> headers {"Cooling fan setup failed"};
-+    const std::vector<std::string> items {"Retry fan setup", "Power off", "Reboot to bootloader"};
-+    fan_ui->ResetKeyInterruptStatus();
-+    size_t chosen = fan_ui->ShowMenu(
-+        headers, items, 0, true,
-+        std::bind(&Device::HandleMenuKey, device, std::placeholders::_1, std::placeholders::_2));
-+    if (chosen == 0) {
-+      ready = recovery_fan::Initialize(&error);
-+    } else if (chosen == 1) {
-+      Shutdown("userrequested,recovery");
-+    } else if (chosen == 2) {
-+      Reboot("bootloader");
-+    }
-+    // Timeout, interruption and failed shutdown/reboot never authorize work.
-+  }
-+}
-+
- int main(int argc, char** argv) {
-   // We don't have logcat yet under recovery; so we'll print error on screen and log to stdout
-   // (which is redirected to recovery.log) as we used to do.
-@@ -374,6 +405,11 @@ int main(int argc, char** argv) {
-   // instances with different timestamps.
-   redirect_stdio(Paths::Get().temporary_log_file().c_str());
- 
-+  // Start the fan before UI/volume setup. Only absence of probe-created nodes
-+  // is retried, with a bounded availability wait; failed writes need user retry.
-+  std::string fan_error;
-+  bool fan_ready = recovery_fan::Initialize(&fan_error);
-+
-   load_volume_table();
- 
-   std::string stage;
-@@ -461,12 +497,17 @@ int main(int argc, char** argv) {
-     device = (*make_device_func)();
-   }
- 
--  if (android::base::GetBoolProperty("ro.boot.quiescent", false)) {
-+  if (!recovery_fan::Required() &&
-+      android::base::GetBoolProperty("ro.boot.quiescent", false)) {
-     printf("Quiescent recovery mode.\n");
-     device->ResetUI(new StubRecoveryUI());
-   } else {
-     if (!device->GetUI()->Init(locale)) {
-       printf("Failed to initialize UI; using stub UI instead.\n");
-+      if (recovery_fan::Required()) {
-+        printf("Fan failure menus cannot be displayed; operations remain blocked on fan failure. "
-+               "Use hardware power or bootloader recovery if needed.\n");
-+      }
-       device->ResetUI(new StubRecoveryUI());
-     }
-   }
-@@ -474,6 +515,8 @@ int main(int argc, char** argv) {
+@@ -474,7 +477,6 @@ int main(int argc, char** argv) {
    BootState boot_state(reason, stage);  // recovery_main owns the state of boot.
    device->SetBootState(&boot_state);
    ui = device->GetUI();
-+  WaitForFanOrSafeExit(device, fan_ready, fan_error);
-+
- 
+-
    if (!HasCache()) {
      device->RemoveMenuItemForAction(Device::WIPE_CACHE);
-@@ -539,6 +582,10 @@ int main(int argc, char** argv) {
- 
-   Device::BuiltinAction next_recovery_action = Device::NO_ACTION;
-   while (true) {
-+    // Check each entry without rewriting a working fan or interrupting a
-+    // running flash. Failure returns to the explicit safe-exit/retry menu.
-+    fan_ready = recovery_fan::Check(&fan_error);
-+    WaitForFanOrSafeExit(device, fan_ready, fan_error);
-     // We start adbd in recovery for the device with userdebug build or a unlocked bootloader.
-     std::string usb_config =
-         fastboot ? "fastboot" : IsRoDebuggable() || IsDeviceUnlocked() ? "adb" : "none";
+   }
 diff --git a/recovery_ui/include/recovery_ui/ui.h b/recovery_ui/include/recovery_ui/ui.h
 index 1ed0a4ef..b14a272c 100644
 --- a/recovery_ui/include/recovery_ui/ui.h

@@ -15,6 +15,9 @@
     <bool name="config_showNavigationBar">true</bool>
     <bool name="config_automatic_brightness_available">true</bool>
     <bool name="config_dozeAlwaysOnDisplayAvailable">true</bool>
+    <string name="config_dozeComponent" translatable="false">com.android.systemui/com.android.systemui.doze.DozeService</string>
+    <!-- Arm the hardware double-tap-to-wake path so AOD can be woken after auto screen-off. -->
+    <bool name="config_supportDoubleTapWake">true</bool>
     <integer name="config_defaultRefreshRate">0</integer>
     <integer name="config_defaultPeakRefreshRate">165</integer>
     <item name="config_screenBrightnessSettingMinimumFloat" type="dimen" format="float">0.000244171</item>

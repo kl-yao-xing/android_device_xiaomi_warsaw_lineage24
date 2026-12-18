@@ -2650,6 +2650,17 @@ odm/lib64/camera/zsl/com.xiaomi.zsl.nightmotion.so
 odm/lib64/camera/zsl/com.xiaomi.zsl.nightmotionzslbanding.so
 odm/lib64/camera/zsl/com.xiaomi.zsl.single.so
 odm/lib64/camera/zsl/com.xiaomi.zsl.sr.so
+odm/lib64/camera/chifdnodeconfig.bin
+odm/lib64/camera/fdconfigoffline.bin
+odm/lib64/camera/fdconfigpreview.bin
+odm/lib64/camera/fdconfigpreviewlite.bin
+odm/lib64/camera/fdconfigsecure.bin
+odm/lib64/camera/fdconfigvideo.bin
+odm/lib64/camera/fdconfigvideolite.bin
+odm/lib64/camera/camxfl115indices.bin
+odm/lib64/camera/camxfl300v1indices.bin
+odm/lib64/camera/camxfl300v2indices.bin
+odm/lib64/camera/camxflcustom300indices.bin
 odm/lib64/camx.device-impl.so
 odm/lib64/camx.provider-impl.so
 odm/lib64/com.qti.camx.chiiqutils.so
@@ -2936,6 +2947,7 @@ odm/lib64/libpaperMode.so
 odm/lib64/libpostprocinfo.so
 odm/lib64/libproj_qmot_tracker.so
 odm/lib64/libproj_sot.so
+odm/lib64/libqfdadapter.so
 odm/lib64/libqfdservice.so
 odm/lib64/libqshcamera.so
 odm/lib64/librfs_warp.so
@@ -5192,6 +5204,7 @@ vendor/lib64/android.hidl.token@1.0-utils.so;MODULE_SUFFIX=_warsaw_vendor
 vendor/lib64/android.hidl.token@1.0.so;MODULE_SUFFIX=_warsaw_vendor
 vendor/lib64/android.system.wifi.keystore@1.0.so;MODULE_SUFFIX=_warsaw_vendor
 vendor/lib64/camera.device-external-impl.so;MODULE_SUFFIX=_warsaw_vendor
+vendor/lib64/camera/qfdserviceconfig.bin
 vendor/lib64/com.dsi.ant@1.0.so;MODULE_SUFFIX=_warsaw_vendor
 vendor/lib64/framework-permission-aidl-cpp.so;MODULE_SUFFIX=_warsaw_vendor
 vendor/lib64/hw/audio.bluetooth.default.so;MODULE_SUFFIX=_warsaw_vendor
