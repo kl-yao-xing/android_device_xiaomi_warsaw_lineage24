@@ -55,8 +55,8 @@
       "project": "frameworks/base",
       "base_revision": "9f90db6b591f0586498d58d3a7e6e2b4a8f5a39e",
       "patch": "frameworks__base.patch",
-      "sha256": "68cf5de8fe578ad51aa06feeff17bdba84c8028b7f79024fae88c162a839fcc0",
-      "purpose": "Retain existing hardware integration and add device-gated OEM mainland signal thresholds and network icon presentation. Capture caller URI permissions outside the window-manager lock for activity starts, photo results and navigation. Recover the infrared HAL connection after service death and hold the transmit wake lock without replaying uncertain transmissions. Keep display callback registration conservative after ambiguous unregister failures. Deduplicate biometric callback tokens, reject dead registrations, serialize registration with death cleanup, and clear uncertain camera haptic gain."
+      "sha256": "ab5457fa069e6b5c202e377ffa9b40fcab1a143a3fc361e64df2cace38ec2e2f",
+      "purpose": "Retain existing hardware integration and add device-gated OEM mainland signal thresholds and network icon presentation. Capture caller URI permissions outside the window-manager lock for activity starts, photo results and navigation. Recover the infrared HAL connection after service death and hold the transmit wake lock without replaying uncertain transmissions. Keep display callback registration conservative after ambiguous unregister failures. Deduplicate biometric callback tokens, reject dead registrations, serialize registration with death cleanup, and clear uncertain camera haptic gain. Prefer wakeup sensor variants for doze gesture types so double-tap can wake the AP from suspend."
     },
     {
       "project": "frameworks/ex",

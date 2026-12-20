@@ -5094,3 +5094,33 @@ index 000000000000..da8de9c83b15
 +                || !SystemProperties.get("ro.miui.ui.version.code", "").isEmpty();
 +    }
 +}
+--- a/packages/SystemUI/src/com/android/systemui/doze/DozeSensors.java
++++ b/packages/SystemUI/src/com/android/systemui/doze/DozeSensors.java
+@@ -371,16 +371,25 @@
+     public static Sensor findSensor(SensorManager sensorManager, String type, String name) {
+         final boolean isNameSpecified = !TextUtils.isEmpty(name);
+         final boolean isTypeSpecified = !TextUtils.isEmpty(type);
++        Sensor fallback = null;
+         if (isNameSpecified || isTypeSpecified) {
+             final List<Sensor> sensors = sensorManager.getSensorList(Sensor.TYPE_ALL);
+             for (Sensor sensor : sensors) {
+                 if ((!isNameSpecified || name.equals(sensor.getName()))
+                         && (!isTypeSpecified || type.equals(sensor.getStringType()))) {
+-                    return sensor;
++                    // Doze gestures must be able to wake the AP from suspend. Vendor
++                    // HALs may expose a non-wakeup and a wakeup sensor with the same
++                    // string type; prefer the wakeup variant.
++                    if (sensor.isWakeUpSensor()) {
++                        return sensor;
++                    }
++                    if (fallback == null) {
++                        fallback = sensor;
++                    }
+                 }
+             }
+         }
+-        return null;
++        return fallback;
+     }
+ 
+     /**
