@@ -2542,16 +2542,17 @@ index 000000000000..9a03ec41b356
 +}
 diff --git a/services/core/java/com/android/server/biometrics/sensors/WarsawUdfpsService.java b/services/core/java/com/android/server/biometrics/sensors/WarsawUdfpsService.java
 new file mode 100644
-index 000000000000..07be7a447bea
+index 000000000000..03316ec2fa0c
 --- /dev/null
 +++ b/services/core/java/com/android/server/biometrics/sensors/WarsawUdfpsService.java
-@@ -0,0 +1,314 @@
+@@ -0,0 +1,372 @@
 +package com.android.server.biometrics.sensors;
 +
 +import android.app.ActivityManager;
 +import android.app.UserSwitchObserver;
 +import android.content.Context;
 +import android.content.pm.PackageManager;
++import android.database.ContentObserver;
 +import android.os.Binder;
 +import android.os.Build;
 +import android.os.Handler;
@@ -2563,6 +2564,7 @@ index 000000000000..07be7a447bea
 +import android.os.RemoteException;
 +import android.os.ServiceManager;
 +import android.os.SystemProperties;
++import android.provider.Settings;
 +import android.os.UserHandle;
 +import android.util.Slog;
 +import android.util.SparseIntArray;
@@ -2573,6 +2575,7 @@ index 000000000000..07be7a447bea
 +    private static final String DESCRIPTOR = "org.lineageos.warsaw.IUdfpsUi";
 +    private static final String SYSTEM_UI = "com.android.systemui";
 +    private static final int SET_STATE = IBinder.FIRST_CALL_TRANSACTION;
++    private static final int TOUCH_MODE_DOUBLE_TAP = 14;
 +    private static final long RETRY_MS = 1000;
 +    private static WarsawUdfpsService sInstance;
 +
@@ -2599,6 +2602,10 @@ index 000000000000..07be7a447bea
 +    private State mState;
 +    private boolean mUserObserverRegistered;
 +    private boolean mObserverFailureReported;
++    private boolean mDoubleTapObserverRegistered;
++    private boolean mDoubleTapFailureReported;
++    private final ContentObserver mDoubleTapObserver;
++    private final Runnable mDoubleTapApply = this::applyDoubleTapMode;
 +
 +    private static final class State {
 +        final int user;
@@ -2619,7 +2626,13 @@ index 000000000000..07be7a447bea
 +        HandlerThread thread = new HandlerThread(TAG);
 +        thread.start();
 +        mWorker = new Handler(thread.getLooper());
++        mDoubleTapObserver = new ContentObserver(mWorker) {
++            @Override public void onChange(boolean selfChange) {
++                applyDoubleTapMode();
++            }
++        };
 +        mWorker.post(this::registerUserObserver);
++        mWorker.post(this::registerDoubleTapObserver);
 +    }
 +
 +    @Override protected boolean onTransact(int code, Parcel data, Parcel reply, int flags)
@@ -2736,6 +2749,7 @@ index 000000000000..07be7a447bea
 +        }
 +        @Override public void onUserSwitchComplete(int newUserId) {
 +            synchronized (mLock) { mSwitchingToUser = UserHandle.USER_NULL; }
++            mWorker.post(mDoubleTapApply);
 +        }
 +    };
 +
@@ -2758,6 +2772,50 @@ index 000000000000..07be7a447bea
 +            mObserverFailureReported = true;
 +            mWorker.postDelayed(this::registerUserObserver, RETRY_MS);
 +        }
++    }
++
++    private void registerDoubleTapObserver() {
++        if (mDoubleTapObserverRegistered) return;
++        try {
++            mContext.getContentResolver().registerContentObserver(
++                    Settings.Secure.getUriFor(Settings.Secure.DOUBLE_TAP_TO_WAKE),
++                    false, mDoubleTapObserver, UserHandle.USER_ALL);
++            mDoubleTapObserverRegistered = true;
++            applyDoubleTapMode();
++        } catch (RuntimeException failure) {
++            Slog.e(TAG, "Double-tap observer unavailable", failure);
++            mWorker.postDelayed(this::registerDoubleTapObserver, RETRY_MS);
++        }
++    }
++
++    private void applyDoubleTapMode() {
++        final boolean enabled;
++        try {
++            enabled = Settings.Secure.getIntForUser(
++                    mContext.getContentResolver(), Settings.Secure.DOUBLE_TAP_TO_WAKE,
++                    0, UserHandle.USER_CURRENT) != 0;
++        } catch (RuntimeException failure) {
++            if (!mDoubleTapFailureReported) {
++                Slog.w(TAG, "Double-tap setting unavailable; retrying", failure);
++            }
++            mDoubleTapFailureReported = true;
++            mWorker.removeCallbacks(mDoubleTapApply);
++            mWorker.postDelayed(mDoubleTapApply, RETRY_MS);
++            return;
++        }
++        if (mTouch.send(TOUCH_MODE_DOUBLE_TAP, enabled ? 1 : 0)) {
++            if (mDoubleTapFailureReported) {
++                Slog.i(TAG, "Double-tap touch mode applied: " + enabled);
++            }
++            mDoubleTapFailureReported = false;
++            return;
++        }
++        if (!mDoubleTapFailureReported) {
++            Slog.w(TAG, "Double-tap touch mode unavailable; retrying");
++        }
++        mDoubleTapFailureReported = true;
++        mWorker.removeCallbacks(mDoubleTapApply);
++        mWorker.postDelayed(mDoubleTapApply, RETRY_MS);
 +    }
 +
 +    private void scheduleLocked(long delay) {
