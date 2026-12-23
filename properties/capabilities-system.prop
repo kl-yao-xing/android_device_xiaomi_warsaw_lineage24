@@ -16,6 +16,7 @@ bluetooth.profile.hap.client.enabled=true
 bluetooth.profile.mcp.server.enabled=true
 bluetooth.profile.vcp.controller.enabled=true
 ro.bluetooth.a2dp_offload.supported=true
+ro.bluetooth.leaudio_offload.supported=true
 wifi.aware.interface=wifi-aware0
 
 # Official OS4 audio UI scale and default, consumed by AudioService.
