@@ -468,11 +468,11 @@ index 0000000000..f2e9e93825
 +
 +}
 diff --git a/media/audioserver/main_audioserver.cpp b/media/audioserver/main_audioserver.cpp
-index c94fa8e45a..8296bb1478 100644
+index cd729b01cc..9b94d051c7 100644
 --- a/media/audioserver/main_audioserver.cpp
 +++ b/media/audioserver/main_audioserver.cpp
-@@ -36,6 +36,9 @@
- #include <utils/Log.h>
+@@ -39,6 +39,9 @@
+ // go/keep-sorted end
  
  // from include_dirs
 +#ifdef WARSAW_AUDIO_ADAPTER
@@ -481,7 +481,7 @@ index c94fa8e45a..8296bb1478 100644
  #include "AudioFlinger.h"
  #include "AudioPolicyService.h"
  #include "AAudioService.h"
-@@ -76,6 +79,9 @@ int main(int argc __unused, char **argv __unused)
+@@ -86,6 +89,9 @@ int main(int argc __unused, char **argv __unused)
      // We create AudioFlinger and AudioPolicy locally then make it public to ServiceManager.
      // This requires both AudioFlinger and AudioPolicy to be in-proc.
      //
@@ -963,10 +963,10 @@ literal 0
 HcmV?d00001
 
 diff --git a/services/audiopolicy/managerdefault/AudioPolicyManager.cpp b/services/audiopolicy/managerdefault/AudioPolicyManager.cpp
-index fe7ede6ff9..8620410f02 100644
+index 39885ca4ef..63c302db58 100644
 --- a/services/audiopolicy/managerdefault/AudioPolicyManager.cpp
 +++ b/services/audiopolicy/managerdefault/AudioPolicyManager.cpp
-@@ -9014,7 +9014,7 @@ float AudioPolicyManager::adjustDeviceAttenuationForAbsVolume(IVolumeCurves &cur
+@@ -9020,7 +9020,7 @@ float AudioPolicyManager::adjustDeviceAttenuationForAbsVolume(IVolumeCurves &cur
                                                                const DeviceTypeSet &deviceTypes)
  {
      audio_devices_t volumeDevice = Volume::getDeviceForVolume(deviceTypes);
@@ -975,7 +975,7 @@ index fe7ede6ff9..8620410f02 100644
      float volumeDb = curves.volIndexToDb(deviceCategory, index);
  
      const auto it = mAbsoluteVolumeDrivingStreams.find(volumeDevice);
-@@ -9037,8 +9037,9 @@ float AudioPolicyManager::adjustDeviceAttenuationForAbsVolume(IVolumeCurves &cur
+@@ -9043,8 +9043,9 @@ float AudioPolicyManager::adjustDeviceAttenuationForAbsVolume(IVolumeCurves &cur
          } else {
              IVolumeCurves &curvesAbs = getVolumeCurves(vsToDriveAbs);
              int indexAbs = curvesAbs.getVolumeIndex({volumeDevice});
@@ -987,7 +987,7 @@ index fe7ede6ff9..8620410f02 100644
                                                            curvesAbs.getVolumeIndexMax());
              float newVolumeDb = fminf(volumeDb + volumeDbAbsMax - volumeDbAbs, volumeDbMax);
              ALOGV("%s: abs vol stream %d with attenuation %f is adjusting stream %d from "
-@@ -9061,7 +9062,7 @@ float AudioPolicyManager::computeVolume(IVolumeCurves &curves,
+@@ -9067,7 +9068,7 @@ float AudioPolicyManager::computeVolume(IVolumeCurves &curves,
      if (adjustAttenuation) {
          volumeDb = adjustDeviceAttenuationForAbsVolume(curves, volumeSource, index, deviceTypes);
      } else {

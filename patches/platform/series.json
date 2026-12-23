@@ -1,10 +1,10 @@
 {
   "scope": "Companion platform changes for the pinned LineageOS 24.0 manifest. Apply once to the recorded base revisions.",
-  "snapshot_date": "2026-10-25",
+  "snapshot_date": "2026-12-23",
   "projects": [
     {
       "project": "bootable/recovery",
-      "base_revision": "7b91de6e4ca09f1be596a69f45a51764b0a56e45",
+      "base_revision": "c63f99d737d97004d97dcbe3b905e3d077d6c0cd",
       "patch": "bootable__recovery.patch",
       "sha256": "343a686614ef8c50da150381022189d333e3fd5e6b2d68915b1f50a55fd06e94",
       "purpose": "Handle mount, FUSE, sideload and wipe failures; distinguish acknowledged sideload completion from transport errors."
@@ -22,6 +22,13 @@
       "patch": "build__soong.patch",
       "sha256": "c977f0b1aaa8bf17ff618abafd274d377eda859185cd6a7226e596ccc4aeebc4",
       "purpose": "Support existing DSP RFS and kernel inputs, image-specific prebuilt ABIs, DLKM images and AVB layout; align Rust vendor and Java resource tests with existing LineageOS behavior."
+    },
+    {
+      "project": "device/lineage/sepolicy",
+      "base_revision": "c3e9a3f25a4d81e88d84a1e5ad964f4225d38b53",
+      "patch": "device__lineage__sepolicy.patch",
+      "sha256": "63d64cc4fcfe279cac66a9b1faef98117df5c1de7b36cfd39ed99baf83b2d8c2",
+      "purpose": "Remove Lineage adbroot SELinux policy and its file/service references so the ROM does not expose an adbroot context."
     },
     {
       "project": "external/boringssl",
@@ -46,14 +53,14 @@
     },
     {
       "project": "frameworks/av",
-      "base_revision": "2600b5d5a32b1da66f8fcca279133eae53292dd1",
+      "base_revision": "72b194fa30cfebf7ee305c34307872d03aea6889",
       "patch": "frameworks__av.patch",
-      "sha256": "4499de1c21589f61b424c3778123b4d864f76f9eddd1aba4d6555788bde9fdee",
+      "sha256": "5ec92e7dce1b6fcde6aa70598c60ed6cd6060cff8b8169dc3b2d59ca81b14215",
       "purpose": "Translate OEM audio values and volume curves, register its existing adapter, and parse 8K time-lapse. Connect the existing CameraMind runtime and authenticated camera session identity. Keep camera session identity tags provider-scoped and preserve external providers with empty tag tables. Stamp authenticated client identity into each logical capture request before HAL submission. Cover legacy preview, recording, still and ZSL requests, and propagate recording request setup errors. Preserve capture metadata and propagate identity-write allocation failures. Preserve shared-camera request identity through partial results and failures."
     },
     {
       "project": "frameworks/base",
-      "base_revision": "9f90db6b591f0586498d58d3a7e6e2b4a8f5a39e",
+      "base_revision": "938c2a17f570dfb82af5d4e50ab7084a442295b8",
       "patch": "frameworks__base.patch",
       "sha256": "1eaf0a7ce4311766e6845436a551cd6496d3f8fcbdaf17f7fc7c2f0b1f5ab941",
       "purpose": "Retain existing hardware integration and add device-gated OEM mainland signal thresholds and network icon presentation. Capture caller URI permissions outside the window-manager lock for activity starts, photo results and navigation. Recover the infrared HAL connection after service death and hold the transmit wake lock without replaying uncertain transmissions. Keep display callback registration conservative after ambiguous unregister failures. Deduplicate biometric callback tokens, reject dead registrations, serialize registration with death cleanup, and clear uncertain camera haptic gain. Prefer wakeup sensor variants for doze gesture types so double-tap can wake the AP from suspend. Apply TouchFeature double-tap mode 14 from the DOUBLE_TAP_TO_WAKE setting so hardware double-tap wake remains enabled in AOD after the FOD touch window."
@@ -67,21 +74,21 @@
     },
     {
       "project": "frameworks/native",
-      "base_revision": "1b1a8f492acf15f6b8b3fbd29848183ce765b0b8",
+      "base_revision": "b9d9ec8f66ae74ad7e396a489971ae7fd529a96f",
       "patch": "frameworks__native.patch",
       "sha256": "98932029d1caf6331601b369035fa733d08841e537dcb8d38af7d619930bc206",
       "purpose": "Connect active FOD display and camera FPS integration; match the actual SystemUI UDFPS overlay layer name so FOD input visibility reaches the stock touch HAL. Omit the removed display APK's frame-rate lease endpoints. Restore AOSP IProducerListener attach callback ABI (needsAttachNotify) required by stock vendor libmivk.so."
     },
     {
       "project": "frameworks/opt/telephony",
-      "base_revision": "92ca1aa3ee8c11b98e003a05de61981c395aca6d",
+      "base_revision": "4651c6b5ef0b12e8c0d6e3e438f386478c0458eb",
       "patch": "frameworks__opt__telephony.patch",
       "sha256": "98d9c0e0e3501ecceda7a0bed29183f340a10658324c1d73949b439380e06991",
       "purpose": "Read the OEM mainland carrier-name table in both display-name paths, preserving user labels, WFC and emergency behavior."
     },
     {
       "project": "hardware/interfaces",
-      "base_revision": "c626eb9ba04891cb0f7248251b84bd7fbd4afcf2",
+      "base_revision": "45b383d67a69528efa3731be9a550bcc3fc3b64f",
       "patch": "hardware__interfaces.patch",
       "sha256": "e8112414c98f1e7dd1bb20a8fba95daba8bee02f93551739a4d817bbaac94e05",
       "purpose": "Install the selected OEM Bluetooth audio schemas and service init files; handle infrared HAL failures without crashes or leaked frequency buffers."
@@ -109,7 +116,7 @@
     },
     {
       "project": "hardware/qcom-caf/sm8750/audio/primary-hal",
-      "base_revision": "cb79bfb3ce3203f44bf7fa277ae6d5157bb28baa",
+      "base_revision": "aeb31fa4a7ea46fc3428729d22502bf91685c285",
       "patch": "hardware__qcom-caf__sm8750__audio__primary-hal.patch",
       "sha256": "609fa825660f3379f2bd848a9740a4bc27fb29701b677ad38d76b8cb3b50140c",
       "purpose": "Select retained OTA service identities and configuration for warsaw."
@@ -130,7 +137,7 @@
     },
     {
       "project": "hardware/qcom-caf/thermal",
-      "base_revision": "b82b54c1f8c020d13b077b50524b9e088aea4c16",
+      "base_revision": "27e93195945ceb786e1bcaf654bea1fb6f775c01",
       "patch": "hardware__qcom-caf__thermal.patch",
       "sha256": "751d9a47f781b03084c7e28a1d8043f51eeb7f716628b46e7ac8316656439bab",
       "purpose": "Select retained OTA service identities and configuration for warsaw."
@@ -151,28 +158,28 @@
     },
     {
       "project": "packages/apps/Settings",
-      "base_revision": "ac685ea4cc08646b01dc01fde13e8dc1d1138ff9",
+      "base_revision": "b6e68e6c5056421a964c48f790e4b70a3b5ee4ea",
       "patch": "packages__apps__Settings.patch",
       "sha256": "950379f0ec56fb0aba4db0c795d983648b13a85ffe1cd84a2dd55312506ccd37",
       "purpose": "Retain face secure preview integration; remove the native fan platform integration."
     },
     {
       "project": "packages/modules/Bluetooth",
-      "base_revision": "05da8e2989d530ad5b0969961ff4f3cbfcca1ca6",
+      "base_revision": "9213523efb4a53cb09087af0f1674cef15373493",
       "patch": "packages__modules__Bluetooth.patch",
       "sha256": "98cd847d389e0e8181f0fb4830e18dbec664f7672cb32a5743e0afcf9a866217",
       "purpose": "Bound vendor A2DP extension indexes and add regression cases."
     },
     {
       "project": "packages/modules/Connectivity",
-      "base_revision": "7b5db6c977a17b2f515df835b184b487583524cc",
+      "base_revision": "aeef06366bf39f90973cc5a9b8049349d900aef1",
       "patch": "packages__modules__Connectivity.patch",
       "sha256": "421b9d956664b8b50455f4d933b25b84d13b5e87364b621d9638318ebc77ae6a",
       "purpose": "Wait for context-user unlock before the first Certificate Transparency download; invalidate cancelled queued work and serialize dependency setup with teardown."
     },
     {
       "project": "packages/modules/Wifi",
-      "base_revision": "56997d1ef8b5ed09451c7a1ff4266ff121ba71a8",
+      "base_revision": "bf897dbab50ba1bcafbd12f94135e7340530bbb5",
       "patch": "packages__modules__Wifi.patch",
       "sha256": "1c998d523a3515b909b892fd69a06b1080de61fceed5768d59a97a9fae3e6766",
       "purpose": "Preserve the selected device ABI input using its native platform install owner."
@@ -186,10 +193,10 @@
     },
     {
       "project": "system/core",
-      "base_revision": "8e2a1e5f40106ab9c9f2f0c75e11b8ec8ae0fd8b",
+      "base_revision": "9d8ab25829c1b0e0e0d8570afc1a33806e333f3a",
       "patch": "system__core.patch",
-      "sha256": "9e18e953ef6b7a66cbdf2f94a5792287f0743e111176e0eb48585e41237998ce",
-      "purpose": "Check startup labels and fastboot cleanup; preserve borrowed mounts and handle snapuserd readiness allocation failures."
+      "sha256": "6605e44f5da30aaa9b0ffe0c6b0bd516f2780c6ff36dd6c5588a499227c53990",
+      "purpose": "Check startup labels and fastboot cleanup; preserve borrowed mounts and handle snapuserd readiness allocation failures. Stop init from writing the service.adb.root property on normal boot."
     },
     {
       "project": "system/extras",
@@ -207,7 +214,7 @@
     },
     {
       "project": "system/media",
-      "base_revision": "b141a77d249bc0fcec5f48d5d03df0c719b46f16",
+      "base_revision": "a0a853695ed03e010613dd36a74147993e94b486",
       "patch": "system__media.patch",
       "sha256": "204bdb867f2709f2563f05d8046e681d60591631fa863ac84005e663248f7193",
       "purpose": "Represent the retained OEM audio HAL private enum values and isolate current camera metadata for the retained face bridge."
@@ -221,14 +228,14 @@
     },
     {
       "project": "system/update_engine",
-      "base_revision": "1ef2cbc4f6f3fee374b9124b005da6eab13f8880",
+      "base_revision": "2600b05e0c6d58e4bac938b20d9b7f5073c2f370",
       "patch": "system__update_engine.patch",
       "sha256": "cece434359ab6cf2a096ea6ecff15e78fd07d567b83fd78b7a386220f682791e",
       "purpose": "Propagate download setup failures and cover the error path with a regression test. Propagate final-partition and download writer close failures, including COW finalization without errno."
     },
     {
       "project": "system/vold",
-      "base_revision": "67ac28ade76c57d4d0d34e3bac448e8dfd9b9ec9",
+      "base_revision": "39055c0eede50b661c357eabc6cc1bf1ab332cf0",
       "patch": "system__vold.patch",
       "sha256": "f8c72212ba652293bf1b8c2ce34c368bf68d58d3470164361d58aa569e12d9d4",
       "purpose": "Propagate KeyMint maintenance failures, distinguish inaccessible key directories from missing keys, and accept nullable operation output. Preserve failed unmounts for retry, block formatting while mounted, and retain best-effort child teardown on physical removal. Propagate FUSE and raw-volume teardown failures; restrict ASEC teardown to its primary-volume owner."

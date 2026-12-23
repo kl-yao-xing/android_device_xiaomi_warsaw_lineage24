@@ -342,7 +342,7 @@ index c0e5bf22a..fee39349e 100644
 +    bool close_succeeded_ = false;
  };
 diff --git a/fastboot/device/flashing.cpp b/fastboot/device/flashing.cpp
-index 520d92b60..0ac109ac5 100644
+index 3f1331530..4948572eb 100644
 --- a/fastboot/device/flashing.cpp
 +++ b/fastboot/device/flashing.cpp
 @@ -49,11 +49,10 @@ namespace {
@@ -371,7 +371,7 @@ index 520d92b60..0ac109ac5 100644
  }
  
  }  // namespace
-@@ -174,12 +176,16 @@ static void CopyAVBFooter(std::vector<char>* data, const uint64_t block_device_s
+@@ -177,12 +179,16 @@ static void CopyAVBFooter(std::vector<char>* data, const uint64_t block_device_s
  }
  
  int Flash(FastbootDevice* device, const std::string& partition_name) {
@@ -389,7 +389,7 @@ index 520d92b60..0ac109ac5 100644
      if (data.size() == 0) {
          LOG(ERROR) << "Cannot flash empty data vector";
          return -EINVAL;
-@@ -192,20 +198,21 @@ int Flash(FastbootDevice* device, const std::string& partition_name) {
+@@ -195,20 +201,21 @@ int Flash(FastbootDevice* device, const std::string& partition_name) {
          CopyAVBFooter(&data, block_device_size);
      }
      if (android::base::GetProperty("ro.system.build.type", "") != "user") {
@@ -414,7 +414,7 @@ index 520d92b60..0ac109ac5 100644
      if (data.empty()) {
          return device->WriteFail("No data available");
      }
-@@ -236,7 +243,9 @@ bool UpdateSuper(FastbootDevice* device, const std::string& super_name, bool wip
+@@ -239,7 +246,9 @@ bool UpdateSuper(FastbootDevice* device, const std::string& super_name, bool wip
          if (!FlashPartitionTable(super_name, *new_metadata.get())) {
              return device->WriteFail("Unable to flash new partition table");
          }
@@ -425,7 +425,7 @@ index 520d92b60..0ac109ac5 100644
          sync();
          return device->WriteOkay("Successfully flashed partition table");
      }
-@@ -265,6 +274,9 @@ bool UpdateSuper(FastbootDevice* device, const std::string& super_name, bool wip
+@@ -268,6 +277,9 @@ bool UpdateSuper(FastbootDevice* device, const std::string& super_name, bool wip
  
      if (!partitions_to_keep.empty()) {
          std::unique_ptr<MetadataBuilder> builder = MetadataBuilder::New(*new_metadata.get());
@@ -2497,6 +2497,18 @@ index aec2688fc..ced8f0692 100644
  
      Epoll epoll;
      if (auto result = epoll.Open(); !result.ok()) {
+diff --git a/init/property_service.cpp b/init/property_service.cpp
+index da6f28d12..de0ae3cd7 100644
+--- a/init/property_service.cpp
++++ b/init/property_service.cpp
+@@ -1341,7 +1341,6 @@ void LoadDebugProperties() {
+     LOG(INFO) << DEBUG_PROP << " = " << debug_value;
+ 
+     const std::pair<const char*, const char*> debug_props[] = {
+-        {"service.adb.root", debug_enabled ? "1" : "0"},
+         {"ro.adb.secure", debug_enabled ? "0" : "1"},
+         {"ro.debuggable", debug_enabled ? "1" : "0"},
+         {"ro.force.debuggable", debug_enabled ? "1" : "0"}
 diff --git a/init/selabel.cpp b/init/selabel.cpp
 index daeb83261..c4ba5c2e1 100644
 --- a/init/selabel.cpp
@@ -2841,10 +2853,10 @@ index 52edfe321..c85e9cb6a 100644
  Result<std::string> ExpandProps(const std::string& src);
  
 diff --git a/libmodprobe/libmodprobe.cpp b/libmodprobe/libmodprobe.cpp
-index cbafb6c50..8a31647c1 100644
+index e03b83c7e..99d3ca4df 100644
 --- a/libmodprobe/libmodprobe.cpp
 +++ b/libmodprobe/libmodprobe.cpp
-@@ -161,6 +161,8 @@ bool Modprobe::IsBlocklisted(const std::string& module_name) {
+@@ -162,6 +162,8 @@ bool Modprobe::IsBlocklisted(const std::string& module_name) {
  // Discard all blocklist.
  // Softdeps are taken care in InsmodWithDeps().
  bool Modprobe::LoadModulesParallel(int num_threads, int mode, bool test_mode) {
@@ -2853,7 +2865,7 @@ index cbafb6c50..8a31647c1 100644
      std::map<std::string, std::vector<std::string>> mods_with_deps;
      std::unordered_set<std::string> mods_loading;
      std::vector<std::string> parallel_modules, sequential_modules;
-@@ -194,8 +196,9 @@ bool Modprobe::LoadModulesParallel(int num_threads, int mode, bool test_mode) {
+@@ -195,8 +197,9 @@ bool Modprobe::LoadModulesParallel(int num_threads, int mode, bool test_mode) {
  
      // Consumers load modules in parallel or sequentially
      auto thread_function = [&] {
@@ -2864,7 +2876,7 @@ index cbafb6c50..8a31647c1 100644
  
              if (sequential_modules.empty() && parallel_modules.empty()) {
                  sleeping_threads++;
-@@ -206,17 +209,23 @@ bool Modprobe::LoadModulesParallel(int num_threads, int mode, bool test_mode) {
+@@ -207,17 +210,23 @@ bool Modprobe::LoadModulesParallel(int num_threads, int mode, bool test_mode) {
                      cv_update_module.notify_one();
  
                  cv_load_module.wait(lock, [&](){
@@ -2890,7 +2902,7 @@ index cbafb6c50..8a31647c1 100644
              }
  
              if (!parallel_modules.empty()) {
-@@ -224,7 +233,14 @@ bool Modprobe::LoadModulesParallel(int num_threads, int mode, bool test_mode) {
+@@ -225,7 +234,14 @@ bool Modprobe::LoadModulesParallel(int num_threads, int mode, bool test_mode) {
                  parallel_modules.pop_back();
  
                  lock.unlock();
@@ -2906,7 +2918,7 @@ index cbafb6c50..8a31647c1 100644
              }
          }
      };
-@@ -270,8 +286,8 @@ bool Modprobe::LoadModulesParallel(int num_threads, int mode, bool test_mode) {
+@@ -271,8 +287,8 @@ bool Modprobe::LoadModulesParallel(int num_threads, int mode, bool test_mode) {
  
          cv_load_module.notify_all();
          cv_update_module.wait(lock, [&](){
