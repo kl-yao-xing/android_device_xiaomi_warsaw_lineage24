@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- input_suspend has no readable value; let ChargingControl always write state. -->
+    <bool name="config_chargingControlToggleSetAlways">true</bool>
+</resources>

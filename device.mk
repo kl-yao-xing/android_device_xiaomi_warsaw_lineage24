@@ -42,6 +42,18 @@ PRODUCT_PACKAGES += \
     update_engine_sideload \
     update_verifier
 
+# Lineage charging control and the matching SDK resource overlay.
+PRODUCT_PACKAGES += \
+    vendor.lineage.health-service.default \
+    LineageSDKOverlayWarsaw
+
+# Pause/resume charging through the MCA charge interface. The input_suspend
+# attribute expects the "<user> <charger> <value>" form.
+$(call soong_config_set,lineage_health,charging_control_charging_path,/sys/class/xm_power/charger/charge_interface/input_suspend)
+$(call soong_config_set,lineage_health,charging_control_charging_enabled,lineage all 0)
+$(call soong_config_set,lineage_health,charging_control_charging_disabled,lineage all 1)
+$(call soong_config_set_bool,lineage_health,charging_control_supports_bypass,false)
+
 # Retained OTA camera and MIMD memory controls require the v1 hierarchy.
 # Override only memory; retain the platform CPU, cpuset, I/O and freezer setup.
 PRODUCT_COPY_FILES += \

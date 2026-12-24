@@ -1,3 +1,27 @@
+diff --git a/res/values-zh-rCN/cm_strings.xml b/res/values-zh-rCN/cm_strings.xml
+index b724f5a4881..794d990e165 100644
+--- a/res/values-zh-rCN/cm_strings.xml
++++ b/res/values-zh-rCN/cm_strings.xml
+@@ -89,6 +89,7 @@
+     <string name="battery_technology">技术</string>
+     <string name="battery_health">健康</string>
+     <string name="battery_health_good">良好</string>
++    <string name="battery_health_soh_summary">%1$s · %2$d%% · %3$d 次循环</string>
+     <string name="battery_health_overheat">过热</string>
+     <string name="battery_health_dead">耗尽</string>
+     <string name="battery_health_over_voltage">电压过高</string>
+diff --git a/res/values/cm_strings.xml b/res/values/cm_strings.xml
+index 16c905c1b4e..39a13e657c4 100644
+--- a/res/values/cm_strings.xml
++++ b/res/values/cm_strings.xml
+@@ -158,6 +158,7 @@
+     <!-- Battery Info: Health -->
+     <string name="battery_health">Health</string>
+     <string name="battery_health_good">Good</string>
++    <string name="battery_health_soh_summary">%1$s · %2$d%% · %3$d cycles</string>
+     <string name="battery_health_overheat">Overheat</string>
+     <string name="battery_health_dead">Dead</string>
+     <string name="battery_health_over_voltage">Over voltage</string>
 diff --git a/res/values/lineage_config.xml b/res/values/lineage_config.xml
 index 9bab14ddde8..ec1c6050628 100644
 --- a/res/values/lineage_config.xml
@@ -12,6 +36,24 @@ index 9bab14ddde8..ec1c6050628 100644
      <!-- HAL-owned face preview size, must match a supported camera size -->
      <integer name="face_preview_width">1080</integer>
      <integer name="face_preview_height">1080</integer>
+diff --git a/res/xml/power_usage_summary.xml b/res/xml/power_usage_summary.xml
+index 7ed9f5aba03..f0c539cdd89 100644
+--- a/res/xml/power_usage_summary.xml
++++ b/res/xml/power_usage_summary.xml
+@@ -81,6 +81,13 @@
+ 
+     <com.android.settingslib.widget.UntitledPreferenceCategory
+         android:key="charging_category">
++        <Preference
++            android:key="battery_health"
++            android:title="@string/battery_health"
++            android:summary="@string/summary_placeholder"
++            settings:controller="com.android.settings.deviceinfo.batteryinfo.BatteryHealthPreferenceController"
++            settings:enableCopying="true" />
++
+         <!-- Charging control -->
+         <lineageos.preference.LineagePartsPreference
+             android:key="charging_control"
 diff --git a/src/com/android/settings/biometrics/face/FaceEnrollPreviewFragment.java b/src/com/android/settings/biometrics/face/FaceEnrollPreviewFragment.java
 index d2106055a68..e660faaf24d 100644
 --- a/src/com/android/settings/biometrics/face/FaceEnrollPreviewFragment.java
@@ -79,3 +121,101 @@ index d2106055a68..e660faaf24d 100644
              final Runnable listener = mSurfaceReadyListener;
              mSurfaceReadyListener = null;
              listener.run();
+diff --git a/src/com/android/settings/deviceinfo/batteryinfo/BatteryHealthPreferenceController.java b/src/com/android/settings/deviceinfo/batteryinfo/BatteryHealthPreferenceController.java
+index 71825f884a8..d60c329c7ec 100644
+--- a/src/com/android/settings/deviceinfo/batteryinfo/BatteryHealthPreferenceController.java
++++ b/src/com/android/settings/deviceinfo/batteryinfo/BatteryHealthPreferenceController.java
+@@ -20,6 +20,10 @@ import android.content.Context;
+ import android.content.Intent;
+ import android.os.BatteryManager;
+ 
++import java.io.BufferedReader;
++import java.io.FileReader;
++import java.io.IOException;
++
+ import com.android.settings.R;
+ import com.android.settings.core.BasePreferenceController;
+ import com.android.settingslib.fuelgauge.BatteryUtils;
+@@ -29,6 +33,10 @@ import com.android.settingslib.fuelgauge.BatteryUtils;
+  */
+ public class BatteryHealthPreferenceController extends BasePreferenceController {
+ 
++    private static final String SOH_PATH = "/sys/class/xm_power/fg_master/ui_soh";
++    private static final String SOH_FALLBACK_PATH = "/sys/class/xm_power/fg_master/soh";
++    private static final String CYCLE_COUNT_PATH = "/sys/class/xm_power/fg_master/cyclecount";
++
+     public BatteryHealthPreferenceController(Context context, String preferenceKey) {
+         super(context, preferenceKey);
+     }
+@@ -38,6 +46,23 @@ public class BatteryHealthPreferenceController extends BasePreferenceController
+         return AVAILABLE;
+     }
+ 
++    private static int readFirstInt(String path) {
++        try (BufferedReader reader = new BufferedReader(new FileReader(path))) {
++            final String line = reader.readLine();
++            if (line == null) {
++                return -1;
++            }
++            final String trimmed = line.trim();
++            if (trimmed.isEmpty()) {
++                return -1;
++            }
++            final String[] parts = trimmed.split("\\s+");
++            return Integer.parseInt(parts[0]);
++        } catch (IOException | NumberFormatException e) {
++            return -1;
++        }
++    }
++
+     @Override
+     public CharSequence getSummary() {
+         final Intent batteryIntent = BatteryUtils.getBatteryIntent(mContext);
+@@ -45,21 +70,40 @@ public class BatteryHealthPreferenceController extends BasePreferenceController
+                 batteryIntent.getIntExtra(
+                         BatteryManager.EXTRA_HEALTH, BatteryManager.BATTERY_HEALTH_UNKNOWN);
+ 
++        final CharSequence healthSummary;
+         switch (health) {
+             case BatteryManager.BATTERY_HEALTH_GOOD:
+-                return mContext.getString(R.string.battery_health_good);
++                healthSummary = mContext.getString(R.string.battery_health_good);
++                break;
+             case BatteryManager.BATTERY_HEALTH_OVERHEAT:
+-                return mContext.getString(R.string.battery_health_overheat);
++                healthSummary = mContext.getString(R.string.battery_health_overheat);
++                break;
+             case BatteryManager.BATTERY_HEALTH_DEAD:
+-                return mContext.getString(R.string.battery_health_dead);
++                healthSummary = mContext.getString(R.string.battery_health_dead);
++                break;
+             case BatteryManager.BATTERY_HEALTH_OVER_VOLTAGE:
+-                return mContext.getString(R.string.battery_health_over_voltage);
++                healthSummary = mContext.getString(R.string.battery_health_over_voltage);
++                break;
+             case BatteryManager.BATTERY_HEALTH_UNSPECIFIED_FAILURE:
+-                return mContext.getString(R.string.battery_health_unspecified_failure);
++                healthSummary = mContext.getString(R.string.battery_health_unspecified_failure);
++                break;
+             case BatteryManager.BATTERY_HEALTH_COLD:
+-                return mContext.getString(R.string.battery_health_cold);
++                healthSummary = mContext.getString(R.string.battery_health_cold);
++                break;
+             default:
+-                return mContext.getString(R.string.battery_health_unknown);
++                healthSummary = mContext.getString(R.string.battery_health_unknown);
++                break;
++        }
++
++        int soh = readFirstInt(SOH_PATH);
++        if (soh < 0) {
++            soh = readFirstInt(SOH_FALLBACK_PATH);
++        }
++        final int cycles = readFirstInt(CYCLE_COUNT_PATH);
++        if (soh >= 0 && cycles >= 0) {
++            return mContext.getString(
++                    R.string.battery_health_soh_summary, healthSummary, soh, cycles);
+         }
++        return healthSummary;
+     }
+ }

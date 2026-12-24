@@ -160,8 +160,8 @@
       "project": "packages/apps/Settings",
       "base_revision": "b6e68e6c5056421a964c48f790e4b70a3b5ee4ea",
       "patch": "packages__apps__Settings.patch",
-      "sha256": "950379f0ec56fb0aba4db0c795d983648b13a85ffe1cd84a2dd55312506ccd37",
-      "purpose": "Retain face secure preview integration; remove the native fan platform integration."
+      "sha256": "defb12f9eec209792b216b7a3222faeeac16fbdc4db05a0322a189e5529ef356",
+      "purpose": "Retain face secure preview integration; remove the native fan platform integration; show xm_power battery health details in Battery settings."
     },
     {
       "project": "packages/modules/Bluetooth",

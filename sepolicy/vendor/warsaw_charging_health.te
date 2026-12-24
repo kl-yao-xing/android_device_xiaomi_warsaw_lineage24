@@ -1,0 +1,11 @@
+# Lineage charging control writes the MCA input suspend attribute.
+rw_dir_file(hal_lineage_health_default, vendor_sysfs_xm_power)
+allow hal_lineage_health_default sysfs:dir { search open read getattr };
+allow hal_lineage_health_default sysfs:lnk_file { getattr open read };
+allow hal_lineage_health_default sysfs:file { getattr open read write ioctl lock append map watch watch_reads };
+
+# Settings reads battery health SOH and cycle count from xm_power.
+allow system_app vendor_sysfs_xm_power:dir { search open read getattr };
+allow system_app vendor_sysfs_xm_power:file { getattr open read };
+allow system_app sysfs:dir { search open read getattr };
+allow system_app sysfs:lnk_file { getattr open read };
