@@ -1,5 +1,5 @@
 diff --git a/system/audio_hal_interface/aidl/a2dp/a2dp_provider_info.cc b/system/audio_hal_interface/aidl/a2dp/a2dp_provider_info.cc
-index 29684b5ca57970bdcbfd681226a1378de30fd566..3d6120770cc6e189633445957ae60c6176520ff0 100644
+index 29684b5ca5..3d6120770c 100644
 --- a/system/audio_hal_interface/aidl/a2dp/a2dp_provider_info.cc
 +++ b/system/audio_hal_interface/aidl/a2dp/a2dp_provider_info.cc
 @@ -136,11 +136,14 @@ static std::optional<btav_a2dp_codec_index_t> assignSourceCodecIndex(
@@ -35,7 +35,7 @@ index 29684b5ca57970bdcbfd681226a1378de30fd566..3d6120770cc6e189633445957ae60c61
    }
  }
 diff --git a/system/audio_hal_interface/aidl/a2dp/a2dp_provider_info_unittest.cc b/system/audio_hal_interface/aidl/a2dp/a2dp_provider_info_unittest.cc
-index 5ac015c23dd90d92de9b8a2c93169b52c152e82e..2b3d433e68d6934f305516bac46b15e784ab62ef 100644
+index 5ac015c23d..2b3d433e68 100644
 --- a/system/audio_hal_interface/aidl/a2dp/a2dp_provider_info_unittest.cc
 +++ b/system/audio_hal_interface/aidl/a2dp/a2dp_provider_info_unittest.cc
 @@ -559,3 +559,64 @@ TEST_F(ProviderInfoTest, TestCodecCapabilitiesFoobar) {
@@ -103,3 +103,63 @@ index 5ac015c23dd90d92de9b8a2c93169b52c152e82e..2b3d433e68d6934f305516bac46b15e7
 +  EXPECT_EQ(info.SourceCodecIndex(extension.id), BTAV_A2DP_CODEC_INDEX_SOURCE_EXT_MIN);
 +  EXPECT_EQ(info.SinkCodecIndex(extension.id), BTAV_A2DP_CODEC_INDEX_SINK_EXT_MIN);
 +}
+diff --git a/system/bta/le_audio/audio_context_type_manager.cc b/system/bta/le_audio/audio_context_type_manager.cc
+index d9def96293..d9e061928a 100644
+--- a/system/bta/le_audio/audio_context_type_manager.cc
++++ b/system/bta/le_audio/audio_context_type_manager.cc
+@@ -79,6 +79,14 @@ public:
+                 track.gain, entry.tags);
+ 
+       auto context_type = AudioContentToLeAudioContext(track.content_type, track.usage);
++      /*
++       * Keep game audio in the MEDIA LE Audio context.  The GAME/low-latency
++       * configuration selects a codec/ASE setup on which some earbuds ignore
++       * the VCP volume setting, leaving output at full scale even at 1%.
++       */
++      if (context_type == LeAudioContextType::GAME) {
++        context_type = LeAudioContextType::MEDIA;
++      }
+       if (isMetadataTagPresent(entry.tags, "VX_AOSP_SAMPLESOUND")) {
+         context_type = LeAudioContextType::SOUNDEFFECTS;
+       }
+@@ -123,7 +131,7 @@ public:
+           track_context = LeAudioContextType::CONVERSATIONAL;
+           break;
+         case AUDIO_SOURCE_VOICE_PERFORMANCE:
+-          track_context = LeAudioContextType::GAME;
++          track_context = LeAudioContextType::MEDIA;
+           break;
+         case AUDIO_SOURCE_VOICE_RECOGNITION:
+           track_context = LeAudioContextType::VOICEASSISTANTS;
+@@ -173,8 +181,8 @@ public:
+   bool IsInGame(void) { return in_game_; }
+ 
+   void SetInGame(bool in_game) {
+-    log::info("{}", in_game);
+-    in_game_ = in_game;
++    log::info("{} (LE Audio game context disabled)", in_game);
++    in_game_ = false;
+     printCurrentState("SetInGame");
+   }
+ 
+diff --git a/system/bta/le_audio/client.cc b/system/bta/le_audio/client.cc
+index 8ba2f97ed7..f24576fa5c 100644
+--- a/system/bta/le_audio/client.cc
++++ b/system/bta/le_audio/client.cc
+@@ -6070,6 +6070,16 @@ public:
+     if (status != GATT_SUCCESS) {
+       log::error("Failed to read multiple attributes, conn_id: 0x{:04x}, status: 0x{:02x}", conn_id,
+                  +status);
++      /*
++       * Some bonded devices (e.g. Redmi Buds 8 Pro) report EATT support,
++       * but reject Read Multiple Variable Length on reconnect with
++       * GATT_FAILURE.  Fall back to individual reads so that the ASCS CCC
++       * value is still validated and connectionReady() is reached.
++       */
++      for (int i = 0; i < handles.num_attr; i++) {
++        BtaGattQueue::ReadCharacteristic(conn_id, handles.handles[i], OnGattReadRspStatic,
++                                         (i == (handles.num_attr - 1)) ? data : nullptr);
++      }
+       return;
+     }
+ 

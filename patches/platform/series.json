@@ -167,8 +167,8 @@
       "project": "packages/modules/Bluetooth",
       "base_revision": "9213523efb4a53cb09087af0f1674cef15373493",
       "patch": "packages__modules__Bluetooth.patch",
-      "sha256": "98cd847d389e0e8181f0fb4830e18dbec664f7672cb32a5743e0afcf9a866217",
-      "purpose": "Bound vendor A2DP extension indexes and add regression cases."
+      "sha256": "b6b8ae11774f842b2e41972f2b1cb9702f81409b6786505af9f6294b57b5e56c",
+      "purpose": "Bound vendor A2DP extension indexes and add regression cases. Fallback to individual GATT reads when EATT multi-read fails on LE Audio reconnect. Keep LE Audio game playback in MEDIA context and ignore game-mode transitions to avoid earbud VCP volume being ignored under the GAME/low-latency configuration."
     },
     {
       "project": "packages/modules/Connectivity",
