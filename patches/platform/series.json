@@ -83,7 +83,7 @@
       "project": "frameworks/native",
       "base_revision": "b9d9ec8f66ae74ad7e396a489971ae7fd529a96f",
       "patch": "frameworks__native.patch",
-      "sha256": "634099ef7dde4fff8cf8b23d8b983c19c9de0a00202040c015ebc30e95d368bc",
+      "sha256": "a8b294fbf5a1b04f208dda58ce1386a706763ffa0e548f96016b76673bfe6913",
       "purpose": "Connect active FOD display and camera FPS integration; match the actual SystemUI UDFPS overlay layer name so FOD input visibility reaches the stock touch HAL. Omit the removed display APK's frame-rate lease endpoints. Restore AOSP IProducerListener attach callback ABI (needsAttachNotify) required by stock vendor libmivk.so. Add foreground-app libgui frame-rate limiter controlled by sys.warsaw.fps_limit so InputFPS can be enforced before Novatek interpolation."
     },
     {
