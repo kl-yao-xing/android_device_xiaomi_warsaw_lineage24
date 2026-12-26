@@ -83,8 +83,8 @@
       "project": "frameworks/native",
       "base_revision": "b9d9ec8f66ae74ad7e396a489971ae7fd529a96f",
       "patch": "frameworks__native.patch",
-      "sha256": "98932029d1caf6331601b369035fa733d08841e537dcb8d38af7d619930bc206",
-      "purpose": "Connect active FOD display and camera FPS integration; match the actual SystemUI UDFPS overlay layer name so FOD input visibility reaches the stock touch HAL. Omit the removed display APK's frame-rate lease endpoints. Restore AOSP IProducerListener attach callback ABI (needsAttachNotify) required by stock vendor libmivk.so."
+      "sha256": "634099ef7dde4fff8cf8b23d8b983c19c9de0a00202040c015ebc30e95d368bc",
+      "purpose": "Connect active FOD display and camera FPS integration; match the actual SystemUI UDFPS overlay layer name so FOD input visibility reaches the stock touch HAL. Omit the removed display APK's frame-rate lease endpoints. Restore AOSP IProducerListener attach callback ABI (needsAttachNotify) required by stock vendor libmivk.so. Add foreground-app libgui frame-rate limiter controlled by sys.warsaw.fps_limit so InputFPS can be enforced before Novatek interpolation."
     },
     {
       "project": "frameworks/opt/telephony",

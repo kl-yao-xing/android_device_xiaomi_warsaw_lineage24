@@ -30,6 +30,9 @@ sys.camera.mind.dropcache                  u:object_r:warsaw_cameramind_prop:s0
 sys.camera.mind.swappiness                 u:object_r:warsaw_cameramind_prop:s0
 persist.sys.miui.camera.cameramind.supported u:object_r:warsaw_cameramind_prop:s0 exact bool
 
+# Foreground-app frame-rate limiter requested by WarsawDisplayEnhance.
+sys.warsaw.fps_limit u:object_r:warsaw_fps_limit_prop:s0 exact string
+
 # Match the OTA label for the public USB/product market name.
 ro.product.marketname u:object_r:build_prop:s0 exact string
 

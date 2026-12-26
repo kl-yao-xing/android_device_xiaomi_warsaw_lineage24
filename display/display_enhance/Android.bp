@@ -6,6 +6,10 @@ android_app {
     platform_apis: true,
     certificate: "platform",
     privileged: true,
+    static_libs: [
+        "androidx.appcompat_appcompat",
+        "com.google.android.material_material",
+    ],
     required: ["privapp-permissions-warsaw-displayenhance.xml"],
 }
 

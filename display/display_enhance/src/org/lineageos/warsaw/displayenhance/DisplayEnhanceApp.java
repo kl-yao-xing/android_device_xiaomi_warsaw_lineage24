@@ -7,6 +7,8 @@ import android.os.PowerManager;
 import android.os.UserManager;
 import android.util.Log;
 
+import com.google.android.material.color.DynamicColors;
+
 import java.util.List;
 
 public class DisplayEnhanceApp extends Application {
@@ -17,6 +19,7 @@ public class DisplayEnhanceApp extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+        DynamicColors.applyToActivitiesIfAvailable(this);
         startMonitor(this);
     }
 
@@ -48,6 +51,7 @@ public class DisplayEnhanceApp extends Application {
         int lastTargetFps = 0;
         int lastGexMode = 0;
         boolean applied = false;
+        FpsLimitController.clear();
 
         while (true) {
             try {
@@ -60,6 +64,7 @@ public class DisplayEnhanceApp extends Application {
                 boolean ldsr = false;
                 boolean memc = false;
                 boolean sdr2hdr = false;
+                boolean limitFps = false;
                 int inputFps = 0;
                 int targetFps = 0;
                 int gexMode = 0;
@@ -77,9 +82,16 @@ public class DisplayEnhanceApp extends Application {
                                     Prefs.KEY_INPUT_FPS, Prefs.DEFAULT_INPUT_FPS);
                             targetFps = Prefs.intValue(context, pkg,
                                     Prefs.KEY_TARGET_FPS, Prefs.DEFAULT_TARGET_FPS);
+                            limitFps = Prefs.flag(context, pkg, Prefs.KEY_LIMIT_FPS);
                         }
                     }
                     NovatekClient.updateScreenIfNeeded(context);
+                }
+
+                if (!screenOn || pkg == null || !memc || !limitFps) {
+                    FpsLimitController.clear();
+                } else {
+                    FpsLimitController.update(context, pkg, inputFps);
                 }
 
                 if (!applied || ldsr != lastLdsr || memc != lastMemc

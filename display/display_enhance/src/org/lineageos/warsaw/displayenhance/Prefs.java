@@ -8,6 +8,7 @@ public final class Prefs {
     public static final String KEY_LDSR = "ldsr";
     public static final String KEY_MEMC = "memc";
     public static final String KEY_SDR2HDR = "sdr2hdr";
+    public static final String KEY_LIMIT_FPS = "limit_fps";
     public static final String KEY_INPUT_FPS = "input_fps";
     public static final String KEY_TARGET_FPS = "target_fps";
 

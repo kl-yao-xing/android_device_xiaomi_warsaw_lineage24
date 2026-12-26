@@ -1,12 +1,12 @@
 package org.lineageos.warsaw.displayenhance;
 
-import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import android.graphics.Color;
+import android.graphics.drawable.Drawable;
 import android.graphics.Insets;
 import android.os.Bundle;
 import android.text.Editable;
@@ -17,11 +17,16 @@ import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.widget.ArrayAdapter;
 import android.widget.BaseAdapter;
-import android.widget.CheckBox;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.ListView;
 import android.widget.Spinner;
 import android.widget.TextView;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.materialswitch.MaterialSwitch;
 
 import java.text.Collator;
 import java.util.ArrayList;
@@ -31,7 +36,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-public class DisplayEnhanceActivity extends Activity {
+public class DisplayEnhanceActivity extends AppCompatActivity {
     private static final int[] INPUT_FPS_VALUES = {
             24, 30, 39, 40, 45, 48, 54, 55, 60, 62, 71, 72, 82, 92
     };
@@ -47,16 +52,20 @@ public class DisplayEnhanceActivity extends Activity {
     private static final class AppEntry {
         final String packageName;
         final String label;
+        final Drawable icon;
 
-        AppEntry(String packageName, String label) {
+        AppEntry(String packageName, String label, Drawable icon) {
             this.packageName = packageName;
             this.label = label;
+            this.icon = icon;
         }
     }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        getWindow().setStatusBarColor(Color.TRANSPARENT);
+        getWindow().setNavigationBarColor(Color.TRANSPARENT);
         setContentView(R.layout.activity_display_enhance);
 
         final View root = findViewById(R.id.root);
@@ -102,15 +111,17 @@ public class DisplayEnhanceActivity extends Activity {
 
     private void showConfigDialog(AppEntry entry) {
         View content = LayoutInflater.from(this).inflate(R.layout.dialog_app_profile, null);
-        CheckBox ldsr = content.findViewById(R.id.ldsr_check);
-        CheckBox memc = content.findViewById(R.id.memc_check);
-        CheckBox sdr2hdr = content.findViewById(R.id.sdr2hdr_check);
+        MaterialSwitch ldsr = content.findViewById(R.id.ldsr_check);
+        MaterialSwitch memc = content.findViewById(R.id.memc_check);
+        MaterialSwitch limitFps = content.findViewById(R.id.limit_fps_check);
+        MaterialSwitch sdr2hdr = content.findViewById(R.id.sdr2hdr_check);
         Spinner inputFps = content.findViewById(R.id.input_fps);
         Spinner targetFps = content.findViewById(R.id.target_fps);
 
         ldsr.setChecked(Prefs.flag(this, entry.packageName, Prefs.KEY_LDSR));
         memc.setChecked(Prefs.flag(this, entry.packageName, Prefs.KEY_MEMC));
         sdr2hdr.setChecked(Prefs.flag(this, entry.packageName, Prefs.KEY_SDR2HDR));
+        limitFps.setChecked(Prefs.flag(this, entry.packageName, Prefs.KEY_LIMIT_FPS));
 
         inputFps.setAdapter(makeFpsAdapter(INPUT_FPS_VALUES));
         targetFps.setAdapter(makeFpsAdapter(TARGET_FPS_VALUES));
@@ -124,13 +135,18 @@ public class DisplayEnhanceActivity extends Activity {
                 indexOf(TARGET_FPS_VALUES, Prefs.DEFAULT_TARGET_FPS, 0)));
 
         Runnable updateFpsEnabled = () -> {
-            inputFps.setEnabled(memc.isChecked());
-            targetFps.setEnabled(memc.isChecked());
+            boolean enabled = memc.isChecked();
+            inputFps.setEnabled(enabled);
+            targetFps.setEnabled(enabled);
+            limitFps.setEnabled(enabled);
+            if (!enabled) {
+                limitFps.setChecked(false);
+            }
         };
         memc.setOnCheckedChangeListener((buttonView, isChecked) -> updateFpsEnabled.run());
         updateFpsEnabled.run();
 
-        new AlertDialog.Builder(this)
+        new MaterialAlertDialogBuilder(this)
                 .setTitle(entry.label + "\n" + entry.packageName)
                 .setView(content)
                 .setPositiveButton(R.string.save, (dialog, which) -> {
@@ -140,6 +156,8 @@ public class DisplayEnhanceActivity extends Activity {
                             memc.isChecked());
                     Prefs.setFlag(this, entry.packageName, Prefs.KEY_SDR2HDR,
                             sdr2hdr.isChecked());
+                    Prefs.setFlag(this, entry.packageName, Prefs.KEY_LIMIT_FPS,
+                            memc.isChecked() && limitFps.isChecked());
                     int inputPos = inputFps.getSelectedItemPosition();
                     int targetPos = targetFps.getSelectedItemPosition();
                     if (inputPos < 0 || inputPos >= INPUT_FPS_VALUES.length) {
@@ -206,6 +224,14 @@ public class DisplayEnhanceActivity extends Activity {
             }
             sb.append(getString(R.string.summary_sdr2hdr));
         }
+        if (memc && Prefs.flag(this, entry.packageName, Prefs.KEY_LIMIT_FPS)) {
+            if (sb.length() > 0) {
+                sb.append(" · ");
+            }
+            int input = Prefs.intValue(this, entry.packageName,
+                    Prefs.KEY_INPUT_FPS, Prefs.DEFAULT_INPUT_FPS);
+            sb.append(getString(R.string.summary_limit, input));
+        }
         return sb.toString();
     }
 
@@ -226,7 +252,12 @@ public class DisplayEnhanceActivity extends Activity {
                 continue;
             }
             CharSequence label = info.loadLabel(pm);
-            entries.put(pkg, new AppEntry(pkg, label != null ? label.toString() : pkg));
+            Drawable icon = null;
+            try {
+                icon = info.loadIcon(pm);
+            } catch (Throwable ignored) {
+            }
+            entries.put(pkg, new AppEntry(pkg, label != null ? label.toString() : pkg, icon));
         }
 
         try {
@@ -237,8 +268,14 @@ public class DisplayEnhanceActivity extends Activity {
                     continue;
                 }
                 CharSequence label = ai.loadLabel(pm);
+                Drawable icon = null;
+                try {
+                    icon = ai.loadIcon(pm);
+                } catch (Throwable ignored) {
+                }
                 entries.put(ai.packageName,
-                        new AppEntry(ai.packageName, label != null ? label.toString() : ai.packageName));
+                        new AppEntry(ai.packageName,
+                                label != null ? label.toString() : ai.packageName, icon));
             }
         } catch (Throwable ignored) {
         }
@@ -292,6 +329,12 @@ public class DisplayEnhanceActivity extends Activity {
             ((TextView) view.findViewById(R.id.app_name)).setText(entry.label);
             ((TextView) view.findViewById(R.id.app_package)).setText(entry.packageName);
             ((TextView) view.findViewById(R.id.app_summary)).setText(summary(entry));
+            ImageView iconView = view.findViewById(R.id.app_icon);
+            if (entry.icon != null) {
+                iconView.setImageDrawable(entry.icon);
+            } else {
+                iconView.setImageResource(R.drawable.ic_display_enhance);
+            }
             return view;
         }
     }

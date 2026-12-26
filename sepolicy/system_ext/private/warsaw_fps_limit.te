@@ -1,0 +1,3 @@
+# The display-enhancement system app publishes "<uid>:<fps>" for libgui.
+set_prop(system_app, warsaw_fps_limit_prop)
+get_prop({ system_app platform_app untrusted_app_all }, warsaw_fps_limit_prop)
