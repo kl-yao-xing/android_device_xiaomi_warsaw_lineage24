@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<permissions>
+    <privapp-permissions package="org.lineageos.warsaw.displayenhance">
+        <permission name="android.permission.REAL_GET_TASKS" />
+        <permission name="android.permission.GET_TASKS" />
+    </privapp-permissions>
+</permissions>

@@ -1,0 +1,17 @@
+android_app {
+    name: "WarsawDisplayEnhance",
+    srcs: ["src/**/*.java"],
+    resource_dirs: ["res"],
+    manifest: "AndroidManifest.xml",
+    platform_apis: true,
+    certificate: "platform",
+    privileged: true,
+    required: ["privapp-permissions-warsaw-displayenhance.xml"],
+}
+
+prebuilt_etc_xml {
+    name: "privapp-permissions-warsaw-displayenhance.xml",
+    src: "privapp-permissions-warsaw-displayenhance.xml",
+    filename_from_src: true,
+    sub_dir: "permissions",
+}

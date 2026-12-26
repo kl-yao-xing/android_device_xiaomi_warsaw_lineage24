@@ -1,0 +1,117 @@
+package org.lineageos.warsaw.displayenhance;
+
+import android.content.Context;
+import android.graphics.Point;
+import android.os.IBinder;
+import android.os.Parcel;
+import android.os.ServiceManager;
+import android.util.Log;
+import android.view.Display;
+import android.view.WindowManager;
+
+/**
+ * Talks to the stock Novatek display enhancement service.
+ *
+ * InvokeID 36 is the ASIC parameter command; MEMC is frame interpolation and
+ * LDSR is the super-resolution engine. InvokeID 61 carries panel geometry and
+ * rotation. The stock service is otherwise left running untouched.
+ */
+public final class NovatekClient {
+    private static final String TAG = "WarsawDisplayEnhance";
+    private static final String SERVICE =
+            "vendor.novatek.hardware.visdisplaysrv_v2.IVisdisplaysrv/default";
+    private static final String DESCRIPTOR =
+            "vendor.novatek.hardware.visdisplaysrv_v2.IVisdisplaysrv";
+    private static final int TRANSACTION_INVOKE_STR = 6;
+
+    private static IBinder sBinder;
+    private static int sScreenWidth = -1;
+    private static int sScreenHeight = -1;
+    private static int sOrientation = -1;
+    private static boolean sLoggedUnavailable;
+
+    private NovatekClient() {}
+
+    private static synchronized IBinder binder() {
+        if (sBinder == null || !sBinder.isBinderAlive()) {
+            sBinder = ServiceManager.getService(SERVICE);
+            if (sBinder == null && !sLoggedUnavailable) {
+                sLoggedUnavailable = true;
+                Log.w(TAG, "Novatek service unavailable: " + SERVICE);
+            } else if (sBinder != null) {
+                sLoggedUnavailable = false;
+            }
+        }
+        return sBinder;
+    }
+
+    private static synchronized boolean invoke(String command) {
+        IBinder b = binder();
+        if (b == null) {
+            return false;
+        }
+        Parcel data = Parcel.obtain();
+        Parcel reply = Parcel.obtain();
+        try {
+            data.writeInterfaceToken(DESCRIPTOR);
+            data.writeString(command);
+            boolean ok = b.transact(TRANSACTION_INVOKE_STR, data, reply, 0);
+            if (!ok) {
+                Log.w(TAG, "binder transaction failed: " + command);
+                sBinder = null;
+                return false;
+            }
+            Log.i(TAG, "invoke ok: " + command);
+            return true;
+        } catch (Throwable t) {
+            Log.w(TAG, "binder transaction exception", t);
+            sBinder = null;
+            return false;
+        } finally {
+            reply.recycle();
+            data.recycle();
+        }
+    }
+
+    public static boolean applyEnhance(boolean ldsr, boolean memc) {
+        String command = "InvokeID:36, MEMC:" + (memc ? 1 : 0)
+                + ", LDSR:" + (ldsr ? 1 : 0) + ", SDR2HDR:0";
+        return invoke(command);
+    }
+
+    @SuppressWarnings("deprecation")
+    public static void updateScreenIfNeeded(Context context) {
+        WindowManager wm = (WindowManager) context.getSystemService(Context.WINDOW_SERVICE);
+        if (wm == null) {
+            return;
+        }
+        Display display = wm.getDefaultDisplay();
+        if (display == null) {
+            return;
+        }
+        Point size = new Point();
+        display.getRealSize(size);
+        int rotation = display.getRotation();
+        boolean portrait = rotation == Display.ROTATION_0
+                || rotation == Display.ROTATION_180;
+        int naturalWidth = portrait ? size.x : size.y;
+        int naturalHeight = portrait ? size.y : size.x;
+
+        synchronized (NovatekClient.class) {
+            if (naturalWidth == sScreenWidth && naturalHeight == sScreenHeight
+                    && rotation == sOrientation) {
+                return;
+            }
+        }
+
+        String command = "InvokeID:61, screenWidth:" + naturalWidth
+                + ", screenHeight:" + naturalHeight + ", orientation:" + rotation;
+        if (invoke(command)) {
+            synchronized (NovatekClient.class) {
+                sScreenWidth = naturalWidth;
+                sScreenHeight = naturalHeight;
+                sOrientation = rotation;
+            }
+        }
+    }
+}

@@ -81,6 +81,12 @@ PRODUCT_VENDOR_PROPERTIES += \
     ro.recovery.usb.adb.pid=4E11 \
     ro.recovery.usb.fastboot.pid=D00D
 
+# Per-app Novatek display enhancement (LDSR super resolution + MEMC frame
+# interpolation) driven by a persistent system application.
+PRODUCT_PACKAGES += \
+    WarsawDisplayEnhance \
+    privapp-permissions-warsaw-displayenhance.xml
+
 include $(DEVICE_PATH)/configs/build/source-replacements.mk
 include $(DEVICE_PATH)/configs/build/stock-symlinks/stock-symlinks.mk
 

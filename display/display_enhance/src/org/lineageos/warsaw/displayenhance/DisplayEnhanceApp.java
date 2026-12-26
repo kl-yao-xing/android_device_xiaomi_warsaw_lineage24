@@ -1,0 +1,105 @@
+package org.lineageos.warsaw.displayenhance;
+
+import android.app.ActivityManager;
+import android.app.Application;
+import android.content.Context;
+import android.os.PowerManager;
+import android.util.Log;
+
+import java.util.List;
+
+public class DisplayEnhanceApp extends Application {
+    private static final String TAG = "WarsawDisplayEnhance";
+    private static boolean sStarted;
+    private static volatile boolean sLoggedTaskDenied;
+
+    @Override
+    public void onCreate() {
+        super.onCreate();
+        startMonitor(this);
+    }
+
+    public static void startMonitor(Context context) {
+        synchronized (DisplayEnhanceApp.class) {
+            if (sStarted) {
+                return;
+            }
+            sStarted = true;
+            final Context app = context.getApplicationContext();
+            Thread thread = new Thread(() -> monitorLoop(app),
+                    "DisplayEnhanceMonitor");
+            thread.setDaemon(true);
+            thread.start();
+        }
+    }
+
+    private static void monitorLoop(Context context) {
+        ActivityManager am = (ActivityManager) context.getSystemService(
+                Context.ACTIVITY_SERVICE);
+        PowerManager pm = (PowerManager) context.getSystemService(
+                Context.POWER_SERVICE);
+        boolean lastLdsr = false;
+        boolean lastMemc = false;
+        boolean applied = false;
+
+        while (true) {
+            try {
+                boolean screenOn = pm == null || pm.isInteractive();
+                String pkg = null;
+                boolean ldsr = false;
+                boolean memc = false;
+                if (screenOn) {
+                    pkg = topPackage(am);
+                    if (pkg != null && Prefs.masterEnabled(context)) {
+                        ldsr = Prefs.flag(context, pkg, Prefs.KEY_LDSR);
+                        memc = Prefs.flag(context, pkg, Prefs.KEY_MEMC);
+                    }
+                    NovatekClient.updateScreenIfNeeded(context);
+                }
+
+                if (!applied || ldsr != lastLdsr || memc != lastMemc) {
+                    boolean ok = NovatekClient.applyEnhance(ldsr, memc);
+                    if (ok) {
+                        lastLdsr = ldsr;
+                        lastMemc = memc;
+                        applied = true;
+                        Log.i(TAG, "profile pkg=" + pkg + " ldsr=" + ldsr
+                                + " memc=" + memc);
+                    }
+                }
+                Thread.sleep(300);
+            } catch (InterruptedException e) {
+                return;
+            } catch (Throwable t) {
+                Log.w(TAG, "monitor loop error", t);
+                try {
+                    Thread.sleep(1000);
+                } catch (InterruptedException e) {
+                    return;
+                }
+            }
+        }
+    }
+
+    @SuppressWarnings("deprecation")
+    private static String topPackage(ActivityManager am) {
+        if (am == null) {
+            return null;
+        }
+        try {
+            List<ActivityManager.RunningTaskInfo> tasks = am.getRunningTasks(1);
+            if (tasks != null && !tasks.isEmpty()) {
+                ActivityManager.RunningTaskInfo info = tasks.get(0);
+                if (info.topActivity != null) {
+                    return info.topActivity.getPackageName();
+                }
+            }
+        } catch (SecurityException e) {
+            if (!sLoggedTaskDenied) {
+                sLoggedTaskDenied = true;
+                Log.w(TAG, "getRunningTasks denied", e);
+            }
+        }
+        return null;
+    }
+}

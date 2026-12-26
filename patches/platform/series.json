@@ -1,7 +1,14 @@
 {
   "scope": "Companion platform changes for the pinned LineageOS 24.0 manifest. Apply once to the recorded base revisions.",
-  "snapshot_date": "2026-12-23",
+  "snapshot_date": "2026-12-26",
   "projects": [
+    {
+      "project": "bionic",
+      "base_revision": "6936358bb0a3cbd608eb0e8fc89d167d339396c4",
+      "patch": "bionic__libc.patch",
+      "sha256": "53e414bc0b4780763604b7433ce48d3823d7ed805e9934fb67a8757f3229d9e8",
+      "purpose": "Stop hiding service.adb.root from app-side libc reads; the property is legitimately reset to 0 by the Sui supervisor, and hiding only half of the view made DuckDetector report a mapped/libc mismatch."
+    },
     {
       "project": "bootable/recovery",
       "base_revision": "c63f99d737d97004d97dcbe3b905e3d077d6c0cd",

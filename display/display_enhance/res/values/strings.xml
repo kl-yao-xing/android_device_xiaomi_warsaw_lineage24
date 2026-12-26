@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">显示增强</string>
+    <string name="subtitle">按前台应用自动切换独立显示芯片的超分辨率与插帧</string>
+    <string name="master_enable">启用显示增强</string>
+    <string name="search_hint">搜索应用</string>
+    <string name="ldsr">超分</string>
+    <string name="memc">插帧</string>
+</resources>
