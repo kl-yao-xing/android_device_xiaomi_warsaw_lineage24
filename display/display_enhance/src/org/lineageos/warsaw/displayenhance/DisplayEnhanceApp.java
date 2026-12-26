@@ -43,6 +43,9 @@ public class DisplayEnhanceApp extends Application {
                 Context.USER_SERVICE);
         boolean lastLdsr = false;
         boolean lastMemc = false;
+        boolean lastSdr2hdr = false;
+        int lastInputFps = 0;
+        int lastTargetFps = 0;
         boolean applied = false;
 
         while (true) {
@@ -55,23 +58,40 @@ public class DisplayEnhanceApp extends Application {
                 String pkg = null;
                 boolean ldsr = false;
                 boolean memc = false;
+                boolean sdr2hdr = false;
+                int inputFps = 0;
+                int targetFps = 0;
                 if (screenOn) {
                     pkg = topPackage(am);
-                    if (pkg != null && Prefs.masterEnabled(context)) {
+                    if (pkg != null) {
                         ldsr = Prefs.flag(context, pkg, Prefs.KEY_LDSR);
                         memc = Prefs.flag(context, pkg, Prefs.KEY_MEMC);
+                        sdr2hdr = Prefs.flag(context, pkg, Prefs.KEY_SDR2HDR);
+                        if (memc) {
+                            inputFps = Prefs.intValue(context, pkg,
+                                    Prefs.KEY_INPUT_FPS, Prefs.DEFAULT_INPUT_FPS);
+                            targetFps = Prefs.intValue(context, pkg,
+                                    Prefs.KEY_TARGET_FPS, Prefs.DEFAULT_TARGET_FPS);
+                        }
                     }
                     NovatekClient.updateScreenIfNeeded(context);
                 }
 
-                if (!applied || ldsr != lastLdsr || memc != lastMemc) {
-                    boolean ok = NovatekClient.applyEnhance(ldsr, memc);
+                if (!applied || ldsr != lastLdsr || memc != lastMemc
+                        || sdr2hdr != lastSdr2hdr
+                        || (memc && (inputFps != lastInputFps || targetFps != lastTargetFps))) {
+                    boolean ok = NovatekClient.applyEnhance(ldsr, memc, sdr2hdr,
+                            inputFps, targetFps);
                     if (ok) {
                         lastLdsr = ldsr;
                         lastMemc = memc;
+                        lastSdr2hdr = sdr2hdr;
+                        lastInputFps = inputFps;
+                        lastTargetFps = targetFps;
                         applied = true;
                         Log.i(TAG, "profile pkg=" + pkg + " ldsr=" + ldsr
-                                + " memc=" + memc);
+                                + " memc=" + memc + " sdr2hdr=" + sdr2hdr
+                                + " inputFps=" + inputFps + " targetFps=" + targetFps);
                     }
                 }
                 Thread.sleep(300);

@@ -1,9 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">显示增强</string>
-    <string name="subtitle">按前台应用自动切换独立显示芯片的超分辨率与插帧</string>
-    <string name="master_enable">启用显示增强</string>
+    <string name="subtitle">按应用独立配置，默认全部关闭；点击应用编辑。面板刷新率由系统 scene 控制。</string>
     <string name="search_hint">搜索应用</string>
     <string name="ldsr">超分</string>
     <string name="memc">插帧</string>
+    <string name="ldsr_long">超分辨率（LDSR）</string>
+    <string name="memc_long">插帧（MEMC）</string>
+    <string name="sdr2hdr_long">SDR2HDR 增强</string>
+    <string name="input_fps_label">输入帧率（游戏实际渲染 FPS）</string>
+    <string name="target_fps_label">目标帧率（插帧输出 FPS）</string>
+    <string name="profile_note">InputFPS 填游戏实际渲染帧率，TargetFPS 填插帧输出帧率；两者是 Novatek 服务支持的离散值。本应用不修改面板刷新率。部分应用/视频内容开启超分或插帧可能异常，出现异常请关闭对应选项。</string>
+    <string name="summary_off">全部关闭</string>
+    <string name="summary_ldsr">超分</string>
+    <string name="summary_memc">插帧</string>
+    <string name="summary_sdr2hdr">SDR2HDR</string>
+    <string name="save">保存</string>
+    <string name="cancel">取消</string>
 </resources>

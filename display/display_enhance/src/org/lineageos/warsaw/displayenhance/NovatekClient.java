@@ -13,9 +13,17 @@ import android.view.WindowManager;
 /**
  * Talks to the stock Novatek display enhancement service.
  *
- * InvokeID 36 is the ASIC parameter command; MEMC is frame interpolation and
- * LDSR is the super-resolution engine. InvokeID 61 carries panel geometry and
- * rotation. The stock service is otherwise left running untouched.
+ * InvokeID 36 is the ASIC parameter command:
+ *   - MEMC: frame interpolation on/off
+ *   - InputFPS: actual render FPS of the foreground content
+ *   - TargetFPS: interpolation output FPS
+ *   - LDSR: super resolution on/off
+ *   - SDR2HDR: SDR to HDR enhancement on/off
+ *
+ * The top-level "Fps" field in InvokeID 36 is not the render FPS (the service
+ * stores it in a small scene code field); panel refresh is controlled by the
+ * system scene and is deliberately not changed here. InvokeID 61 only carries
+ * panel geometry and rotation.
  */
 public final class NovatekClient {
     private static final String TAG = "WarsawDisplayEnhance";
@@ -74,9 +82,13 @@ public final class NovatekClient {
         }
     }
 
-    public static boolean applyEnhance(boolean ldsr, boolean memc) {
+    public static boolean applyEnhance(boolean ldsr, boolean memc, boolean sdr2hdr,
+                                       int inputFps, int targetFps) {
         String command = "InvokeID:36, MEMC:" + (memc ? 1 : 0)
-                + ", LDSR:" + (ldsr ? 1 : 0) + ", SDR2HDR:0";
+                + ", LDSR:" + (ldsr ? 1 : 0)
+                + ", SDR2HDR:" + (sdr2hdr ? 1 : 0)
+                + ", InputFPS:" + (memc ? inputFps : 0)
+                + ", TargetFPS:" + (memc ? targetFps : 0);
         return invoke(command);
     }
 
