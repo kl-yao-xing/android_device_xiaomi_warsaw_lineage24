@@ -7,6 +7,7 @@ import android.os.Parcel;
 import android.os.ServiceManager;
 import android.util.Log;
 import android.view.Display;
+import android.view.Surface;
 import android.view.WindowManager;
 
 /**
@@ -95,8 +96,8 @@ public final class NovatekClient {
             return;
         }
         int rotation = display.getRotation();
-        boolean portrait = rotation == Display.ROTATION_0
-                || rotation == Display.ROTATION_180;
+        boolean portrait = rotation == Surface.ROTATION_0
+                || rotation == Surface.ROTATION_180;
         int naturalWidth = portrait ? size.x : size.y;
         int naturalHeight = portrait ? size.y : size.x;
 
