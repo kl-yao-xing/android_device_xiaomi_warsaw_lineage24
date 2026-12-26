@@ -91,6 +91,9 @@ public final class NovatekClient {
         }
         Point size = new Point();
         display.getRealSize(size);
+        if (size.x <= 0 || size.y <= 0) {
+            return;
+        }
         int rotation = display.getRotation();
         boolean portrait = rotation == Display.ROTATION_0
                 || rotation == Display.ROTATION_180;

@@ -4,6 +4,7 @@ import android.app.ActivityManager;
 import android.app.Application;
 import android.content.Context;
 import android.os.PowerManager;
+import android.os.UserManager;
 import android.util.Log;
 
 import java.util.List;
@@ -38,12 +39,18 @@ public class DisplayEnhanceApp extends Application {
                 Context.ACTIVITY_SERVICE);
         PowerManager pm = (PowerManager) context.getSystemService(
                 Context.POWER_SERVICE);
+        UserManager um = (UserManager) context.getSystemService(
+                Context.USER_SERVICE);
         boolean lastLdsr = false;
         boolean lastMemc = false;
         boolean applied = false;
 
         while (true) {
             try {
+                if (um != null && !um.isUserUnlocked()) {
+                    Thread.sleep(500);
+                    continue;
+                }
                 boolean screenOn = pm == null || pm.isInteractive();
                 String pkg = null;
                 boolean ldsr = false;
