@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">显示增强</string>
-    <string name="subtitle">按应用独立配置，默认全部关闭；点击应用编辑。面板刷新率由系统 scene 控制。</string>
+    <string name="subtitle">按应用独立配置，默认全部关闭；点击应用编辑。已知游戏会自动使用对应游戏场景；面板刷新率由系统 scene 控制。</string>
     <string name="search_hint">搜索应用</string>
     <string name="ldsr">超分</string>
     <string name="memc">插帧</string>
@@ -10,7 +10,7 @@
     <string name="sdr2hdr_long">SDR2HDR 增强</string>
     <string name="input_fps_label">输入帧率（游戏实际渲染 FPS）</string>
     <string name="target_fps_label">目标帧率（插帧输出 FPS）</string>
-    <string name="profile_note">InputFPS 填游戏实际渲染帧率，TargetFPS 填插帧输出帧率；两者是 Novatek 服务支持的离散值。本应用不修改面板刷新率。部分应用/视频内容开启超分或插帧可能异常，出现异常请关闭对应选项。</string>
+    <string name="profile_note">InputFPS 填游戏实际渲染帧率，TargetFPS 填插帧输出帧率；两者是 Novatek 服务支持的离散值，且 TargetFPS 需与当前面板刷新率一致（例如 Scene 给绝区零设 120Hz 时选 TargetFPS 120）。本应用不修改面板刷新率。4 倍插帧（如 30→120）可能产生果冻效应，建议优先尝试 30→60 或 60→120。视频应用（如哔哩哔哩）开启超分可能花屏/错位，建议只在游戏开启超分；出现异常请关闭对应选项。</string>
     <string name="summary_off">全部关闭</string>
     <string name="summary_ldsr">超分</string>
     <string name="summary_memc">插帧</string>

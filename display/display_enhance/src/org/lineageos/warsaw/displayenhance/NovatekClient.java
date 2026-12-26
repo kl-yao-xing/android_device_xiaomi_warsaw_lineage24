@@ -14,11 +14,16 @@ import android.view.WindowManager;
  * Talks to the stock Novatek display enhancement service.
  *
  * InvokeID 36 is the ASIC parameter command:
- *   - MEMC: frame interpolation on/off
+ *   - MEMC / MEMCMode: frame interpolation on/off and mode (mode 1 is the
+ *     normal stock tuning; mode 0 is not effective for the GEX game scenes)
  *   - InputFPS: actual render FPS of the foreground content
  *   - TargetFPS: interpolation output FPS
- *   - LDSR: super resolution on/off
+ *   - LDSR / LDSRMode: super resolution on/off and mode (mode 1)
  *   - SDR2HDR: SDR to HDR enhancement on/off
+ *   - GEX/GEXMode: game scene override. Games use a per-title scene (the
+ *     GEXMode value is the scene NNID from ASICScene.xml); video/general apps
+ *     use GEXMode 0. Without this, MEMC/LDSR only configure the generic video
+ *     scene and game layers are not enhanced.
  *
  * The top-level "Fps" field in InvokeID 36 is not the render FPS (the service
  * stores it in a small scene code field); panel refresh is controlled by the
@@ -70,6 +75,13 @@ public final class NovatekClient {
                 sBinder = null;
                 return false;
             }
+            int status = reply.readInt();
+            int ret = reply.readInt();
+            if (status != 0 || ret != 0) {
+                Log.w(TAG, "invoke rejected: status=" + status + " ret=" + ret
+                        + " " + command);
+                return false;
+            }
             Log.i(TAG, "invoke ok: " + command);
             return true;
         } catch (Throwable t) {
@@ -83,10 +95,14 @@ public final class NovatekClient {
     }
 
     public static boolean applyEnhance(boolean ldsr, boolean memc, boolean sdr2hdr,
-                                       int inputFps, int targetFps) {
+                                       int inputFps, int targetFps, int gexMode) {
         String command = "InvokeID:36, MEMC:" + (memc ? 1 : 0)
+                + ", MEMCMode:" + (memc ? 1 : 0)
                 + ", LDSR:" + (ldsr ? 1 : 0)
+                + ", LDSRMode:" + (ldsr ? 1 : 0)
                 + ", SDR2HDR:" + (sdr2hdr ? 1 : 0)
+                + ", GEX:" + (gexMode > 0 ? 1 : 0)
+                + ", GEXMode:" + Math.max(0, gexMode)
                 + ", InputFPS:" + (memc ? inputFps : 0)
                 + ", TargetFPS:" + (memc ? targetFps : 0);
         return invoke(command);

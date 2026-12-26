@@ -46,6 +46,7 @@ public class DisplayEnhanceApp extends Application {
         boolean lastSdr2hdr = false;
         int lastInputFps = 0;
         int lastTargetFps = 0;
+        int lastGexMode = 0;
         boolean applied = false;
 
         while (true) {
@@ -61,12 +62,16 @@ public class DisplayEnhanceApp extends Application {
                 boolean sdr2hdr = false;
                 int inputFps = 0;
                 int targetFps = 0;
+                int gexMode = 0;
                 if (screenOn) {
                     pkg = topPackage(am);
                     if (pkg != null) {
                         ldsr = Prefs.flag(context, pkg, Prefs.KEY_LDSR);
                         memc = Prefs.flag(context, pkg, Prefs.KEY_MEMC);
                         sdr2hdr = Prefs.flag(context, pkg, Prefs.KEY_SDR2HDR);
+                        if (ldsr || memc || sdr2hdr) {
+                            gexMode = Prefs.gexModeForPackage(pkg);
+                        }
                         if (memc) {
                             inputFps = Prefs.intValue(context, pkg,
                                     Prefs.KEY_INPUT_FPS, Prefs.DEFAULT_INPUT_FPS);
@@ -79,18 +84,21 @@ public class DisplayEnhanceApp extends Application {
 
                 if (!applied || ldsr != lastLdsr || memc != lastMemc
                         || sdr2hdr != lastSdr2hdr
+                        || gexMode != lastGexMode
                         || (memc && (inputFps != lastInputFps || targetFps != lastTargetFps))) {
                     boolean ok = NovatekClient.applyEnhance(ldsr, memc, sdr2hdr,
-                            inputFps, targetFps);
+                            inputFps, targetFps, gexMode);
                     if (ok) {
                         lastLdsr = ldsr;
                         lastMemc = memc;
                         lastSdr2hdr = sdr2hdr;
+                        lastGexMode = gexMode;
                         lastInputFps = inputFps;
                         lastTargetFps = targetFps;
                         applied = true;
                         Log.i(TAG, "profile pkg=" + pkg + " ldsr=" + ldsr
                                 + " memc=" + memc + " sdr2hdr=" + sdr2hdr
+                                + " gexMode=" + gexMode
                                 + " inputFps=" + inputFps + " targetFps=" + targetFps);
                     }
                 }

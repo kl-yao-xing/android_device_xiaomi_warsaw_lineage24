@@ -37,4 +37,34 @@ public final class Prefs {
     public static void setInt(Context context, String packageName, String key, int value) {
         get(context).edit().putInt(key + ":" + packageName, value).apply();
     }
+
+    /**
+     * Per-title game scene NNID from /odm/etc/dqe/ASICScene.xml.  The Novatek
+     * service selects GEX_* scenes by this value; video/general apps use 0.
+     */
+    public static int gexModeForPackage(String packageName) {
+        if (packageName == null) {
+            return 0;
+        }
+        switch (packageName) {
+            case "com.miHoYo.Yuanshen":       // GEX_GENSHIN
+                return 1;
+            case "com.miHoYo.Nap":            // GEX_ZERO (绝区零)
+                return 2;
+            case "com.miHoYo.hkrpg":          // GEX_STAR
+                return 3;
+            case "com.tencent.tmgp.sgame":    // GEX_HONOR
+                return 4;
+            case "com.tencent.tmgp.pubgmhd":  // GEX_PUBG
+                return 5;
+            case "tv.danmaku.bili":           // GEX_ANIME_VIDEO
+                return 6;
+            case "com.tencent.KiHan":         // GEX_FIRE
+                return 7;
+            case "com.tencent.tmgp.dfm":      // GEX_DELTAFORCE
+                return 8;
+            default:
+                return 0;
+        }
+    }
 }
