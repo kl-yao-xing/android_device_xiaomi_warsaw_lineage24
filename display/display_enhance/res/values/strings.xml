@@ -1,23 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">显示增强</string>
-    <string name="subtitle">按应用独立配置，默认全部关闭；点击应用编辑。已知游戏会自动使用对应游戏场景；开启“输入限帧”后才会把应用实际限制到所选 Input FPS；面板刷新率仍由系统 scene 控制。</string>
+    <string name="subtitle">按应用独立配置，默认全部关闭；自动识别旋转、分辨率、刷新率与屏幕开关。云控内已有模型的应用使用云控参数，其他应用使用通用参数并默认走 DP2 路径。</string>
     <string name="search_hint">搜索应用</string>
     <string name="ldsr">超分</string>
     <string name="memc">插帧</string>
     <string name="ldsr_long">超分辨率（LDSR）</string>
     <string name="memc_long">插帧（MEMC）</string>
     <string name="sdr2hdr_long">SDR2HDR 增强</string>
+    <string name="video_mode_long">视频软件模式</string>
+    <string name="video_mode_note">仅横屏生效：进入横屏后等待 1 秒，自动读取视频输出帧率与屏幕刷新率作为插帧输入/目标帧率；该模式下不启用应用输入限帧。退出横屏或离开应用自动关闭。</string>
     <string name="limit_fps_long">输入限帧（限制到 Input FPS）</string>
-    <string name="limit_fps_note">开启后由系统 libgui 把当前前台应用实际限制到上方选择的 Input FPS，仅对该应用进程生效，默认关闭。例如要让 55→165 真正生效，需要选择 Input FPS 55、Target FPS 165 并开启此开关。</string>
-    <string name="input_fps_label">输入帧率（游戏实际渲染 FPS）</string>
-    <string name="target_fps_label">目标帧率（插帧输出 FPS）</string>
-    <string name="profile_note">InputFPS 填游戏实际渲染帧率，TargetFPS 填插帧输出帧率；两者是 Novatek 服务支持的离散值，且 TargetFPS 需与当前面板刷新率一致（例如 Scene 给绝区零设 120Hz 时选 TargetFPS 120）。本应用不修改面板刷新率。4 倍插帧（如 30→120）可能产生果冻效应，建议优先尝试 30→60 或 60→120。视频应用（如哔哩哔哩）开启超分可能花屏/错位，建议只在游戏开启超分；出现异常请关闭对应选项。勾选“输入限帧”后，libgui 才会把应用实际限制到 Input FPS，55→165 需要 Input FPS 55、Target FPS 165 且开启该选项。</string>
+    <string name="limit_fps_note">开启后由系统 libgui 把当前前台应用实际限制到上方选择的 Input FPS，仅对该应用进程生效，默认关闭；视频软件模式下自动读取帧率，不使用此项。</string>
+    <string name="input_fps_label">输入帧率（游戏/内容实际渲染 FPS）</string>
+    <string name="category_cloud">已匹配云控适配模型：开启功能时使用云控参数，可自定义开关及高级参数。</string>
+    <string name="category_generic">未匹配云控适配模型：开启任意增强时默认使用通用参数并走 DP2 路径（GEX=1，GEXMode=2）。</string>
+    <string name="category_cloud_short">云控</string>
+    <string name="category_generic_short">通用</string>
+    <string name="advanced_title">高级参数</string>
+    <string name="advanced_note">留空或无效时使用默认值；支持十进制或 0x 十六进制。云控未提供 GEX 的应用默认 GEXMode=2（DP2）。目标帧率自动跟随面板刷新率。</string>
+    <string name="mode_memc">MEMCMode</string>
+    <string name="mode_ldsr">LDSRMode</string>
+    <string name="mode_ldsr_v2">LDSRV2Mode（Dejaggy/超分模式）</string>
+    <string name="mode_sdr2hdr">SDR2HDRMode</string>
+    <string name="mode_gex">GEXMode（0=关闭 GEX；2=默认 DP2）</string>
+    <string name="profile_note">仅启用所选开关；切换应用、旋转、改变分辨率/刷新率、锁屏或切到竖屏（视频模式）会先关闭 D2 再按新状态重新应用，避免 DB3/DP2 路径残留。出现异常可关闭对应选项或退出应用重进。4 倍插帧（如 30→120）可能产生果冻效应，建议优先尝试 30→60 或 60→120。</string>
     <string name="summary_off">全部关闭</string>
     <string name="summary_ldsr">超分</string>
-    <string name="summary_memc">插帧</string>
+    <string name="summary_memc">插帧 %1$d→自动</string>
     <string name="summary_sdr2hdr">SDR2HDR</string>
+    <string name="summary_video">视频模式</string>
     <string name="summary_limit">限帧 %1$d</string>
     <string name="save">保存</string>
     <string name="cancel">取消</string>
+    <string name="reset_defaults">恢复默认</string>
 </resources>

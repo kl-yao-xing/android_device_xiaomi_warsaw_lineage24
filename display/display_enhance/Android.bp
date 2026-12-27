@@ -2,6 +2,7 @@ android_app {
     name: "WarsawDisplayEnhance",
     srcs: ["src/**/*.java"],
     resource_dirs: ["res"],
+    asset_dirs: ["assets"],
     manifest: "AndroidManifest.xml",
     platform_apis: true,
     certificate: "platform",

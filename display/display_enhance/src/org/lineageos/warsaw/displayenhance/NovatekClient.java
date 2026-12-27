@@ -11,24 +11,9 @@ import android.view.Surface;
 import android.view.WindowManager;
 
 /**
- * Talks to the stock Novatek display enhancement service.
- *
- * InvokeID 36 is the ASIC parameter command:
- *   - MEMC / MEMCMode: frame interpolation on/off and mode (mode 1 is the
- *     normal stock tuning; mode 0 is not effective for the GEX game scenes)
- *   - InputFPS: actual render FPS of the foreground content
- *   - TargetFPS: interpolation output FPS
- *   - LDSR / LDSRMode: super resolution on/off and mode (mode 1)
- *   - SDR2HDR: SDR to HDR enhancement on/off
- *   - GEX/GEXMode: game scene override. Games use a per-title scene (the
- *     GEXMode value is the scene NNID from ASICScene.xml); video/general apps
- *     use GEXMode 0. Without this, MEMC/LDSR only configure the generic video
- *     scene and game layers are not enhanced.
- *
- * The top-level "Fps" field in InvokeID 36 is not the render FPS (the service
- * stores it in a small scene code field); panel refresh is controlled by the
- * system scene and is deliberately not changed here. InvokeID 61 only carries
- * panel geometry and rotation.
+ * Talks to the stock Novatek display enhancement service (InvokeID 36 and 61).
+ * The command carries the full mode set so both the generic DP2 path and the
+ * cloud-tuned GEX paths are reproduced exactly.
  */
 public final class NovatekClient {
     private static final String TAG = "WarsawDisplayEnhance";
@@ -94,34 +79,72 @@ public final class NovatekClient {
         }
     }
 
-    public static boolean applyEnhance(boolean ldsr, boolean memc, boolean sdr2hdr,
-                                       int inputFps, int targetFps, int gexMode) {
-        String command = "InvokeID:36, MEMC:" + (memc ? 1 : 0)
-                + ", MEMCMode:" + (memc ? 1 : 0)
-                + ", LDSR:" + (ldsr ? 1 : 0)
-                + ", LDSRMode:" + (ldsr ? 1 : 0)
-                + ", SDR2HDR:" + (sdr2hdr ? 1 : 0)
-                + ", GEX:" + (gexMode > 0 ? 1 : 0)
-                + ", GEXMode:" + Math.max(0, gexMode)
-                + ", InputFPS:" + (memc ? inputFps : 0)
-                + ", TargetFPS:" + (memc ? targetFps : 0);
+    public static boolean applyOff() {
+        return invoke("InvokeID:36, Category:0, InputFPS:0, TargetFPS:0"
+                + ", MEMC:0, MEMCMode:0, LDSR:0, LDSRMode:0, LDSRV2Mode:0"
+                + ", SDR2HDR:0, SDR2HDRMode:0, Sharpness:0, SharpnessMode:0"
+                + ", 3DLUT:0, 3DLUTMode:0, GEX:0, GEXMode:0, EMV:0, EMVMode:0");
+    }
+
+    public static boolean applyEnhance(Profile p) {
+        if (p == null || !p.anyFeature()) {
+            return applyOff();
+        }
+        String command = "InvokeID:36, Category:0"
+                + ", InputFPS:" + (p.memc ? p.inputFps : 0)
+                + ", TargetFPS:" + (p.memc ? p.targetFps : 0)
+                + ", MEMC:" + (p.memc ? 1 : 0)
+                + ", MEMCMode:" + (p.memc ? p.memcMode : 0)
+                + ", LDSR:" + (p.ldsr ? 1 : 0)
+                + ", LDSRMode:" + (p.ldsr ? p.ldsrMode : 0)
+                + ", LDSRV2Mode:" + (p.ldsr ? p.ldsrV2Mode : 0)
+                + ", SDR2HDR:" + (p.sdr2hdr ? 1 : 0)
+                + ", SDR2HDRMode:" + (p.sdr2hdr ? p.sdr2hdrMode : 0)
+                + ", GEX:" + (p.gexMode > 0 ? 1 : 0)
+                + ", GEXMode:" + (p.gexMode > 0 ? p.gexMode : 0);
         return invoke(command);
     }
 
     @SuppressWarnings("deprecation")
-    public static void updateScreenIfNeeded(Context context) {
+    public static int currentPanelRefreshRate(Context context) {
         WindowManager wm = (WindowManager) context.getSystemService(Context.WINDOW_SERVICE);
         if (wm == null) {
-            return;
+            return 0;
         }
         Display display = wm.getDefaultDisplay();
         if (display == null) {
-            return;
+            return 0;
+        }
+        try {
+            Display.Mode mode = display.getMode();
+            float refresh = mode != null ? mode.getRefreshRate() : display.getRefreshRate();
+            if (refresh <= 0) {
+                return 0;
+            }
+            return Math.round(refresh);
+        } catch (Throwable t) {
+            return 0;
+        }
+    }
+
+    /**
+     * Push current natural panel geometry and rotation (InvokeID:61) when any
+     * of them changes.  Returns true when a new command was sent.
+     */
+    @SuppressWarnings("deprecation")
+    public static boolean updateScreenIfNeeded(Context context) {
+        WindowManager wm = (WindowManager) context.getSystemService(Context.WINDOW_SERVICE);
+        if (wm == null) {
+            return false;
+        }
+        Display display = wm.getDefaultDisplay();
+        if (display == null) {
+            return false;
         }
         Point size = new Point();
         display.getRealSize(size);
         if (size.x <= 0 || size.y <= 0) {
-            return;
+            return false;
         }
         int rotation = display.getRotation();
         boolean portrait = rotation == Surface.ROTATION_0
@@ -132,7 +155,7 @@ public final class NovatekClient {
         synchronized (NovatekClient.class) {
             if (naturalWidth == sScreenWidth && naturalHeight == sScreenHeight
                     && rotation == sOrientation) {
-                return;
+                return false;
             }
         }
 
@@ -144,6 +167,8 @@ public final class NovatekClient {
                 sScreenHeight = naturalHeight;
                 sOrientation = rotation;
             }
+            return true;
         }
+        return false;
     }
 }

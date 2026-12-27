@@ -40,9 +40,6 @@ public class DisplayEnhanceActivity extends AppCompatActivity {
     private static final int[] INPUT_FPS_VALUES = {
             24, 30, 39, 40, 45, 48, 54, 55, 60, 62, 71, 72, 82, 92
     };
-    private static final int[] TARGET_FPS_VALUES = {
-            24, 30, 60, 90, 120, 144, 165, 185
-    };
 
     private final ArrayList<AppEntry> mAllApps = new ArrayList<>();
     private final ArrayList<AppEntry> mFilteredApps = new ArrayList<>();
@@ -85,6 +82,7 @@ public class DisplayEnhanceActivity extends AppCompatActivity {
         });
 
         loadApps();
+        sortApps();
         applyFilter();
         mSearch.addTextChangedListener(new TextWatcher() {
             @Override
@@ -109,68 +107,125 @@ public class DisplayEnhanceActivity extends AppCompatActivity {
         return insets;
     }
 
+    private static String formatMode(int value) {
+        return String.format(Locale.ROOT, "0x%X", value);
+    }
+
+    private static int parseMode(EditText field, int fallback) {
+        if (field == null) {
+            return fallback;
+        }
+        String text = field.getText().toString().trim();
+        if (text.isEmpty()) {
+            return fallback;
+        }
+        try {
+            long value;
+            if (text.startsWith("0x") || text.startsWith("0X")) {
+                value = Long.parseLong(text.substring(2), 16);
+            } else {
+                value = Long.parseLong(text, 10);
+            }
+            return (int) value;
+        } catch (NumberFormatException e) {
+            return fallback;
+        }
+    }
+
     private void showConfigDialog(AppEntry entry) {
+        final String pkg = entry.packageName;
+        final boolean official = CloudConfig.isOfficial(this, pkg);
+        final CloudConfig.Params defaults = Prefs.loadParams(this, pkg);
+
         View content = LayoutInflater.from(this).inflate(R.layout.dialog_app_profile, null);
+        TextView categoryNote = content.findViewById(R.id.category_note);
         MaterialSwitch ldsr = content.findViewById(R.id.ldsr_check);
         MaterialSwitch memc = content.findViewById(R.id.memc_check);
         MaterialSwitch limitFps = content.findViewById(R.id.limit_fps_check);
         MaterialSwitch sdr2hdr = content.findViewById(R.id.sdr2hdr_check);
+        MaterialSwitch videoMode = content.findViewById(R.id.video_mode_check);
+        TextView videoNote = content.findViewById(R.id.video_mode_note);
         Spinner inputFps = content.findViewById(R.id.input_fps);
-        Spinner targetFps = content.findViewById(R.id.target_fps);
+        EditText memcMode = content.findViewById(R.id.memc_mode);
+        EditText ldsrMode = content.findViewById(R.id.ldsr_mode);
+        EditText ldsrV2Mode = content.findViewById(R.id.ldsr_v2_mode);
+        EditText sdr2hdrMode = content.findViewById(R.id.sdr2hdr_mode);
+        EditText gexMode = content.findViewById(R.id.gex_mode);
 
-        ldsr.setChecked(Prefs.flag(this, entry.packageName, Prefs.KEY_LDSR));
-        memc.setChecked(Prefs.flag(this, entry.packageName, Prefs.KEY_MEMC));
-        sdr2hdr.setChecked(Prefs.flag(this, entry.packageName, Prefs.KEY_SDR2HDR));
-        limitFps.setChecked(Prefs.flag(this, entry.packageName, Prefs.KEY_LIMIT_FPS));
+        categoryNote.setText(official ? R.string.category_cloud
+                : R.string.category_generic);
+        int videoVisibility = official ? View.GONE : View.VISIBLE;
+        videoMode.setVisibility(videoVisibility);
+        if (videoNote != null) {
+            videoNote.setVisibility(videoVisibility);
+        }
+
+        ldsr.setChecked(Prefs.flag(this, pkg, Prefs.KEY_LDSR));
+        memc.setChecked(Prefs.flag(this, pkg, Prefs.KEY_MEMC));
+        sdr2hdr.setChecked(Prefs.flag(this, pkg, Prefs.KEY_SDR2HDR));
+        limitFps.setChecked(Prefs.flag(this, pkg, Prefs.KEY_LIMIT_FPS));
+        videoMode.setChecked(!official && Prefs.flag(this, pkg, Prefs.KEY_VIDEO_MODE));
 
         inputFps.setAdapter(makeFpsAdapter(INPUT_FPS_VALUES));
-        targetFps.setAdapter(makeFpsAdapter(TARGET_FPS_VALUES));
-        int savedInput = Prefs.intValue(this, entry.packageName,
-                Prefs.KEY_INPUT_FPS, Prefs.DEFAULT_INPUT_FPS);
-        int savedTarget = Prefs.intValue(this, entry.packageName,
-                Prefs.KEY_TARGET_FPS, Prefs.DEFAULT_TARGET_FPS);
+        int savedInput = Prefs.intValue(this, pkg, Prefs.KEY_INPUT_FPS,
+                defaults.inputFps > 0 ? defaults.inputFps : Prefs.DEFAULT_INPUT_FPS);
         inputFps.setSelection(indexOf(INPUT_FPS_VALUES, savedInput,
-                indexOf(INPUT_FPS_VALUES, Prefs.DEFAULT_INPUT_FPS, 0)));
-        targetFps.setSelection(indexOf(TARGET_FPS_VALUES, savedTarget,
-                indexOf(TARGET_FPS_VALUES, Prefs.DEFAULT_TARGET_FPS, 0)));
+                indexOf(INPUT_FPS_VALUES,
+                        defaults.inputFps > 0 ? defaults.inputFps : Prefs.DEFAULT_INPUT_FPS, 0)));
 
-        Runnable updateFpsEnabled = () -> {
-            boolean enabled = memc.isChecked();
-            inputFps.setEnabled(enabled);
-            targetFps.setEnabled(enabled);
-            limitFps.setEnabled(enabled);
-            if (!enabled) {
+        memcMode.setText(formatMode(defaults.memcMode));
+        ldsrMode.setText(formatMode(defaults.ldsrMode));
+        ldsrV2Mode.setText(formatMode(defaults.ldsrV2Mode));
+        sdr2hdrMode.setText(formatMode(defaults.sdr2hdrMode));
+        gexMode.setText(formatMode(defaults.gexMode));
+
+        Runnable updateEnabled = () -> {
+            boolean video = !official && videoMode.isChecked();
+            boolean memcOn = memc.isChecked();
+            inputFps.setEnabled(memcOn && !video);
+            limitFps.setEnabled(memcOn && !video);
+            if (!memcOn || video) {
                 limitFps.setChecked(false);
             }
         };
-        memc.setOnCheckedChangeListener((buttonView, isChecked) -> updateFpsEnabled.run());
-        updateFpsEnabled.run();
+        memc.setOnCheckedChangeListener((buttonView, isChecked) -> updateEnabled.run());
+        videoMode.setOnCheckedChangeListener((buttonView, isChecked) -> updateEnabled.run());
+        updateEnabled.run();
 
         new MaterialAlertDialogBuilder(this)
-                .setTitle(entry.label + "\n" + entry.packageName)
+                .setTitle(entry.label + "\n" + pkg)
                 .setView(content)
                 .setPositiveButton(R.string.save, (dialog, which) -> {
-                    Prefs.setFlag(this, entry.packageName, Prefs.KEY_LDSR,
-                            ldsr.isChecked());
-                    Prefs.setFlag(this, entry.packageName, Prefs.KEY_MEMC,
-                            memc.isChecked());
-                    Prefs.setFlag(this, entry.packageName, Prefs.KEY_SDR2HDR,
-                            sdr2hdr.isChecked());
-                    Prefs.setFlag(this, entry.packageName, Prefs.KEY_LIMIT_FPS,
-                            memc.isChecked() && limitFps.isChecked());
+                    boolean video = !official && videoMode.isChecked();
+                    Prefs.setFlag(this, pkg, Prefs.KEY_LDSR, ldsr.isChecked());
+                    Prefs.setFlag(this, pkg, Prefs.KEY_MEMC, memc.isChecked());
+                    Prefs.setFlag(this, pkg, Prefs.KEY_SDR2HDR, sdr2hdr.isChecked());
+                    Prefs.setFlag(this, pkg, Prefs.KEY_LIMIT_FPS,
+                            memc.isChecked() && limitFps.isChecked() && !video);
+                    Prefs.setFlag(this, pkg, Prefs.KEY_VIDEO_MODE, video);
                     int inputPos = inputFps.getSelectedItemPosition();
-                    int targetPos = targetFps.getSelectedItemPosition();
                     if (inputPos < 0 || inputPos >= INPUT_FPS_VALUES.length) {
                         inputPos = indexOf(INPUT_FPS_VALUES, Prefs.DEFAULT_INPUT_FPS, 0);
                     }
-                    if (targetPos < 0 || targetPos >= TARGET_FPS_VALUES.length) {
-                        targetPos = indexOf(TARGET_FPS_VALUES, Prefs.DEFAULT_TARGET_FPS, 0);
-                    }
-                    Prefs.setInt(this, entry.packageName, Prefs.KEY_INPUT_FPS,
+                    Prefs.setInt(this, pkg, Prefs.KEY_INPUT_FPS,
                             INPUT_FPS_VALUES[inputPos]);
-                    Prefs.setInt(this, entry.packageName, Prefs.KEY_TARGET_FPS,
-                            TARGET_FPS_VALUES[targetPos]);
-                    mAdapter.notifyDataSetChanged();
+                    Prefs.setInt(this, pkg, Prefs.KEY_MEMC_MODE,
+                            parseMode(memcMode, defaults.memcMode));
+                    Prefs.setInt(this, pkg, Prefs.KEY_LDSR_MODE,
+                            parseMode(ldsrMode, defaults.ldsrMode));
+                    Prefs.setInt(this, pkg, Prefs.KEY_LDSR_V2_MODE,
+                            parseMode(ldsrV2Mode, defaults.ldsrV2Mode));
+                    Prefs.setInt(this, pkg, Prefs.KEY_SDR2HDR_MODE,
+                            parseMode(sdr2hdrMode, defaults.sdr2hdrMode));
+                    Prefs.setInt(this, pkg, Prefs.KEY_GEX_MODE,
+                            parseMode(gexMode, defaults.gexMode));
+                    sortApps();
+                    applyFilter();
+                })
+                .setNeutralButton(R.string.reset_defaults, (dialog, which) -> {
+                    Prefs.resetPackage(this, pkg);
+                    sortApps();
+                    applyFilter();
                 })
                 .setNegativeButton(R.string.cancel, null)
                 .show();
@@ -197,40 +252,37 @@ public class DisplayEnhanceActivity extends AppCompatActivity {
     }
 
     private String summary(AppEntry entry) {
-        boolean ldsr = Prefs.flag(this, entry.packageName, Prefs.KEY_LDSR);
-        boolean memc = Prefs.flag(this, entry.packageName, Prefs.KEY_MEMC);
-        boolean sdr2hdr = Prefs.flag(this, entry.packageName, Prefs.KEY_SDR2HDR);
-        if (!ldsr && !memc && !sdr2hdr) {
-            return getString(R.string.summary_off);
+        String pkg = entry.packageName;
+        boolean official = CloudConfig.isOfficial(this, pkg);
+        boolean ldsr = Prefs.flag(this, pkg, Prefs.KEY_LDSR);
+        boolean memc = Prefs.flag(this, pkg, Prefs.KEY_MEMC);
+        boolean sdr2hdr = Prefs.flag(this, pkg, Prefs.KEY_SDR2HDR);
+        boolean video = !official && Prefs.flag(this, pkg, Prefs.KEY_VIDEO_MODE);
+        String category = getString(official ? R.string.category_cloud_short
+                : R.string.category_generic_short);
+        if (!ldsr && !memc && !sdr2hdr && !video) {
+            return category + " · " + getString(R.string.summary_off);
         }
-        StringBuilder sb = new StringBuilder();
+        StringBuilder sb = new StringBuilder(category);
         if (ldsr) {
-            sb.append(getString(R.string.summary_ldsr));
+            sb.append(" · ").append(getString(R.string.summary_ldsr));
         }
         if (memc) {
-            if (sb.length() > 0) {
-                sb.append(" · ");
-            }
-            int input = Prefs.intValue(this, entry.packageName,
-                    Prefs.KEY_INPUT_FPS, Prefs.DEFAULT_INPUT_FPS);
-            int target = Prefs.intValue(this, entry.packageName,
-                    Prefs.KEY_TARGET_FPS, Prefs.DEFAULT_TARGET_FPS);
-            sb.append(getString(R.string.summary_memc))
-                    .append(' ').append(input).append("→").append(target);
+            int input = Prefs.intValue(this, pkg, Prefs.KEY_INPUT_FPS,
+                    Prefs.defaultInputFps(this, pkg));
+            sb.append(" · ").append(getString(R.string.summary_memc, input));
         }
         if (sdr2hdr) {
-            if (sb.length() > 0) {
-                sb.append(" · ");
-            }
-            sb.append(getString(R.string.summary_sdr2hdr));
+            sb.append(" · ").append(getString(R.string.summary_sdr2hdr));
         }
-        if (memc && Prefs.flag(this, entry.packageName, Prefs.KEY_LIMIT_FPS)) {
-            if (sb.length() > 0) {
-                sb.append(" · ");
-            }
-            int input = Prefs.intValue(this, entry.packageName,
-                    Prefs.KEY_INPUT_FPS, Prefs.DEFAULT_INPUT_FPS);
-            sb.append(getString(R.string.summary_limit, input));
+        if (video) {
+            sb.append(" · ").append(getString(R.string.summary_video));
+        }
+        if (memc && !video
+                && Prefs.flag(this, pkg, Prefs.KEY_LIMIT_FPS)) {
+            int input = Prefs.intValue(this, pkg, Prefs.KEY_INPUT_FPS,
+                    Prefs.defaultInputFps(this, pkg));
+            sb.append(" · ").append(getString(R.string.summary_limit, input));
         }
         return sb.toString();
     }
@@ -281,9 +333,19 @@ public class DisplayEnhanceActivity extends AppCompatActivity {
         }
 
         mAllApps.addAll(entries.values());
+    }
+
+    private void sortApps() {
         Collator collator = Collator.getInstance(
                 getResources().getConfiguration().getLocales().get(0));
-        Collections.sort(mAllApps, (a, b) -> collator.compare(a.label, b.label));
+        Collections.sort(mAllApps, (a, b) -> {
+            boolean ae = Prefs.isConfigured(this, a.packageName);
+            boolean be = Prefs.isConfigured(this, b.packageName);
+            if (ae != be) {
+                return ae ? -1 : 1;
+            }
+            return collator.compare(a.label, b.label);
+        });
     }
 
     private void applyFilter() {

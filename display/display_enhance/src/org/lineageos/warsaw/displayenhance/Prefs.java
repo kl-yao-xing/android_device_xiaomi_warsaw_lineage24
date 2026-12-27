@@ -11,9 +11,21 @@ public final class Prefs {
     public static final String KEY_LIMIT_FPS = "limit_fps";
     public static final String KEY_INPUT_FPS = "input_fps";
     public static final String KEY_TARGET_FPS = "target_fps";
+    public static final String KEY_VIDEO_MODE = "video_mode";
+    public static final String KEY_MEMC_MODE = "memc_mode";
+    public static final String KEY_LDSR_MODE = "ldsr_mode";
+    public static final String KEY_LDSR_V2_MODE = "ldsr_v2_mode";
+    public static final String KEY_SDR2HDR_MODE = "sdr2hdr_mode";
+    public static final String KEY_GEX_MODE = "gex_mode";
 
     public static final int DEFAULT_INPUT_FPS = 55;
     public static final int DEFAULT_TARGET_FPS = 165;
+
+    private static final String[] PACKAGE_KEYS = {
+            KEY_LDSR, KEY_MEMC, KEY_SDR2HDR, KEY_LIMIT_FPS, KEY_INPUT_FPS,
+            KEY_TARGET_FPS, KEY_VIDEO_MODE, KEY_MEMC_MODE, KEY_LDSR_MODE,
+            KEY_LDSR_V2_MODE, KEY_SDR2HDR_MODE, KEY_GEX_MODE
+    };
 
     private Prefs() {}
 
@@ -39,33 +51,47 @@ public final class Prefs {
         get(context).edit().putInt(key + ":" + packageName, value).apply();
     }
 
+    public static int defaultInputFps(Context context, String packageName) {
+        return CloudConfig.defaultParams(context, packageName).inputFps;
+    }
+
     /**
-     * Per-title game scene NNID from /odm/etc/dqe/ASICScene.xml.  The Novatek
-     * service selects GEX_* scenes by this value; video/general apps use 0.
+     * Load the effective mode parameters for a package: cloud/generic defaults
+     * overridden by values explicitly saved in the per-app dialog.
      */
-    public static int gexModeForPackage(String packageName) {
-        if (packageName == null) {
-            return 0;
+    public static CloudConfig.Params loadParams(Context context, String packageName) {
+        CloudConfig.Params p = CloudConfig.defaultParams(context, packageName);
+        SharedPreferences sp = get(context);
+        p.memcMode = sp.getInt(KEY_MEMC_MODE + ":" + packageName, p.memcMode);
+        p.ldsrMode = sp.getInt(KEY_LDSR_MODE + ":" + packageName, p.ldsrMode);
+        p.ldsrV2Mode = sp.getInt(KEY_LDSR_V2_MODE + ":" + packageName, p.ldsrV2Mode);
+        p.sdr2hdrMode = sp.getInt(KEY_SDR2HDR_MODE + ":" + packageName, p.sdr2hdrMode);
+        p.gexMode = sp.getInt(KEY_GEX_MODE + ":" + packageName, p.gexMode);
+        p.inputFps = sp.getInt(KEY_INPUT_FPS + ":" + packageName, p.inputFps);
+        if (p.gexMode > 0) {
+            p.gex = 1;
+        } else {
+            p.gex = 0;
         }
-        switch (packageName) {
-            case "com.miHoYo.Yuanshen":       // GEX_GENSHIN
-                return 1;
-            case "com.miHoYo.Nap":            // GEX_ZERO (绝区零)
-                return 2;
-            case "com.miHoYo.hkrpg":          // GEX_STAR
-                return 3;
-            case "com.tencent.tmgp.sgame":    // GEX_HONOR
-                return 4;
-            case "com.tencent.tmgp.pubgmhd":  // GEX_PUBG
-                return 5;
-            case "tv.danmaku.bili":           // GEX_ANIME_VIDEO
-                return 6;
-            case "com.tencent.KiHan":         // GEX_FIRE
-                return 7;
-            case "com.tencent.tmgp.dfm":      // GEX_DELTAFORCE
-                return 8;
-            default:
-                return 0;
+        return p;
+    }
+
+    /**
+     * True when the package has at least one enhancement switch enabled.
+     * Used to pin configured apps at the top of the list.
+     */
+    public static boolean isConfigured(Context context, String packageName) {
+        return flag(context, packageName, KEY_LDSR)
+                || flag(context, packageName, KEY_MEMC)
+                || flag(context, packageName, KEY_SDR2HDR)
+                || flag(context, packageName, KEY_VIDEO_MODE);
+    }
+
+    public static void resetPackage(Context context, String packageName) {
+        SharedPreferences.Editor editor = get(context).edit();
+        for (String key : PACKAGE_KEYS) {
+            editor.remove(key + ":" + packageName);
         }
+        editor.apply();
     }
 }

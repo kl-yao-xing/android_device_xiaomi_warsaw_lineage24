@@ -3,3 +3,9 @@
 allow system_app hal_visdisplaysrv_service:service_manager find;
 allow system_app hal_visdisplaysrv_server:binder { call transfer };
 allow system_app hal_visdisplaysrv_server:fd use;
+
+# Video-app mode reads SurfaceFlinger layer frame statistics.
+allow system_app surfaceflinger_service:service_manager find;
+allow system_app surfaceflinger:binder { call transfer };
+allow platform_app surfaceflinger_service:service_manager find;
+allow platform_app surfaceflinger:binder { call transfer };

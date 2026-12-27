@@ -3,5 +3,6 @@
     <privapp-permissions package="org.lineageos.warsaw.displayenhance">
         <permission name="android.permission.REAL_GET_TASKS" />
         <permission name="android.permission.GET_TASKS" />
+        <permission name="android.permission.DUMP" />
     </privapp-permissions>
 </permissions>
