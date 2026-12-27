@@ -8,6 +8,7 @@
     <string name="ldsr_long">超分辨率（LDSR）</string>
     <string name="memc_long">插帧（MEMC）</string>
     <string name="sdr2hdr_long">SDR2HDR 增强</string>
+    <string name="sharpness_long">锐化 / 抗锯齿（Sharpness）</string>
     <string name="video_mode_long">视频软件模式</string>
     <string name="video_mode_note">仅横屏生效：进入横屏后等待 1 秒，自动读取视频输出帧率与屏幕刷新率作为插帧输入/目标帧率；该模式下不启用应用输入限帧。退出横屏或离开应用自动关闭。</string>
     <string name="limit_fps_long">输入限帧（限制到 Input FPS）</string>
@@ -18,17 +19,19 @@
     <string name="category_cloud_short">云控</string>
     <string name="category_generic_short">通用</string>
     <string name="advanced_title">高级参数</string>
-    <string name="advanced_note">留空或无效时使用默认值；支持十进制或 0x 十六进制。云控未提供 GEX 的应用默认 GEXMode=2（DP2）。目标帧率自动跟随面板刷新率。</string>
+    <string name="advanced_note">留空或无效时使用默认值；支持十进制或 0x 十六进制。云控未提供 GEX 的应用默认 GEXMode=2（DP2）；云控未开启锐化的应用手动开关时 SharpnessMode 自动切换 1/0。目标帧率自动跟随面板刷新率。</string>
     <string name="mode_memc">MEMCMode</string>
     <string name="mode_ldsr">LDSRMode</string>
     <string name="mode_ldsr_v2">LDSRV2Mode（Dejaggy/超分模式）</string>
     <string name="mode_sdr2hdr">SDR2HDRMode</string>
+    <string name="mode_sharpness">SharpnessMode</string>
     <string name="mode_gex">GEXMode（0=关闭 GEX；2=默认 DP2）</string>
     <string name="profile_note">仅启用所选开关；切换应用、旋转、改变分辨率/刷新率、锁屏或切到竖屏（视频模式）会先关闭 D2 再按新状态重新应用，避免 DB3/DP2 路径残留。出现异常可关闭对应选项或退出应用重进。4 倍插帧（如 30→120）可能产生果冻效应，建议优先尝试 30→60 或 60→120。</string>
     <string name="summary_off">全部关闭</string>
     <string name="summary_ldsr">超分</string>
     <string name="summary_memc">插帧 %1$d→自动</string>
     <string name="summary_sdr2hdr">SDR2HDR</string>
+    <string name="summary_sharpness">锐化</string>
     <string name="summary_video">视频模式</string>
     <string name="summary_limit">限帧 %1$d</string>
     <string name="save">保存</string>

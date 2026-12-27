@@ -7,6 +7,7 @@ public final class Profile {
     public boolean ldsr;
     public boolean memc;
     public boolean sdr2hdr;
+    public boolean sharpness;
     public boolean limitFps;
     public boolean videoMode;
 
@@ -16,6 +17,7 @@ public final class Profile {
     public int ldsrMode;
     public int ldsrV2Mode;
     public int sdr2hdrMode;
+    public int sharpnessMode;
     public int gex;
     public int gexMode;
 
@@ -27,6 +29,7 @@ public final class Profile {
         p.ldsr = Prefs.flag(context, packageName, Prefs.KEY_LDSR);
         p.memc = Prefs.flag(context, packageName, Prefs.KEY_MEMC);
         p.sdr2hdr = Prefs.flag(context, packageName, Prefs.KEY_SDR2HDR);
+        p.sharpness = Prefs.flag(context, packageName, Prefs.KEY_SHARPNESS);
         p.videoMode = !CloudConfig.isOfficial(context, packageName)
                 && Prefs.flag(context, packageName, Prefs.KEY_VIDEO_MODE);
         p.inputFps = modes.inputFps;
@@ -35,6 +38,12 @@ public final class Profile {
         p.ldsrMode = modes.ldsrMode;
         p.ldsrV2Mode = modes.ldsrV2Mode;
         p.sdr2hdrMode = modes.sdr2hdrMode;
+        p.sharpnessMode = modes.sharpnessMode;
+        if (p.sharpness && p.sharpnessMode <= 0) {
+            // Cloud entries without sharpening (e.g. ZZZ) fall back to mode 1
+            // when the user enables sharpening manually.
+            p.sharpnessMode = 1;
+        }
         p.gexMode = modes.gexMode;
         p.gex = modes.gexMode > 0 ? 1 : 0;
         p.limitFps = Prefs.flag(context, packageName, Prefs.KEY_LIMIT_FPS)
@@ -43,7 +52,7 @@ public final class Profile {
     }
 
     public boolean anyFeature() {
-        return ldsr || memc || sdr2hdr;
+        return ldsr || memc || sdr2hdr || sharpness;
     }
 
     /**
@@ -52,7 +61,8 @@ public final class Profile {
      * never switches directly between DB3 and DP2/GEX paths.
      */
     public boolean sameD2(Profile o) {
-        if (o == null || ldsr != o.ldsr || memc != o.memc || sdr2hdr != o.sdr2hdr) {
+        if (o == null || ldsr != o.ldsr || memc != o.memc || sdr2hdr != o.sdr2hdr
+                || sharpness != o.sharpness) {
             return false;
         }
         if (ldsr && (ldsrMode != o.ldsrMode || ldsrV2Mode != o.ldsrV2Mode)) {
@@ -65,7 +75,10 @@ public final class Profile {
         if (sdr2hdr && sdr2hdrMode != o.sdr2hdrMode) {
             return false;
         }
-        if ((ldsr || memc || sdr2hdr)
+        if (sharpness && sharpnessMode != o.sharpnessMode) {
+            return false;
+        }
+        if ((ldsr || memc || sdr2hdr || sharpness)
                 && (gex != o.gex || gexMode != o.gexMode)) {
             return false;
         }
@@ -76,6 +89,7 @@ public final class Profile {
         return "ldsr=" + ldsr + "(" + ldsrMode + "," + ldsrV2Mode + ")"
                 + " memc=" + memc + "(" + memcMode + "," + inputFps + "->" + targetFps + ")"
                 + " sdr2hdr=" + sdr2hdr + "(" + sdr2hdrMode + ")"
+                + " sharpness=" + sharpness + "(" + sharpnessMode + ")"
                 + " gex=" + gex + "(" + gexMode + ") limit=" + limitFps
                 + " video=" + videoMode;
     }

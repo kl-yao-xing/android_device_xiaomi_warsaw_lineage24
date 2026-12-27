@@ -8,6 +8,7 @@ public final class Prefs {
     public static final String KEY_LDSR = "ldsr";
     public static final String KEY_MEMC = "memc";
     public static final String KEY_SDR2HDR = "sdr2hdr";
+    public static final String KEY_SHARPNESS = "sharpness";
     public static final String KEY_LIMIT_FPS = "limit_fps";
     public static final String KEY_INPUT_FPS = "input_fps";
     public static final String KEY_TARGET_FPS = "target_fps";
@@ -16,15 +17,16 @@ public final class Prefs {
     public static final String KEY_LDSR_MODE = "ldsr_mode";
     public static final String KEY_LDSR_V2_MODE = "ldsr_v2_mode";
     public static final String KEY_SDR2HDR_MODE = "sdr2hdr_mode";
+    public static final String KEY_SHARPNESS_MODE = "sharpness_mode";
     public static final String KEY_GEX_MODE = "gex_mode";
 
     public static final int DEFAULT_INPUT_FPS = 55;
     public static final int DEFAULT_TARGET_FPS = 165;
 
     private static final String[] PACKAGE_KEYS = {
-            KEY_LDSR, KEY_MEMC, KEY_SDR2HDR, KEY_LIMIT_FPS, KEY_INPUT_FPS,
+            KEY_LDSR, KEY_MEMC, KEY_SDR2HDR, KEY_SHARPNESS, KEY_LIMIT_FPS, KEY_INPUT_FPS,
             KEY_TARGET_FPS, KEY_VIDEO_MODE, KEY_MEMC_MODE, KEY_LDSR_MODE,
-            KEY_LDSR_V2_MODE, KEY_SDR2HDR_MODE, KEY_GEX_MODE
+            KEY_LDSR_V2_MODE, KEY_SDR2HDR_MODE, KEY_SHARPNESS_MODE, KEY_GEX_MODE
     };
 
     private Prefs() {}
@@ -66,6 +68,7 @@ public final class Prefs {
         p.ldsrMode = sp.getInt(KEY_LDSR_MODE + ":" + packageName, p.ldsrMode);
         p.ldsrV2Mode = sp.getInt(KEY_LDSR_V2_MODE + ":" + packageName, p.ldsrV2Mode);
         p.sdr2hdrMode = sp.getInt(KEY_SDR2HDR_MODE + ":" + packageName, p.sdr2hdrMode);
+        p.sharpnessMode = sp.getInt(KEY_SHARPNESS_MODE + ":" + packageName, p.sharpnessMode);
         p.gexMode = sp.getInt(KEY_GEX_MODE + ":" + packageName, p.gexMode);
         p.inputFps = sp.getInt(KEY_INPUT_FPS + ":" + packageName, p.inputFps);
         if (p.gexMode > 0) {
@@ -84,6 +87,7 @@ public final class Prefs {
         return flag(context, packageName, KEY_LDSR)
                 || flag(context, packageName, KEY_MEMC)
                 || flag(context, packageName, KEY_SDR2HDR)
+                || flag(context, packageName, KEY_SHARPNESS)
                 || flag(context, packageName, KEY_VIDEO_MODE);
     }
 

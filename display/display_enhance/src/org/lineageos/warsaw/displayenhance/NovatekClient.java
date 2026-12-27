@@ -100,6 +100,8 @@ public final class NovatekClient {
                 + ", LDSRV2Mode:" + (p.ldsr ? p.ldsrV2Mode : 0)
                 + ", SDR2HDR:" + (p.sdr2hdr ? 1 : 0)
                 + ", SDR2HDRMode:" + (p.sdr2hdr ? p.sdr2hdrMode : 0)
+                + ", Sharpness:" + (p.sharpness ? 1 : 0)
+                + ", SharpnessMode:" + (p.sharpness ? p.sharpnessMode : 0)
                 + ", GEX:" + (p.gexMode > 0 ? 1 : 0)
                 + ", GEXMode:" + (p.gexMode > 0 ? p.gexMode : 0);
         return invoke(command);

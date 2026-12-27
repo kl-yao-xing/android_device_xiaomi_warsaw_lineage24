@@ -109,6 +109,12 @@ public final class CloudConfig {
         return p != null ? new Params(p) : null;
     }
 
+    /** True when the bundled cloud entry explicitly configures sharpening. */
+    public static boolean hasCloudSharpness(Context context, String packageName) {
+        Params p = cloudParams(context, packageName);
+        return p != null && (p.sharpness != 0 || p.sharpnessMode != 0);
+    }
+
     /**
      * Effective defaults for a package before user overrides.  Cloud apps use
      * their bundled cloud modes; cloud entries without GEX fields get the DP2

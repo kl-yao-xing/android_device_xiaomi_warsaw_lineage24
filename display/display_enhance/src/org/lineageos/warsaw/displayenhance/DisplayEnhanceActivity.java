@@ -136,6 +136,7 @@ public class DisplayEnhanceActivity extends AppCompatActivity {
         final String pkg = entry.packageName;
         final boolean official = CloudConfig.isOfficial(this, pkg);
         final CloudConfig.Params defaults = Prefs.loadParams(this, pkg);
+        final boolean cloudSharpness = CloudConfig.hasCloudSharpness(this, pkg);
 
         View content = LayoutInflater.from(this).inflate(R.layout.dialog_app_profile, null);
         TextView categoryNote = content.findViewById(R.id.category_note);
@@ -143,6 +144,7 @@ public class DisplayEnhanceActivity extends AppCompatActivity {
         MaterialSwitch memc = content.findViewById(R.id.memc_check);
         MaterialSwitch limitFps = content.findViewById(R.id.limit_fps_check);
         MaterialSwitch sdr2hdr = content.findViewById(R.id.sdr2hdr_check);
+        MaterialSwitch sharpness = content.findViewById(R.id.sharpness_check);
         MaterialSwitch videoMode = content.findViewById(R.id.video_mode_check);
         TextView videoNote = content.findViewById(R.id.video_mode_note);
         Spinner inputFps = content.findViewById(R.id.input_fps);
@@ -150,6 +152,7 @@ public class DisplayEnhanceActivity extends AppCompatActivity {
         EditText ldsrMode = content.findViewById(R.id.ldsr_mode);
         EditText ldsrV2Mode = content.findViewById(R.id.ldsr_v2_mode);
         EditText sdr2hdrMode = content.findViewById(R.id.sdr2hdr_mode);
+        EditText sharpnessMode = content.findViewById(R.id.sharpness_mode);
         EditText gexMode = content.findViewById(R.id.gex_mode);
 
         categoryNote.setText(official ? R.string.category_cloud
@@ -163,6 +166,7 @@ public class DisplayEnhanceActivity extends AppCompatActivity {
         ldsr.setChecked(Prefs.flag(this, pkg, Prefs.KEY_LDSR));
         memc.setChecked(Prefs.flag(this, pkg, Prefs.KEY_MEMC));
         sdr2hdr.setChecked(Prefs.flag(this, pkg, Prefs.KEY_SDR2HDR));
+        sharpness.setChecked(Prefs.flag(this, pkg, Prefs.KEY_SHARPNESS));
         limitFps.setChecked(Prefs.flag(this, pkg, Prefs.KEY_LIMIT_FPS));
         videoMode.setChecked(!official && Prefs.flag(this, pkg, Prefs.KEY_VIDEO_MODE));
 
@@ -177,7 +181,20 @@ public class DisplayEnhanceActivity extends AppCompatActivity {
         ldsrMode.setText(formatMode(defaults.ldsrMode));
         ldsrV2Mode.setText(formatMode(defaults.ldsrV2Mode));
         sdr2hdrMode.setText(formatMode(defaults.sdr2hdrMode));
+        int savedSharpnessMode = defaults.sharpnessMode;
+        if (Prefs.flag(this, pkg, Prefs.KEY_SHARPNESS)
+                && !cloudSharpness && savedSharpnessMode <= 0) {
+            savedSharpnessMode = 1;
+        }
+        sharpnessMode.setText(formatMode(savedSharpnessMode));
         gexMode.setText(formatMode(defaults.gexMode));
+
+        if (!cloudSharpness) {
+            // Cloud entries without sharpening (including ZZZ) have 0/0.
+            // Manually toggling sharpness switches SharpnessMode between 1 and 0.
+            sharpness.setOnCheckedChangeListener((buttonView, isChecked) ->
+                    sharpnessMode.setText(formatMode(isChecked ? 1 : 0)));
+        }
 
         Runnable updateEnabled = () -> {
             boolean video = !official && videoMode.isChecked();
@@ -200,6 +217,8 @@ public class DisplayEnhanceActivity extends AppCompatActivity {
                     Prefs.setFlag(this, pkg, Prefs.KEY_LDSR, ldsr.isChecked());
                     Prefs.setFlag(this, pkg, Prefs.KEY_MEMC, memc.isChecked());
                     Prefs.setFlag(this, pkg, Prefs.KEY_SDR2HDR, sdr2hdr.isChecked());
+                    boolean sharpnessOn = sharpness.isChecked();
+                    Prefs.setFlag(this, pkg, Prefs.KEY_SHARPNESS, sharpnessOn);
                     Prefs.setFlag(this, pkg, Prefs.KEY_LIMIT_FPS,
                             memc.isChecked() && limitFps.isChecked() && !video);
                     Prefs.setFlag(this, pkg, Prefs.KEY_VIDEO_MODE, video);
@@ -217,6 +236,19 @@ public class DisplayEnhanceActivity extends AppCompatActivity {
                             parseMode(ldsrV2Mode, defaults.ldsrV2Mode));
                     Prefs.setInt(this, pkg, Prefs.KEY_SDR2HDR_MODE,
                             parseMode(sdr2hdrMode, defaults.sdr2hdrMode));
+                    int sharpnessValue;
+                    if (cloudSharpness) {
+                        // Entries with cloud sharpening follow the cloud mode.
+                        sharpnessValue = parseMode(sharpnessMode, defaults.sharpnessMode);
+                    } else {
+                        // Entries without cloud sharpening use 1 when enabled
+                        // and 0 when disabled.
+                        sharpnessValue = sharpnessOn ? parseMode(sharpnessMode, 1) : 0;
+                        if (sharpnessOn && sharpnessValue <= 0) {
+                            sharpnessValue = 1;
+                        }
+                    }
+                    Prefs.setInt(this, pkg, Prefs.KEY_SHARPNESS_MODE, sharpnessValue);
                     Prefs.setInt(this, pkg, Prefs.KEY_GEX_MODE,
                             parseMode(gexMode, defaults.gexMode));
                     sortApps();
@@ -257,10 +289,11 @@ public class DisplayEnhanceActivity extends AppCompatActivity {
         boolean ldsr = Prefs.flag(this, pkg, Prefs.KEY_LDSR);
         boolean memc = Prefs.flag(this, pkg, Prefs.KEY_MEMC);
         boolean sdr2hdr = Prefs.flag(this, pkg, Prefs.KEY_SDR2HDR);
+        boolean sharpness = Prefs.flag(this, pkg, Prefs.KEY_SHARPNESS);
         boolean video = !official && Prefs.flag(this, pkg, Prefs.KEY_VIDEO_MODE);
         String category = getString(official ? R.string.category_cloud_short
                 : R.string.category_generic_short);
-        if (!ldsr && !memc && !sdr2hdr && !video) {
+        if (!ldsr && !memc && !sdr2hdr && !sharpness && !video) {
             return category + " · " + getString(R.string.summary_off);
         }
         StringBuilder sb = new StringBuilder(category);
@@ -274,6 +307,9 @@ public class DisplayEnhanceActivity extends AppCompatActivity {
         }
         if (sdr2hdr) {
             sb.append(" · ").append(getString(R.string.summary_sdr2hdr));
+        }
+        if (sharpness) {
+            sb.append(" · ").append(getString(R.string.summary_sharpness));
         }
         if (video) {
             sb.append(" · ").append(getString(R.string.summary_video));

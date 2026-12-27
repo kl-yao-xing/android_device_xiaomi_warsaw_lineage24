@@ -73,6 +73,14 @@
             android:textColor="?attr/colorOnSurface" />
 
         <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/sharpness_check"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="@string/sharpness_long"
+            android:textColor="?attr/colorOnSurface" />
+
+        <com.google.android.material.materialswitch.MaterialSwitch
             android:id="@+id/video_mode_check"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -162,6 +170,22 @@
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/sdr2hdr_mode"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:importantForAutofill="no"
+                android:inputType="text"
+                android:maxLines="1" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:hint="@string/mode_sharpness">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/sharpness_mode"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:importantForAutofill="no"
