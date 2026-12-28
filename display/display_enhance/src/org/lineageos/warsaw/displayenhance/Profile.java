@@ -9,7 +9,7 @@ public final class Profile {
     public boolean sdr2hdr;
     public boolean sharpness;
     public boolean limitFps;
-    public boolean videoMode;
+    public boolean isVideo;
 
     public int inputFps;
     public int targetFps;
@@ -23,31 +23,56 @@ public final class Profile {
 
     private Profile() {}
 
-    public static Profile load(Context context, String packageName, int panelRefresh) {
-        CloudConfig.Params modes = Prefs.loadParams(context, packageName);
+    /**
+     * @param gameTargetRefresh panel refresh rate sampled once when a game is
+     *                          launched; ignored for video apps (fixed 60)
+     * @param activityName      current foreground activity for video activity
+     *                          matching
+     */
+    public static Profile load(Context context, String packageName,
+                               int gameTargetRefresh, String activityName) {
+        boolean video = Prefs.CATEGORY_VIDEO.equals(
+                Prefs.resolveCategory(context, packageName));
+        CloudConfig.Params modes;
+        if (video) {
+            if (VideoConfig.isOfficial(context, packageName)) {
+                modes = VideoConfig.paramsFor(context, packageName, activityName);
+                if (modes == null) {
+                    modes = VideoConfig.defaultParams(context);
+                }
+            } else {
+                modes = VideoConfig.defaultParams(context);
+            }
+        } else {
+            modes = Prefs.loadParams(context, packageName);
+        }
+
         Profile p = new Profile();
+        p.isVideo = video;
         p.ldsr = Prefs.flag(context, packageName, Prefs.KEY_LDSR);
         p.memc = Prefs.flag(context, packageName, Prefs.KEY_MEMC);
         p.sdr2hdr = Prefs.flag(context, packageName, Prefs.KEY_SDR2HDR);
         p.sharpness = Prefs.flag(context, packageName, Prefs.KEY_SHARPNESS);
-        p.videoMode = !CloudConfig.isOfficial(context, packageName)
-                && Prefs.flag(context, packageName, Prefs.KEY_VIDEO_MODE);
-        p.inputFps = modes.inputFps;
-        p.targetFps = panelRefresh > 0 ? panelRefresh : modes.targetFps;
+
+        p.inputFps = video ? 0 : modes.inputFps;
+        p.targetFps = video
+                ? VideoConfig.FIXED_TARGET_FPS
+                : (gameTargetRefresh > 0 ? gameTargetRefresh : modes.targetFps);
         p.memcMode = modes.memcMode;
         p.ldsrMode = modes.ldsrMode;
-        p.ldsrV2Mode = modes.ldsrV2Mode;
+        p.ldsrV2Mode = video ? 0 : modes.ldsrV2Mode;
         p.sdr2hdrMode = modes.sdr2hdrMode;
         p.sharpnessMode = modes.sharpnessMode;
         if (p.sharpness && p.sharpnessMode <= 0) {
-            // Cloud entries without sharpening (e.g. ZZZ) fall back to mode 1
-            // when the user enables sharpening manually.
+            // Cloud/video entries without sharpening fall back to mode 1 when
+            // the user enables sharpening manually.
             p.sharpnessMode = 1;
         }
-        p.gexMode = modes.gexMode;
-        p.gex = modes.gexMode > 0 ? 1 : 0;
-        p.limitFps = Prefs.flag(context, packageName, Prefs.KEY_LIMIT_FPS)
-                && p.memc && !p.videoMode;
+        p.gexMode = video ? 0 : modes.gexMode;
+        p.gex = p.gexMode > 0 ? 1 : 0;
+        p.limitFps = !video
+                && Prefs.flag(context, packageName, Prefs.KEY_LIMIT_FPS)
+                && p.memc;
         return p;
     }
 
@@ -58,10 +83,11 @@ public final class Profile {
     /**
      * Compare the fields that actually form the Novatek InvokeID:36 command.
      * A change requires a full OFF -> settle -> ON transition so the D2 chip
-     * never switches directly between DB3 and DP2/GEX paths.
+     * never switches directly between DB3 and DP2/GEX or video paths.
      */
     public boolean sameD2(Profile o) {
-        if (o == null || ldsr != o.ldsr || memc != o.memc || sdr2hdr != o.sdr2hdr
+        if (o == null || isVideo != o.isVideo
+                || ldsr != o.ldsr || memc != o.memc || sdr2hdr != o.sdr2hdr
                 || sharpness != o.sharpness) {
             return false;
         }
@@ -70,6 +96,9 @@ public final class Profile {
         }
         if (memc && (memcMode != o.memcMode || inputFps != o.inputFps
                 || targetFps != o.targetFps)) {
+            return false;
+        }
+        if (!memc && targetFps != o.targetFps) {
             return false;
         }
         if (sdr2hdr && sdr2hdrMode != o.sdr2hdrMode) {
@@ -86,11 +115,11 @@ public final class Profile {
     }
 
     public String describe() {
-        return "ldsr=" + ldsr + "(" + ldsrMode + "," + ldsrV2Mode + ")"
+        return (isVideo ? "video" : "game")
+                + " ldsr=" + ldsr + "(" + ldsrMode + "," + ldsrV2Mode + ")"
                 + " memc=" + memc + "(" + memcMode + "," + inputFps + "->" + targetFps + ")"
                 + " sdr2hdr=" + sdr2hdr + "(" + sdr2hdrMode + ")"
                 + " sharpness=" + sharpness + "(" + sharpnessMode + ")"
-                + " gex=" + gex + "(" + gexMode + ") limit=" + limitFps
-                + " video=" + videoMode;
+                + " gex=" + gex + "(" + gexMode + ") limit=" + limitFps;
     }
 }

@@ -1,0 +1,396 @@
+{
+  "source": "stock framework-ext-res.apk assets/ui_service_cloud_config.xml dualdpu module (version 20231222)",
+  "moduleVersion": "20231222",
+  "targetFpsPolicy": 60,
+  "defaultParams": {
+    "inputFps": 0,
+    "targetFps": 60,
+    "memc": 1,
+    "memcMode": 2,
+    "ldsr": 1,
+    "ldsrMode": 3,
+    "sdr2hdr": 1,
+    "sdr2hdrMode": 1590,
+    "sharpness": 0,
+    "sharpnessMode": 0,
+    "dlut": 0,
+    "dlutMode": 0,
+    "ldsrV2Mode": 0,
+    "gex": 0,
+    "gexMode": 0,
+    "emv": 0,
+    "emvMode": 0,
+    "hasGex": false
+  },
+  "packages": {
+    "com.qiyi.video": {
+      "activities": [
+        {
+          "name": "org.iqiyi.video.activity.PlayerActivity",
+          "params": {
+            "inputFps": 0,
+            "targetFps": 60,
+            "memc": 1,
+            "memcMode": 2,
+            "ldsr": 1,
+            "ldsrMode": 3,
+            "sdr2hdr": 1,
+            "sdr2hdrMode": 1590,
+            "sharpness": 0,
+            "sharpnessMode": 0,
+            "dlut": 0,
+            "dlutMode": 0,
+            "ldsrV2Mode": 0,
+            "gex": 0,
+            "gexMode": 0,
+            "emv": 0,
+            "emvMode": 0,
+            "hasGex": false
+          }
+        },
+        {
+          "name": "org.qiyi.pluginlibrary.component.InstrActivityProxy1",
+          "params": {
+            "inputFps": 0,
+            "targetFps": 60,
+            "memc": 1,
+            "memcMode": 2,
+            "ldsr": 1,
+            "ldsrMode": 3,
+            "sdr2hdr": 1,
+            "sdr2hdrMode": 1590,
+            "sharpness": 0,
+            "sharpnessMode": 0,
+            "dlut": 0,
+            "dlutMode": 0,
+            "ldsrV2Mode": 0,
+            "gex": 0,
+            "gexMode": 0,
+            "emv": 0,
+            "emvMode": 0,
+            "hasGex": false
+          }
+        }
+      ]
+    },
+    "com.youku.phone": {
+      "activities": [
+        {
+          "name": "com.youku.ui.activity.DetailActivity",
+          "params": {
+            "inputFps": 0,
+            "targetFps": 60,
+            "memc": 1,
+            "memcMode": 2,
+            "ldsr": 1,
+            "ldsrMode": 3,
+            "sdr2hdr": 1,
+            "sdr2hdrMode": 1590,
+            "sharpness": 0,
+            "sharpnessMode": 0,
+            "dlut": 0,
+            "dlutMode": 0,
+            "ldsrV2Mode": 0,
+            "gex": 0,
+            "gexMode": 0,
+            "emv": 0,
+            "emvMode": 0,
+            "hasGex": false
+          }
+        }
+      ]
+    },
+    "com.tencent.qqlive": {
+      "activities": [
+        {
+          "name": "com.tencent.qqlive.ona.activity.VideoDetailActivity",
+          "params": {
+            "inputFps": 0,
+            "targetFps": 60,
+            "memc": 1,
+            "memcMode": 2,
+            "ldsr": 1,
+            "ldsrMode": 3,
+            "sdr2hdr": 1,
+            "sdr2hdrMode": 1590,
+            "sharpness": 0,
+            "sharpnessMode": 0,
+            "dlut": 0,
+            "dlutMode": 0,
+            "ldsrV2Mode": 0,
+            "gex": 0,
+            "gexMode": 0,
+            "emv": 0,
+            "emvMode": 0,
+            "hasGex": false
+          }
+        },
+        {
+          "name": "com.tencent.qqlive.ona.activity.LocalVideoPlayerActivity",
+          "params": {
+            "inputFps": 0,
+            "targetFps": 60,
+            "memc": 1,
+            "memcMode": 2,
+            "ldsr": 1,
+            "ldsrMode": 3,
+            "sdr2hdr": 1,
+            "sdr2hdrMode": 1590,
+            "sharpness": 0,
+            "sharpnessMode": 0,
+            "dlut": 0,
+            "dlutMode": 0,
+            "ldsrV2Mode": 0,
+            "gex": 0,
+            "gexMode": 0,
+            "emv": 0,
+            "emvMode": 0,
+            "hasGex": false
+          }
+        }
+      ]
+    },
+    "tv.danmaku.bili": {
+      "activities": [
+        {
+          "name": "tv.danmaku.bili.ui.video.VideoDetailsActivity",
+          "params": {
+            "inputFps": 0,
+            "targetFps": 60,
+            "memc": 1,
+            "memcMode": 2,
+            "ldsr": 1,
+            "ldsrMode": 3,
+            "sdr2hdr": 1,
+            "sdr2hdrMode": 1590,
+            "sharpness": 0,
+            "sharpnessMode": 0,
+            "dlut": 0,
+            "dlutMode": 0,
+            "ldsrV2Mode": 0,
+            "gex": 0,
+            "gexMode": 0,
+            "emv": 0,
+            "emvMode": 0,
+            "hasGex": false
+          }
+        },
+        {
+          "name": "com.bilibili.video.videodetail.VideoDetailsActivity",
+          "params": {
+            "inputFps": 0,
+            "targetFps": 60,
+            "memc": 1,
+            "memcMode": 2,
+            "ldsr": 1,
+            "ldsrMode": 3,
+            "sdr2hdr": 1,
+            "sdr2hdrMode": 1590,
+            "sharpness": 0,
+            "sharpnessMode": 0,
+            "dlut": 0,
+            "dlutMode": 0,
+            "ldsrV2Mode": 0,
+            "gex": 0,
+            "gexMode": 0,
+            "emv": 0,
+            "emvMode": 0,
+            "hasGex": false
+          }
+        },
+        {
+          "name": "com.bilibili.bangumi.ui.page.detail.BangumiDetailActivityV3",
+          "params": {
+            "inputFps": 0,
+            "targetFps": 60,
+            "memc": 1,
+            "memcMode": 2,
+            "ldsr": 1,
+            "ldsrMode": 3,
+            "sdr2hdr": 1,
+            "sdr2hdrMode": 1590,
+            "sharpness": 0,
+            "sharpnessMode": 0,
+            "dlut": 0,
+            "dlutMode": 0,
+            "ldsrV2Mode": 0,
+            "gex": 0,
+            "gexMode": 0,
+            "emv": 0,
+            "emvMode": 0,
+            "hasGex": false
+          }
+        },
+        {
+          "name": "com.bilibili.video.story.StoryVideoActivity",
+          "params": {
+            "inputFps": 0,
+            "targetFps": 60,
+            "memc": 1,
+            "memcMode": 2,
+            "ldsr": 1,
+            "ldsrMode": 3,
+            "sdr2hdr": 1,
+            "sdr2hdrMode": 1590,
+            "sharpness": 0,
+            "sharpnessMode": 0,
+            "dlut": 0,
+            "dlutMode": 0,
+            "ldsrV2Mode": 0,
+            "gex": 0,
+            "gexMode": 0,
+            "emv": 0,
+            "emvMode": 0,
+            "hasGex": false
+          }
+        },
+        {
+          "name": "com.bilibili.ship.theseus.all.UnitedBizDetailsActivity",
+          "params": {
+            "inputFps": 0,
+            "targetFps": 60,
+            "memc": 1,
+            "memcMode": 2,
+            "ldsr": 1,
+            "ldsrMode": 3,
+            "sdr2hdr": 1,
+            "sdr2hdrMode": 1590,
+            "sharpness": 0,
+            "sharpnessMode": 0,
+            "dlut": 0,
+            "dlutMode": 0,
+            "ldsrV2Mode": 0,
+            "gex": 0,
+            "gexMode": 0,
+            "emv": 0,
+            "emvMode": 0,
+            "hasGex": false
+          }
+        },
+        {
+          "name": "com.bilibili.ship.theseus.detail.UnitedBizDetailsActivity",
+          "params": {
+            "inputFps": 0,
+            "targetFps": 60,
+            "memc": 1,
+            "memcMode": 2,
+            "ldsr": 1,
+            "ldsrMode": 3,
+            "sdr2hdr": 1,
+            "sdr2hdrMode": 1590,
+            "sharpness": 0,
+            "sharpnessMode": 0,
+            "dlut": 0,
+            "dlutMode": 0,
+            "ldsrV2Mode": 0,
+            "gex": 0,
+            "gexMode": 0,
+            "emv": 0,
+            "emvMode": 0,
+            "hasGex": false
+          }
+        }
+      ]
+    },
+    "com.ss.android.article.video": {
+      "activities": [
+        {
+          "name": "com.ss.android.article.video.activity.SplashActivity",
+          "params": {
+            "inputFps": 0,
+            "targetFps": 60,
+            "memc": 1,
+            "memcMode": 2,
+            "ldsr": 1,
+            "ldsrMode": 3,
+            "sdr2hdr": 1,
+            "sdr2hdrMode": 1590,
+            "sharpness": 0,
+            "sharpnessMode": 0,
+            "dlut": 0,
+            "dlutMode": 0,
+            "ldsrV2Mode": 0,
+            "gex": 0,
+            "gexMode": 0,
+            "emv": 0,
+            "emvMode": 0,
+            "hasGex": false
+          }
+        },
+        {
+          "name": "com.ixigua.feature.longvideo.detail.LongDetailActivity",
+          "params": {
+            "inputFps": 0,
+            "targetFps": 60,
+            "memc": 1,
+            "memcMode": 2,
+            "ldsr": 1,
+            "ldsrMode": 3,
+            "sdr2hdr": 1,
+            "sdr2hdrMode": 1590,
+            "sharpness": 0,
+            "sharpnessMode": 0,
+            "dlut": 0,
+            "dlutMode": 0,
+            "ldsrV2Mode": 0,
+            "gex": 0,
+            "gexMode": 0,
+            "emv": 0,
+            "emvMode": 0,
+            "hasGex": false
+          }
+        },
+        {
+          "name": "com.ixigua.feature.detail.activity.NewDetailActivity",
+          "params": {
+            "inputFps": 0,
+            "targetFps": 60,
+            "memc": 1,
+            "memcMode": 2,
+            "ldsr": 1,
+            "ldsrMode": 3,
+            "sdr2hdr": 1,
+            "sdr2hdrMode": 1590,
+            "sharpness": 0,
+            "sharpnessMode": 0,
+            "dlut": 0,
+            "dlutMode": 0,
+            "ldsrV2Mode": 0,
+            "gex": 0,
+            "gexMode": 0,
+            "emv": 0,
+            "emvMode": 0,
+            "hasGex": false
+          }
+        }
+      ]
+    },
+    "tv.pps.mobile": {
+      "activities": [
+        {
+          "name": "org.isuike.video.activity.PlayerActivity",
+          "params": {
+            "inputFps": 0,
+            "targetFps": 60,
+            "memc": 1,
+            "memcMode": 2,
+            "ldsr": 1,
+            "ldsrMode": 3,
+            "sdr2hdr": 1,
+            "sdr2hdrMode": 1590,
+            "sharpness": 0,
+            "sharpnessMode": 0,
+            "dlut": 0,
+            "dlutMode": 0,
+            "ldsrV2Mode": 0,
+            "gex": 0,
+            "gexMode": 0,
+            "emv": 0,
+            "emvMode": 0,
+            "hasGex": false
+          }
+        }
+      ]
+    }
+  }
+}

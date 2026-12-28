@@ -2,6 +2,7 @@ package org.lineageos.warsaw.displayenhance;
 
 import android.app.ActivityManager;
 import android.app.Application;
+import android.content.ComponentName;
 import android.content.Context;
 import android.graphics.Point;
 import android.os.PowerManager;
@@ -20,7 +21,6 @@ public class DisplayEnhanceApp extends Application {
     private static final String TAG = "WarsawDisplayEnhance";
     private static final int POLL_MS = 250;
     private static final long SETTLE_MS = 800;
-    private static final long VIDEO_SETTLE_MS = 1000;
     private static boolean sStarted;
     private static volatile boolean sLoggedTaskDenied;
 
@@ -61,12 +61,11 @@ public class DisplayEnhanceApp extends Application {
         int lastRotation = -1;
         int lastWidth = -1;
         int lastHeight = -1;
-        int lastRefresh = -1;
-        long videoWaitStart = 0;
-        String videoPackage = null;
-        int videoFps = 0;
-        int videoFpsAttempts = 0;
-        boolean lastLandscape = false;
+
+        String activePackage = null;
+        String activeActivity = null;
+        String activeCategory = null;
+        int activeGameRefresh = 0;
 
         while (true) {
             try {
@@ -83,10 +82,11 @@ public class DisplayEnhanceApp extends Application {
                 if (um != null && !um.isUserUnlocked()) {
                     applied = turnOffIfNeeded(applied);
                     lastApplied = null;
+                    activePackage = null;
+                    activeActivity = null;
+                    activeCategory = null;
+                    activeGameRefresh = 0;
                     FpsLimitController.clear();
-                    videoWaitStart = 0;
-                    videoPackage = null;
-                    videoFps = 0;
                     Thread.sleep(300);
                     continue;
                 }
@@ -100,29 +100,23 @@ public class DisplayEnhanceApp extends Application {
                 if (display != null) {
                     display.getRealSize(size);
                 }
-                int refresh = NovatekClient.currentPanelRefreshRate(context);
                 boolean screenOn = pm == null || pm.isInteractive();
 
+                // Only geometry/rotation is watched continuously.  Panel
+                // refresh rate is deliberately NOT monitored:
+                //   - games sample it once when the game is launched
+                //   - videos always use the stock fixed TargetFPS 60
                 boolean geometryChanged = rotation != lastRotation
-                        || size.x != lastWidth || size.y != lastHeight
-                        || refresh != lastRefresh;
+                        || size.x != lastWidth || size.y != lastHeight;
                 if (geometryChanged) {
-                    // Always turn D2 off before changing geometry/rotation and
-                    // only apply the new profile after a short settle time.
                     applied = turnOffIfNeeded(applied);
                     lastApplied = null;
                     FpsLimitController.clear();
                     lastRotation = rotation;
                     lastWidth = size.x;
                     lastHeight = size.y;
-                    lastRefresh = refresh;
                     NovatekClient.updateScreenIfNeeded(context);
                     settleUntil = SystemClock.uptimeMillis() + SETTLE_MS;
-                    videoWaitStart = 0;
-                    videoPackage = null;
-                    videoFps = 0;
-                    videoFpsAttempts = 0;
-                    lastLandscape = landscape;
                     Thread.sleep(POLL_MS);
                     continue;
                 }
@@ -133,92 +127,84 @@ public class DisplayEnhanceApp extends Application {
                 if (!screenOn) {
                     applied = turnOffIfNeeded(applied);
                     lastApplied = null;
+                    activePackage = null;
+                    activeActivity = null;
+                    activeCategory = null;
+                    activeGameRefresh = 0;
                     FpsLimitController.clear();
-                    videoWaitStart = 0;
-                    videoPackage = null;
-                    videoFps = 0;
-                    videoFpsAttempts = 0;
-                    lastLandscape = landscape;
                     Thread.sleep(POLL_MS);
                     continue;
                 }
 
-                String pkg = topPackage(am);
-                Profile desired = pkg != null ? Profile.load(context, pkg, refresh) : null;
-                boolean isVideoMode = desired != null && desired.videoMode;
-                boolean hasFeature = desired != null && desired.anyFeature();
+                ComponentName top = topComponent(am);
+                String pkg = top != null ? top.getPackageName() : null;
+                String activity = top != null ? top.getClassName() : null;
+                String category = pkg != null ? Prefs.resolveCategory(context, pkg) : null;
 
-                if (pkg == null || !hasFeature || (isVideoMode && !landscape)) {
+                if (pkg == null || category == null) {
+                    applied = turnOffIfNeeded(applied);
+                    lastApplied = null;
+                    activePackage = null;
+                    activeActivity = null;
+                    activeCategory = null;
+                    activeGameRefresh = 0;
+                    FpsLimitController.clear();
+                    Thread.sleep(POLL_MS);
+                    continue;
+                }
+
+                boolean video = Prefs.CATEGORY_VIDEO.equals(category);
+                if (video) {
+                    // Stock DualDPU video path only runs for its configured
+                    // package/activity pair and only in landscape.
+                    if (!landscape || !matchesVideoActivity(context, pkg, activity)) {
+                        applied = turnOffIfNeeded(applied);
+                        lastApplied = null;
+                        activePackage = null;
+                        activeActivity = null;
+                        activeCategory = null;
+                        activeGameRefresh = 0;
+                        FpsLimitController.clear();
+                        Thread.sleep(POLL_MS);
+                        continue;
+                    }
+                }
+
+                boolean sameTarget = pkg.equals(activePackage)
+                        && category.equals(activeCategory)
+                        && (!video || (activity != null && activity.equals(activeActivity)));
+                if (!sameTarget) {
+                    // Switching app/activity/category: always go through an
+                    // OFF + settle period before the new profile is applied.
+                    if (applied) {
+                        applied = turnOffIfNeeded(applied);
+                        settleUntil = SystemClock.uptimeMillis() + SETTLE_MS;
+                    }
+                    lastApplied = null;
+                    FpsLimitController.clear();
+                    activePackage = pkg;
+                    activeActivity = activity;
+                    activeCategory = category;
+                    if (video) {
+                        activeGameRefresh = 0;
+                    } else {
+                        // Sample the panel refresh exactly once per game
+                        // launch; later refresh changes are intentionally ignored.
+                        activeGameRefresh = NovatekClient.currentPanelRefreshRate(context);
+                    }
+                } else if (video) {
+                    activeActivity = activity;
+                }
+
+                Profile desired = Profile.load(context, pkg,
+                        video ? 0 : activeGameRefresh, activity);
+                if (!desired.anyFeature()) {
                     applied = turnOffIfNeeded(applied);
                     lastApplied = null;
                     FpsLimitController.clear();
-                    if (isVideoMode && !landscape) {
-                        videoWaitStart = 0;
-                        videoPackage = pkg;
-                        videoFps = 0;
-                        videoFpsAttempts = 0;
-                    } else if (!hasFeature) {
-                        videoWaitStart = 0;
-                        videoPackage = pkg;
-                        videoFps = 0;
-                        videoFpsAttempts = 0;
-                    }
-                    lastLandscape = landscape;
                     Thread.sleep(POLL_MS);
                     continue;
                 }
-
-                if (isVideoMode) {
-                    long now = SystemClock.uptimeMillis();
-                    boolean entered = videoPackage == null
-                            || !videoPackage.equals(pkg) || !lastLandscape
-                            || videoWaitStart == 0;
-                    if (entered) {
-                        applied = turnOffIfNeeded(applied);
-                        lastApplied = null;
-                        FpsLimitController.clear();
-                        videoPackage = pkg;
-                        videoWaitStart = now;
-                        videoFps = 0;
-                        videoFpsAttempts = 0;
-                        lastLandscape = landscape;
-                        Thread.sleep(POLL_MS);
-                        continue;
-                    }
-                    if (now - videoWaitStart < VIDEO_SETTLE_MS) {
-                        applied = turnOffIfNeeded(applied);
-                        lastApplied = null;
-                        FpsLimitController.clear();
-                        lastLandscape = landscape;
-                        Thread.sleep(POLL_MS);
-                        continue;
-                    }
-                    if (videoFps <= 0) {
-                        int fps = VideoFpsReader.read(pkg);
-                        if (fps > 0) {
-                            videoFps = fps;
-                            videoFpsAttempts = 0;
-                        } else {
-                            videoFpsAttempts++;
-                            if (videoFpsAttempts < 4) {
-                                lastLandscape = landscape;
-                                Thread.sleep(500);
-                                continue;
-                            }
-                            videoFps = Math.max(1, desired.inputFps);
-                            Log.w(TAG, "video fps unavailable, fallback=" + videoFps);
-                        }
-                    }
-                    desired.inputFps = videoFps;
-                    desired.targetFps = refresh > 0 ? refresh : desired.targetFps;
-                    desired.limitFps = false;
-                } else {
-                    videoWaitStart = 0;
-                    videoPackage = null;
-                    videoFps = 0;
-                    videoFpsAttempts = 0;
-                }
-                lastLandscape = landscape;
 
                 if (applied && lastApplied != null && lastApplied.sameD2(desired)) {
                     updateLimiter(context, pkg, desired);
@@ -231,8 +217,8 @@ public class DisplayEnhanceApp extends Application {
                     NovatekClient.applyOff();
                     applied = false;
                     lastApplied = null;
-                    FpsLimitController.clear();
                     settleUntil = SystemClock.uptimeMillis() + SETTLE_MS;
+                    FpsLimitController.clear();
                     Thread.sleep(POLL_MS);
                     continue;
                 }
@@ -248,7 +234,9 @@ public class DisplayEnhanceApp extends Application {
                     applied = true;
                     lastApplied = desired;
                     updateLimiter(context, pkg, desired);
-                    Log.i(TAG, "profile pkg=" + pkg + " " + desired.describe()
+                    Log.i(TAG, "profile pkg=" + pkg
+                            + (video ? " activity=" + activity : "")
+                            + " " + desired.describe()
                             + " rotation=" + rotation);
                 } else {
                     FpsLimitController.clear();
@@ -276,16 +264,46 @@ public class DisplayEnhanceApp extends Application {
     }
 
     private static void updateLimiter(Context context, String pkg, Profile profile) {
-        if (profile.anyFeature() && profile.memc && profile.limitFps
-                && !profile.videoMode) {
+        if (!profile.isVideo && profile.anyFeature() && profile.memc
+                && profile.limitFps) {
             FpsLimitController.update(context, pkg, profile.inputFps);
         } else {
             FpsLimitController.clear();
         }
     }
 
+    private static boolean matchesVideoActivity(Context context, String pkg,
+                                                String activity) {
+        if (activity == null) {
+            return false;
+        }
+        if (VideoConfig.isOfficial(context, pkg)) {
+            return VideoConfig.matchesActivity(context, pkg, activity);
+        }
+        String raw = Prefs.manualActivity(context, pkg);
+        if (raw == null || raw.trim().isEmpty()) {
+            return false;
+        }
+        for (String token : raw.split("[,;\\n]+")) {
+            String candidate = token.trim();
+            if (candidate.isEmpty()) {
+                continue;
+            }
+            if (candidate.contains("/")) {
+                candidate = candidate.substring(candidate.indexOf('/') + 1);
+            }
+            if (candidate.startsWith(".")) {
+                candidate = pkg + candidate;
+            }
+            if (activity.equals(candidate)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     @SuppressWarnings("deprecation")
-    private static String topPackage(ActivityManager am) {
+    private static ComponentName topComponent(ActivityManager am) {
         if (am == null) {
             return null;
         }
@@ -294,7 +312,7 @@ public class DisplayEnhanceApp extends Application {
             if (tasks != null && !tasks.isEmpty()) {
                 ActivityManager.RunningTaskInfo info = tasks.get(0);
                 if (info.topActivity != null) {
-                    return info.topActivity.getPackageName();
+                    return info.topActivity;
                 }
             }
         } catch (SecurityException e) {

@@ -95,7 +95,7 @@ public final class CloudConfig {
     }
 
     public static boolean isOfficial(Context context, String packageName) {
-        if (packageName == null) {
+        if (packageName == null || "OTHER".equals(packageName)) {
             return false;
         }
         return packages(context).containsKey(packageName);
@@ -124,8 +124,19 @@ public final class CloudConfig {
     public static Params defaultParams(Context context, String packageName) {
         Params p = cloudParams(context, packageName);
         if (p == null) {
-            p = genericDefaults();
+            // Custom games use the cloud OTHER game profile.  Keep its
+            // parameters but force the clean DP2/GEX2 path below because the
+            // OTHER entry itself has no GEX fields and a GEX=0-only command
+            // walks the DB3 path on this display pipeline.
+            p = cloudParams(context, "OTHER");
+            if (p == null) {
+                p = genericDefaults();
+            }
         } else if (!p.hasGex || p.gexMode <= 0) {
+            p.gex = 1;
+            p.gexMode = 2;
+        }
+        if (!p.hasGex || p.gexMode <= 0) {
             p.gex = 1;
             p.gexMode = 2;
         }

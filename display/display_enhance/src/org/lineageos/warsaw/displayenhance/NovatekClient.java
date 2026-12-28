@@ -90,6 +90,22 @@ public final class NovatekClient {
         if (p == null || !p.anyFeature()) {
             return applyOff();
         }
+        if (p.isVideo) {
+            // Stock VideoToolbox dualDPU path: Category=1, no InputFPS, no
+            // GEX, and TargetFPS is always fixed to 60 regardless of the
+            // current panel refresh rate.
+            String videoCommand = "InvokeID:36, Category:1"
+                    + ", TargetFPS:" + VideoConfig.FIXED_TARGET_FPS
+                    + ", MEMC:" + (p.memc ? 1 : 0)
+                    + ", MEMCMode:" + (p.memc ? p.memcMode : 0)
+                    + ", LDSR:" + (p.ldsr ? 1 : 0)
+                    + ", LDSRMode:" + (p.ldsr ? p.ldsrMode : 0)
+                    + ", SDR2HDR:" + (p.sdr2hdr ? 1 : 0)
+                    + ", SDR2HDRMode:" + (p.sdr2hdr ? p.sdr2hdrMode : 0)
+                    + ", Sharpness:" + (p.sharpness ? 1 : 0)
+                    + ", SharpnessMode:" + (p.sharpness ? p.sharpnessMode : 0);
+            return invoke(videoCommand);
+        }
         String command = "InvokeID:36, Category:0"
                 + ", InputFPS:" + (p.memc ? p.inputFps : 0)
                 + ", TargetFPS:" + (p.memc ? p.targetFps : 0)

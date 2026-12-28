@@ -19,6 +19,11 @@ public final class Prefs {
     public static final String KEY_SDR2HDR_MODE = "sdr2hdr_mode";
     public static final String KEY_SHARPNESS_MODE = "sharpness_mode";
     public static final String KEY_GEX_MODE = "gex_mode";
+    public static final String KEY_CATEGORY = "category";
+    public static final String KEY_ACTIVITY = "activity";
+
+    public static final String CATEGORY_GAME = "game";
+    public static final String CATEGORY_VIDEO = "video";
 
     public static final int DEFAULT_INPUT_FPS = 55;
     public static final int DEFAULT_TARGET_FPS = 165;
@@ -53,6 +58,54 @@ public final class Prefs {
         get(context).edit().putInt(key + ":" + packageName, value).apply();
     }
 
+    /**
+     * Resolve the app type.  Stock cloud/VideoToolbox apps are classified by
+     * their bundled config; other apps only appear after the user adds them
+     * and chooses game or video.
+     */
+    public static String resolveCategory(Context context, String packageName) {
+        if (packageName == null) {
+            return null;
+        }
+        if (VideoConfig.isOfficial(context, packageName)) {
+            return CATEGORY_VIDEO;
+        }
+        if (CloudConfig.isOfficial(context, packageName)) {
+            return CATEGORY_GAME;
+        }
+        String saved = get(context).getString(KEY_CATEGORY + ":" + packageName, null);
+        if (CATEGORY_GAME.equals(saved) || CATEGORY_VIDEO.equals(saved)) {
+            return saved;
+        }
+        return null;
+    }
+
+    public static boolean isCustom(Context context, String packageName) {
+        if (packageName == null) {
+            return false;
+        }
+        if (VideoConfig.isOfficial(context, packageName)
+                || CloudConfig.isOfficial(context, packageName)) {
+            return false;
+        }
+        String saved = get(context).getString(KEY_CATEGORY + ":" + packageName, null);
+        return CATEGORY_GAME.equals(saved) || CATEGORY_VIDEO.equals(saved);
+    }
+
+    public static void setCategory(Context context, String packageName, String category) {
+        get(context).edit().putString(KEY_CATEGORY + ":" + packageName, category).apply();
+    }
+
+    public static String manualActivity(Context context, String packageName) {
+        return get(context).getString(KEY_ACTIVITY + ":" + packageName, "");
+    }
+
+    public static void setManualActivity(Context context, String packageName,
+                                         String activity) {
+        get(context).edit().putString(KEY_ACTIVITY + ":" + packageName,
+                activity == null ? "" : activity.trim()).apply();
+    }
+
     public static int defaultInputFps(Context context, String packageName) {
         return CloudConfig.defaultParams(context, packageName).inputFps;
     }
@@ -62,6 +115,16 @@ public final class Prefs {
      * overridden by values explicitly saved in the per-app dialog.
      */
     public static CloudConfig.Params loadParams(Context context, String packageName) {
+        if (CATEGORY_VIDEO.equals(resolveCategory(context, packageName))) {
+            CloudConfig.Params video = VideoConfig.defaultParams(context);
+            video.inputFps = 0;
+            video.targetFps = VideoConfig.FIXED_TARGET_FPS;
+            video.gex = 0;
+            video.gexMode = 0;
+            video.hasGex = false;
+            video.ldsrV2Mode = 0;
+            return video;
+        }
         CloudConfig.Params p = CloudConfig.defaultParams(context, packageName);
         SharedPreferences sp = get(context);
         p.memcMode = sp.getInt(KEY_MEMC_MODE + ":" + packageName, p.memcMode);
@@ -87,8 +150,7 @@ public final class Prefs {
         return flag(context, packageName, KEY_LDSR)
                 || flag(context, packageName, KEY_MEMC)
                 || flag(context, packageName, KEY_SDR2HDR)
-                || flag(context, packageName, KEY_SHARPNESS)
-                || flag(context, packageName, KEY_VIDEO_MODE);
+                || flag(context, packageName, KEY_SHARPNESS);
     }
 
     public static void resetPackage(Context context, String packageName) {
